@@ -2564,6 +2564,9 @@ body.blocky{--bg:light-dark(#fff6ea,#1e160c);--card:light-dark(#fff,#2a1f12);--i
 .b3ico{display:block;width:40px;height:40px;border-radius:6px;background-size:800% 400%;image-rendering:pixelated;box-shadow:inset 0 0 0 2px #0002}
 .b3ico.match{display:grid;place-items:center;font-size:26px;font-style:normal;background:linear-gradient(135deg,#69db7c,#fcc419,#f06595);box-shadow:none}
 .b3using{margin:6px 2px 0;font-size:14px;color:var(--soft)}
+.b3tabs button.b3rm{border-color:#e8590c;color:#c2410c}.b3tabs button.b3rm[aria-selected=true]{background:#e8590c;border-color:#e8590c;color:#fff}
+.b3rmtip{margin:4px 2px;font-weight:700;color:#c2410c}
+.rmode .b3view{border-color:#e8590c;box-shadow:0 0 0 3px #ffd8a8}.rmode .b3view canvas{cursor:crosshair}
 
 </style>
 <section class="view" data-view="dino-family" data-lesson="k" data-ls="fam" hidden aria-label="Rory's dino family">
@@ -4141,7 +4144,7 @@ const B3view=(host,sc)=>{const cv=document.createElement('canvas');cv.tabIndex=0
  const init=()=>{if(ok!==null)return ok;try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false})||cv.getContext('experimental-webgl')}catch(e){gl=null}if(!gl)return ok=false;
   const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,B3VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,B3FS));gl.linkProgram(P);
   if(!gl.getProgramParameter(P,gl.LINK_STATUS))return ok=false;gl.useProgram(P);for(const a of ['p','u','s'])loc[a]=gl.getAttribLocation(P,a);for(const u of ['V','C','S','A','W','X'])loc[u]=gl.getUniformLocation(P,u);
-  for(const b of ['op','tr','gp','gn','hv','pp','lp','ln'])buf[b]=gl.createBuffer();const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b3atlas().cv);
+  for(const b of ['op','tr','gp','gn','hv','pp','lp','ln','wr'])buf[b]=gl.createBuffer();const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b3atlas().cv);
   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.uniform1i(loc.X,0);return ok=true};
  const up=(b,arr)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf[b]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);cnt[b]=arr.length/7};
  const solidAt=(cells,k)=>{const mi=cells.has(k)?cells.get(k):B3G.get(k);return mi};
@@ -4150,7 +4153,7 @@ const B3view=(host,sc)=>{const cv=document.createElement('canvas');cv.tabIndex=0
    const skip=(a,b,c)=>{if(b<-1)return true;const n=all.get(b3k(a,b,c));if(n==null)return false;const nm=B3MAT[n];return m.a===1?(n===mi||(nm.a===0)):nm.a===0};
    b3cube(m.a===1?tr:op,x,y,z,mi,skip)}
   const lp=[],lnn=[],[eu,ev]=b3tile(19);for(const c of sc.ghost()){b3cube(c[4]?gp:gn,c[0],c[1],c[2],c[3],null,.035);const L=c[4]?lp:lnn,q=(a,b,d)=>[c[0]+a,c[1]+b,c[2]+d];for(const [A,B] of B3E){const P=q(...A),Q=q(...B);L.push(...P,eu+.05,ev+.1,1,1,...Q,eu+.05,ev+.1,1,1)}}
-  up('op',op);up('tr',tr);up('gp',gp);up('gn',gn);up('lp',lp);up('ln',lnn);dirty=false};
+  up('op',op);up('tr',tr);up('gp',gp);up('gn',gn);up('lp',lp);up('ln',lnn);const wr=[];for(const c of (sc.wrong?sc.wrong():[]))b3cube(wr,c[0],c[1],c[2],B3MI.red,null,-.03);up('wr',wr);dirty=false};
  const bind=b=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf[b]);gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(loc.u);gl.vertexAttribPointer(loc.u,2,gl.FLOAT,false,28,12);gl.enableVertexAttribArray(loc.s);gl.vertexAttribPointer(loc.s,2,gl.FLOAT,false,28,20)};
  const draw=(b,A,W,blend,lines)=>{if(!cnt[b])return;bind(b);gl.uniform1f(loc.A,A);gl.uniform1f(loc.W,W);if(blend){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}else{gl.disable(gl.BLEND);gl.depthMask(true)}gl.drawArrays(lines?gl.LINES:gl.TRIANGLES,0,cnt[b]);gl.depthMask(true)};
  const cam=()=>{const f=sc.focus();if(!ft||ft.c[0]!==f.c[0]||ft.c[2]!==f.c[2]||ft.r!==f.r){let dy=0;if(f.y!=null){dy=f.y-yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy))}ft={c:f.c.slice(),r:f.r,from:tgt.slice(),fr:rad,y0:yaw,dy,t0:performance.now()}}const k=Math.min(1,(performance.now()-ft.t0)/(b3calm.matches?1:700)),e=1-Math.pow(1-k,3);tgt=ft.from.map((v,i)=>v+(ft.c[i]-v)*e);rad=ft.fr+(ft.r-ft.fr)*e;if(k<1&&ft.dy)yaw=ft.y0+ft.dy*e;else if(ft.dy&&!ft.yd){yaw=ft.y0+ft.dy;ft.yd=1}return k<1};
@@ -4160,8 +4163,9 @@ const B3view=(host,sc)=>{const cv=document.createElement('canvas');cv.tabIndex=0
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
   gl.uniformMatrix4fv(loc.V,false,M4m(M4p(.7,asp,.3,400),M4l(eye,tgt,[0,1,0])));gl.uniform3f(loc.C,0,0,0);gl.uniform1f(loc.S,1);
   draw('op',1,0,false);
-  if(popc){const k=Math.min(1,(t-popc.t0)/(b3calm.matches?1:300));const [x,y,z]=popc.k.split(',').map(Number);gl.uniform3f(loc.C,x+.5,y+.5,z+.5);gl.uniform1f(loc.S,.35+.65*eob(k));draw('pp',1,0,B3MAT[popc.mi].a===1);gl.uniform3f(loc.C,0,0,0);gl.uniform1f(loc.S,1);if(k>=1){popc=null;dirty=true}}
+  if(popc){const k=Math.min(1,(t-popc.t0)/(b3calm.matches?1:300));const [x,y,z]=popc.k.split(',').map(Number);gl.uniform3f(loc.C,x+.5,y+.5,z+.5);gl.uniform1f(loc.S,popc.rev?Math.max(.01,1-k*k):.35+.65*eob(k));draw('pp',1,0,B3MAT[popc.mi].a===1);gl.uniform3f(loc.C,0,0,0);gl.uniform1f(loc.S,1);if(k>=1){popc=null;dirty=true}}
   draw('gn',.3,.22,true);draw('ln',.28,.9,true,true);draw('gp',b3calm.matches?.8:.72+.14*Math.sin(t/280),0,true);draw('lp',.85,0,true,true);draw('tr',1,0,true);
+  if(cnt.wr)draw('wr',b3calm.matches?.45:.3+.25*Math.sin(t/200),0,true);
   if(hov){draw('hv',.38,1,true)}
   requestAnimationFrame(frame)};
  /* which cell is under the pointer: step through the grid from the eye */
@@ -4173,13 +4177,14 @@ const B3view=(host,sc)=>{const cv=document.createElement('canvas');cv.tabIndex=0
  const setHov=g=>{const k=g?b3k(g[0],g[1],g[2]):null;if((hov&&hov.k)===k)return;hov=g?{k}:null;if(g&&ok){const h=[];b3cube(h,g[0],g[1],g[2],B3MI.white,null,-.02);up('hv',h)}};
  const api={
   refresh(){dirty=true;if(ok===false)flat();else api.wake()},
-  pop(k,mi){popc={k,mi,t0:performance.now()};if(ok){const h=[];const [x,y,z]=k.split(',').map(Number);b3cube(h,x,y,z,mi,null);up('pp',h)}dirty=true;api.wake()},
+  unpop(k,mi){api.pop(k,mi,true)},
+  pop(k,mi,rev){popc={k,mi,rev,t0:performance.now()};if(ok){const h=[];const [x,y,z]=k.split(',').map(Number);b3cube(h,x,y,z,mi,null);up('pp',h)}dirty=true;api.wake()},
   wake(){if(cv.offsetParent===null)return;if(ok===null&&!init()){flat();return}if(ok&&!run){run=true;requestAnimationFrame(frame)}},
   clearHov(){setHov(null)},
   get ok(){return ok}};
  cv.addEventListener('pointerdown',e=>{if(e.button>0)return;pd={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
  cv.addEventListener('pointermove',e=>{if(pd){const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(!pd.moved&&Math.hypot(e.clientX-pd.x0,e.clientY-pd.y0)<8)return;pd.moved=true;yaw-=dx*.01;pitch=Math.max(.12,Math.min(1.35,pitch+dy*.008));pd.x=e.clientX;pd.y=e.clientY;setHov(null);api.wake();return}
-  if(e.pointerType!=='mouse')return;lastMv=[e.clientX,e.clientY];if(hovQ)return;hovQ=true;requestAnimationFrame(()=>{hovQ=false;const h=pick(...lastMv);setHov(h&&h.ghost&&h.ghost[4]?h.ghost:null)})});
+  if(e.pointerType!=='mouse')return;lastMv=[e.clientX,e.clientY];if(hovQ)return;hovQ=true;requestAnimationFrame(()=>{hovQ=false;const h=pick(...lastMv);setHov(sc.hover(h))})});
  const endP=e=>{if(!pd)return;const tap=!pd.moved;pd=null;if(tap&&e.type==='pointerup'){const h=pick(e.clientX,e.clientY);sc.tap(h)}};
  cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);cv.addEventListener('pointerleave',()=>{if(!pd)setHov(null)});
  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(1.8,zoom*(e.deltaY>0?1.08:.93)))},{passive:false});
@@ -4192,7 +4197,7 @@ const b3world=()=>{let w=null;try{w=JSON.parse(KV.getItem('hl-world'))}catch(e){
  if(!w.mig){w.mig=1;try{const o=JSON.parse(KV.getItem('hl-b3d'))||{};for(const p in B3MOD){const v=o[p];if(!v||typeof v!=='object')continue;const done=+v.laps>0?B3MOD[p].length:Math.min(B3MOD[p].length,+v.m||0);for(let i=0;i<done;i++)for(const c of B3MOD[p][i].c)w.cells[b3k(c[0],c[1],c[2])]=c[3];const l=w.les[p]||{};l.m=Math.max(+l.m||0,done);l.have=(+l.have||0)+Math.max(0,Math.min(40,+v.n||0));w.les[p]=l}}catch(e){}b3save(w)}
  return w};
 const B3GRP=['Nature','Colours','Special'];
-const BG3=(rootSel,introSel,gens,pref)=>{const root=$(rootSel),intro=$(introSel),MS=B3MOD[pref];root.classList.add('b3root');let M=null,sel=-1,grp=-1,wide=false,celebrating=false;
+const BG3=(rootSel,introSel,gens,pref)=>{const root=$(rootSel),intro=$(introSel),MS=B3MOD[pref];root.classList.add('b3root');let M=null,sel=-1,grp=-1,wide=false,celebrating=false,rm=false;
  const lesOf=w=>{const l={m:0,have:0,...(w.les[pref]||{})};l.m=Math.max(0,Math.min(MS.length,Math.floor(+l.m)||0));l.have=Math.max(0,Math.floor(+l.have)||0);return l};
  const cellMap=()=>{const w=b3world(),m=new Map();for(const k in w.cells){const mi=B3MI[w.cells[k]];if(mi!=null)m.set(k,mi)}return m};
  let CM=cellMap();
@@ -4204,28 +4209,36 @@ const BG3=(rootSel,introSel,gens,pref)=>{const root=$(rootSel),intro=$(introSel)
  root.innerHTML=`<div class="b3left"><div class="b3wrap"><div class="b3view"></div><div class="b3hud" aria-live="polite"><b class="b3name"></b><span class="b3prog"></span><span class="b3bar"><i></i></span><span class="b3have"></span></div><p class="b3tip" aria-live="polite"></p><p class="b3done" hidden></p><button type="button" class="b3world btn">See my whole world</button></div>
   <div class="b3hot"><div class="b3tabs" role="tablist"></div><div class="b3sw" role="listbox" aria-label="Blocks"></div><p class="b3using"></p></div></div><div class="eq" style="display:grid;gap:12px"></div>`;
  const q$=x=>root.querySelector(x);
- const tipDef=()=>{const l=lesOf(b3world());return !cur()?'Drag to look around your world':l.have?'Pick a block, then tap the see-through outline':'Answer a question to win blocks!'};
+ const tipDef=()=>{const l=lesOf(b3world());return rm?'Tap a block to take it off':!cur()?'Drag to look around your world':l.have?'Pick a block, then tap the see-through outline':'Answer a question to win blocks!'};
  const tip=(t,bump)=>{const e=q$('.b3tip');e.textContent=t||tipDef();if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}};
  const hud=()=>{const w=b3world(),l=lesOf(w),m=cur();if(m){const k=m.c.filter(c=>CM.has(b3k(c[0],c[1],c[2]))).length;q$('.b3name').textContent=m.nm;q$('.b3prog').textContent=`${k} of ${m.c.length} blocks placed`;q$('.b3bar i').style.width=(k/m.c.length*100)+'%'}
   else{q$('.b3name').textContent='All built!';q$('.b3prog').textContent=MS.map(x=>x.nm).join(' and ')+' are finished';q$('.b3bar i').style.width='100%'}
   q$('.b3have').textContent=m?`Blocks to place: ${l.have}`:'';q$('.b3have').classList.toggle('some',!!(m&&l.have));q$('.b3world').textContent=wide?'Back to my build':'See my whole world'};
  const swatch=mi=>{const t=B3MAT[mi].t[1],A=b3atlas();return `<i class="b3ico" style="background-image:url(${A.url});background-position:${(t%8)/7*100}% ${(t>>3)/3*100}%"></i>`};
- const hot=()=>{q$('.b3tabs').innerHTML=[['m','Match'],...B3GRP.map((g,i)=>[i,g])].map(([g,nm])=>`<button type="button" role="tab" data-g="${g}" aria-selected="${String(g)===String(grp<0?'m':grp)}">${nm}</button>`).join('');
+ const hot=()=>{q$('.b3tabs').innerHTML=[['m','Match'],...B3GRP.map((g,i)=>[i,g]),['r','⛏ Take off']].map(([g,nm])=>`<button type="button" role="tab" data-g="${g}"${g==='r'?' class="b3rm"':''} aria-selected="${rm?g==='r':String(g)===String(grp<0?'m':grp)}">${nm}</button>`).join('');
+  if(rm){q$('.b3sw').innerHTML='<p class="b3rmtip">Tap a wrong block in your build to take it off. Blocks that don\'t match the outline flash red. You get the block back, so you can put the right one in.</p>';q$('.b3using').innerHTML='Now: <b>taking blocks off</b>. Pick a block tab to build again.';q$('.b3wrap').classList.add('rmode');return}q$('.b3wrap').classList.remove('rmode');
   const list=grp<0?[]:B3MAT.map((m,i)=>[m,i]).filter(([m])=>m.g===grp);
   q$('.b3sw').innerHTML=grp<0?`<button type="button" class="b3s on" data-mi="-1" aria-selected="true"><i class="b3ico match">✨</i><span>Match the outline</span></button>`:list.map(([m,i])=>`<button type="button" class="b3s${sel===i?' on':''}" data-mi="${i}" aria-selected="${sel===i}" title="${m.nm}">${swatch(i)}<span>${m.nm}</span></button>`).join('');
   q$('.b3using').innerHTML=sel<0?'Building with: <b>the outline\'s own blocks</b>':`Building with: <b>${B3MAT[sel].nm}</b>`};
- q$('.b3tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;grp=b.dataset.g==='m'?-1:+b.dataset.g;if(grp<0)sel=-1;hot()};
+ q$('.b3tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;V.clearHov();if(b.dataset.g==='r'){rm=true;hot();V.refresh();tip(sc.wrong().length?'Blocks that don\'t match the outline are flashing red. Tap one to take it off.':'Tap a block to take it off');return}if(rm){rm=false;V.refresh()}grp=b.dataset.g==='m'?-1:+b.dataset.g;if(grp<0)sel=-1;hot();tip()};
  q$('.b3sw').onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;sel=+b.dataset.mi;hot();tone(true)};
  q$('.b3world').onclick=()=>{wide=!wide;hud();V.wake()};
  const place=g=>{const w=b3world(),l=lesOf(w),m=cur();if(!m||celebrating)return;if(!l.have){tip('Answer a question to win more blocks!',true);tone(false);return}
-  const mi=sel<0?g[3]:sel,k=b3k(g[0],g[1],g[2]);w.cells[k]=B3MAT[mi].k;l.have--;CM.set(k,mi);const done=m.c.every(c=>CM.has(b3k(c[0],c[1],c[2])));if(done)l.m++;w.les[pref]=l;b3save(w);V.clearHov();V.pop(k,mi);pop();
+  const mi=sel<0?g[3]:sel,k=b3k(g[0],g[1],g[2]);w.cells[k]=B3MAT[mi].k;l.have--;CM.set(k,mi);const full=x=>x.c.every(c=>CM.has(b3k(c[0],c[1],c[2]))),done=full(m);if(done)while(l.m<MS.length&&full(MS[l.m]))l.m++;w.les[pref]=l;b3save(w);V.clearHov();V.pop(k,mi);pop();
   if(done){celebrating=true;const nx=l.m<MS.length?MS[l.m]:null,d=q$('.b3done');d.textContent=`You built the ${m.n}!`;d.hidden=false;jingle();bigBurst();if(sound)speak(`You built the ${m.n}! `+(nx?`Next you can build the ${nx.n}.`:'You finished all the builds for this lesson!'));
    setTimeout(()=>{d.hidden=true;celebrating=false;V.refresh();hud();tip()},2200)}else{V.refresh();hud();tip(l.have?null:'Great! Answer a question to win more blocks.')}};
+ const mine=k=>{for(let i=0;i<MS.length;i++)if(MS[i].c.some(c=>b3k(c[0],c[1],c[2])===k))return i;return -1};
+ const takeOff=k=>{if(celebrating||!CM.has(k))return;const i=mine(k);if(i<0)return;const w=b3world(),l=lesOf(w),mi=CM.get(k);delete w.cells[k];CM.delete(k);l.have++;const reopened=i<l.m;if(reopened)l.m=i;w.les[pref]=l;b3save(w);V.clearHov();V.unpop(k,mi);tone(false);
+  V.refresh();hud();tip(reopened?`Block taken off your ${MS[i].n}. Put the right one back in!`:'Block taken off! Pick the right block and put it back in.',true)};
  const sc={cells:()=>CM,ghost,model:cur,focus,
-  tap(h){if(celebrating)return;if(!cur()){tip('Your builds here are finished. Drag to look around!',true);return}
+  wrong(){if(!rm)return [];const o=[];for(const m of MS)for(const c of m.c){const k=b3k(c[0],c[1],c[2]);if(CM.has(k)&&CM.get(k)!==B3MI[c[3]])o.push(c)}return o},
+  hover(h){if(rm)return h&&h.solid&&mine(b3k(...h.solid))>=0&&CM.has(b3k(...h.solid))?h.solid:null;return h&&h.ghost&&h.ghost[4]?h.ghost:null},
+  tap(h){if(celebrating)return;
+   if(rm){if(h&&h.solid){const k=b3k(...h.solid);if(CM.has(k)&&mine(k)>=0){takeOff(k);return}tip(CM.has(k)?'That block belongs to a build from another lesson.':'Tap one of the blocks in your build.',true);return}tip(h&&h.ghost?'That spot is still empty. Tap a block you put in.':'Tap one of the blocks in your build.',true);return}
+   if(!cur()){tip('Your builds here are finished. Drag to look around!',true);return}
    if(h&&h.ghost){if(!h.ghost[4]){tip('Build from the ground up! A block needs a block under it or next to it.',true);tone(false);return}place(h.ghost);return}
    tip(lesOf(b3world()).have?'Tap a spot inside the see-through outline':'Answer a question to win blocks!',true)},
-  next(){const g=ghost().filter(c=>c[4]).sort((a,b)=>a[1]-b[1])[0];if(g)place(g)}};
+  next(){if(rm){const l=lesOf(b3world()),m=MS[Math.min(l.m,MS.length-1)],c=m.c.filter(c=>CM.has(b3k(c[0],c[1],c[2]))).sort((a,b)=>b[1]-a[1])[0];if(c)takeOff(b3k(c[0],c[1],c[2]));return}const g=ghost().filter(c=>c[4]).sort((a,b)=>a[1]-b[1])[0];if(g)place(g)}};
  const V=B3view(q$('.b3view'),sc);
  const sync=()=>{CM=cellMap();hud();tip();V.refresh()};
  const best=()=>{try{return +KV.getItem('dino-best-'+pref)||0}catch(e){return 0}};
