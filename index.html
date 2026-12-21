@@ -57,6 +57,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .bwmode{display:flex;gap:8px;flex-wrap:wrap}.bwmode button{font:800 20px Nunito,sans-serif;padding:10px 16px;border-radius:16px;border:3px solid #2b1d5c;background:#fff;cursor:pointer}.bwmode button[aria-pressed=true]{background:#2f9e44;color:#fff;border-color:#2b8a3e}
 .bwpad{display:flex;gap:8px;align-items:center}.bwpad button{min-width:62px;min-height:58px;font:800 24px Nunito,sans-serif;border-radius:14px;border:3px solid #2b1d5c;background:#ffd43b;color:#2b1d5c;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}.bwpad button.on{background:#69db7c}
 .bwud{display:grid;gap:6px}.bwud button{min-height:44px}.bwpad .bwjump{background:#74c0fc;font-size:20px}
+.bwfind{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,12,40,.35);z-index:6;padding:12px}.bwfind[hidden]{display:none}
+.bwcard{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:16px;align-items:center;background:#fff;border:4px solid #f59f00;border-radius:22px;padding:16px;max-width:620px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:bwpop .35s ease-out}
+.bwcard img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;border:3px solid #ffd43b}.bwcard h3{margin:.1em 0;font-size:26px;color:#2b1d5c}.bwcard p{margin:.3em 0 .7em;font-weight:700}.bwnew{color:#e8590c;font-weight:900!important;font-size:18px}
+@keyframes bwpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.bwcard{animation:none}}
+.bwbox{border:3px solid #f59f00;border-radius:18px;background:#fff8e6;padding:12px 14px}.bwbox h3{margin:0 0 4px}
+.bwtgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:8px}.bwt{display:grid;gap:4px;justify-items:center;background:#fff;border:2px solid #ffd43b;border-radius:14px;padding:8px;font:inherit;text-align:center}
+.bwt img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px}.bwt b{font-size:15px;line-height:1.15}.bwt small{font-weight:800;color:#8a5a00}.bwt.off{background:#f1f3f5;border-color:#ced4da;color:#868e96}.bwt.off span{font-size:40px;font-weight:900;line-height:1.6}
+@media(max-width:600px){.bwcard{grid-template-columns:1fr}.bwcard img{max-height:150px}}
 .bwpal{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:8px 10px}
 @media(max-width:700px){.bwpad button{min-width:50px;min-height:50px;font-size:20px}.bwmode button{font-size:17px;padding:8px 12px}}
 </style>
@@ -3729,7 +3737,7 @@ const CLOUD=(()=>{
    if(k==='hl-stk'&&isObj(A)&&isObj(B)){const o={...A};for(const L in B){const la=Array.isArray(A[L])?A[L].slice():[];const at=new Map(la.map((x,i)=>[x&&x.id,i]));
      for(const x of Array.isArray(B[L])?B[L]:[]){if(!x)continue;if(at.has(x.id)){const i=at.get(x.id);la[i]={...la[i],shiny:!!(la[i].shiny||x.shiny)}}else{at.set(x.id,la.length);la.push(x)}}o[L]=la}return JSON.stringify(o)}
    if(k==='hl-b3d'&&isObj(A)&&isObj(B)){const o={...A},sc=x=>isObj(x)?((+x.laps||0)*1e6+(+x.m||0)*1e3+(+x.n||0)):-1;for(const L in B)if(sc(B[L])>sc(A[L]))o[L]=B[L];return JSON.stringify(o)}
-   if(k==='hl-world'&&isObj(A)&&isObj(B)){const o={...B,...A,cells:{...(isObj(B.cells)?B.cells:{}),...(isObj(A.cells)?A.cells:{})},les:{...(isObj(A.les)?A.les:{})}},bl=isObj(B.les)?B.les:{};for(const L in bl){const a=isObj(o.les[L])?o.les[L]:{},b=isObj(bl[L])?bl[L]:{};o.les[L]={m:Math.max(+a.m||0,+b.m||0),have:Math.max(+a.have||0,+b.have||0)}}const fa=isObj(A.free)?A.free:{},fb=isObj(B.free)?B.free:{},ga=isObj(A.gone)?A.gone:{},gb=isObj(B.gone)?B.gone:{};o.free={...fb};for(const k in fa)o.free[k]=Math.max(+fa[k]||0,+fb[k]||0);o.gone={...gb};for(const k in ga)o.gone[k]=Math.max(+ga[k]||0,+gb[k]||0);for(const k in o.gone)if((+o.gone[k]||0)>=(+o.free[k]||0)){delete o.free[k];delete o.cells[k]}o.bag=Math.max(+A.bag||0,+B.bag||0);if(A.bwg||B.bwg)o.bwg=1;return JSON.stringify(o)}
+   if(k==='hl-world'&&isObj(A)&&isObj(B)){const o={...B,...A,cells:{...(isObj(B.cells)?B.cells:{}),...(isObj(A.cells)?A.cells:{})},les:{...(isObj(A.les)?A.les:{})}},bl=isObj(B.les)?B.les:{};for(const L in bl){const a=isObj(o.les[L])?o.les[L]:{},b=isObj(bl[L])?bl[L]:{};o.les[L]={m:Math.max(+a.m||0,+b.m||0),have:Math.max(+a.have||0,+b.have||0)}}const fa=isObj(A.free)?A.free:{},fb=isObj(B.free)?B.free:{},ga=isObj(A.gone)?A.gone:{},gb=isObj(B.gone)?B.gone:{};o.free={...fb};for(const k in fa)o.free[k]=Math.max(+fa[k]||0,+fb[k]||0);o.gone={...gb};for(const k in ga)o.gone[k]=Math.max(+ga[k]||0,+gb[k]||0);for(const k in o.gone)if((+o.gone[k]||0)>=(+o.free[k]||0)){delete o.free[k];delete o.cells[k]}o.bag=Math.max(+A.bag||0,+B.bag||0);if(A.bwg||B.bwg)o.bwg=1;if(A.bwa||B.bwa)o.bwa=1;const da=isObj(A.dug)?A.dug:{},db=isObj(B.dug)?B.dug:{};o.dug={...db};for(const k in da)o.dug[k]=Math.max(+da[k]||0,+db[k]||0);const ta=isObj(A.tre)?A.tre:{},tb=isObj(B.tre)?B.tre:{};o.tre={...tb};for(const k in ta)o.tre[k]=Math.max(+ta[k]||0,+tb[k]||0);return JSON.stringify(o)}
    if((k==='hl-freed'||k==='hl-mission')&&isObj(A)&&isObj(B)){const o={...A};for(const e in B)o[e]=Math.max(+A[e]||0,+B[e]||0);return JSON.stringify(o)}
    if((k==='hl-babies'||k==='hl-ababies')&&Array.isArray(A)&&Array.isArray(B)){let p=0;while(p<A.length&&p<B.length&&A[p]===B[p])p++;const [Lg,Sh]=A.length>=B.length?[A,B]:[B,A];return JSON.stringify(Lg.concat(Sh.slice(p)))}
   }
@@ -5567,7 +5575,7 @@ const B3SFX=(()=>{let ac=null;const A=()=>{if(!ac){try{ac=new(window.AudioContex
   launch:()=>{noise(1.6,.16,280);blip(70,260,1.6,'sawtooth',.04)},siren:()=>{for(let i=0;i<3;i++){blip(720,960,.28,'triangle',.07,i*.6);blip(960,720,.28,'triangle',.07,i*.6+.3)}},
   vroom:()=>blip(90,240,.9,'sawtooth',.06),roar:()=>{blip(180,70,.7,'sawtooth',.12);noise(.6,.08,700)},beep:()=>[880,660,990].forEach((f,i)=>blip(f,f,.08,'square',.06,i*.1)),
   rattle:()=>{for(let i=0;i<6;i++)noise(.03,.08,3000,i*.08)},rumble:()=>{noise(1.4,.18,180);blip(60,40,1.2,'sawtooth',.05)},treasure:()=>[784,988,1175,1568].forEach((f,i)=>blip(f,f,.16,'triangle',.11,i*.09)),
-  dig:()=>noise(.14,.14,650),nope:()=>blip(200,150,.15,'square',.06),step:()=>noise(.025,.025,1400)};
+  dig:()=>noise(.14,.14,650),hello:()=>{blip(500,900,.12,'sine',.12);blip(700,1200,.14,'sine',.1,.13)},nope:()=>blip(200,150,.15,'square',.06),step:()=>noise(.025,.025,1400)};
  return k=>{if(typeof sound!=='undefined'&&!sound)return;try{K[k]&&K[k]()}catch(e){}}})();
 /* fireworks on a 2D layer over any element */
 const B3FW=host=>{let cv=host.querySelector(':scope>canvas.b3fw');if(!cv){cv=document.createElement('canvas');cv.className='b3fw';cv.setAttribute('aria-hidden','true');host.append(cv)}
@@ -5585,10 +5593,11 @@ const BW=(()=>{
  const VS='attribute vec3 p;attribute vec2 u,s;uniform mat4 V,M;varying vec2 vu,vs;void main(){vu=u;vs=s;gl_Position=V*M*vec4(p,1.0);}';
  const FS='precision mediump float;uniform sampler2D X;uniform float A,L,B;uniform vec3 T;varying vec2 vu,vs;void main(){vec4 t=texture2D(X,vu);float a=t.a*vs.y*A;if(a<.04)discard;vec3 c=vs.x>1.1?t.rgb*1.1:t.rgb*vs.x*L*T;gl_FragColor=vec4(c*B,a);}';
  let root,host,cv,fx,gl=null,ok=null,P,loc={},run=false,dirty=true,CM=new Map(),RES=new Map(),INST=[],live=new Map(),mode='walk',sel=B3MI.planks,grp=0;
- const meshes={};let camD=null,tday=40,eye=[0,8,-10],tgt=[0,1,0],yaw=0,pitch=.5,dist=9,drag=null,K={},HIT={},lastT=0,parts=[],tipT=0,pl=null,fwFx=null,stepT=0,skyT=0;
+ const meshes={};let DUG=new Set(),AN=[],etx=null,atx=null,etxDirty=true,vpM=null,WATER=null,camD=null,tday=40,eye=[0,8,-10],tgt=[0,1,0],yaw=0,pitch=.5,dist=9,drag=null,K={},HIT={},lastT=0,parts=[],tipT=0,pl=null,fwFx=null,stepT=0,skyT=0;
  const DAY=240,bagOf=w=>Math.max(0,Math.floor(+w.bag||0));
  const solidMi=mi=>mi!=null&&B3MAT[mi].a!==2;
- const cellAt=(x,y,z)=>{const k=b3k(x,y,z);return CM.has(k)?CM.get(k):B3G.get(k)};
+ const cellAt=(x,y,z)=>{const k=b3k(x,y,z);if(CM.has(k))return CM.get(k);if(y===-1&&DUG.has(k))return undefined;if(y===-2&&DUG.has(b3k(x,-1,z)))return B3MI.dirt;return B3G.get(k)};
+ const isO=o=>o&&typeof o==='object'&&!Array.isArray(o),ro=a=>a[Math.floor(Math.random()*a.length)];
  const solid=(x,y,z)=>{const k=b3k(x,y,z);const I=live.get(k);if(I&&I.act)return false;return solidMi(cellAt(x,y,z))};
  const [GX0,GX1,GZ0,GZ1]=B3GR.g;
  /* geometry helpers */
@@ -5599,7 +5608,7 @@ const BW=(()=>{
  const init=()=>{if(ok!==null)return ok;try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false})}catch(e){gl=null}if(!gl)return ok=false;
   const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))return ok=false;gl.useProgram(P);
   for(const a of ['p','u','s'])loc[a]=gl.getAttribLocation(P,a);for(const u of ['V','M','A','L','B','T','X'])loc[u]=gl.getUniformLocation(P,u);
-  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b3atlas().cv);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.uniform1i(loc.X,0);
+  const tx=gl.createTexture();atx=tx;gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b3atlas().cv);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.uniform1i(loc.X,0);
   charMesh();beamMesh();return ok=true};
  /* the little Bolt you walk around as */
  const charMesh=()=>{const body=[],legL=[],legR=[],armL=[],armR=[];const o=B3MI.orange,w=B3MI.white,bl=B3MI.blue,k=B3MI.black,lp=B3MI.lamp,st=B3MI.stone;
@@ -5608,11 +5617,11 @@ const BW=(()=>{
   mk('cb',body);mk('cll',legL);mk('clr',legR);mk('cal',armL);mk('car',armR)};
  const beamMesh=()=>{const g=[];pbox(g,[0,-.35,-.35],[14,.35,.35],B3MI.yellow,1.2,.28);mk('beam',g)};
  /* which builds are finished, and the world mesh without their cells */
- const load=()=>{const w=b3world();CM=new Map();for(const k in w.cells){const mi=B3MI[w.cells[k]];if(mi!=null)CM.set(k,mi)}
+ const load=()=>{const w=b3world();DUG=new Set(Object.keys(isO(w.dug)?w.dug:{}));CM=new Map();for(const k in w.cells){const mi=B3MI[w.cells[k]];if(mi!=null)CM.set(k,mi)}
   RES=new Map();INST=[];live=new Map();for(const pref in B3MOD){const l=(w.les||{})[pref]||{},done=Math.max(0,Math.floor(+l.m||0));B3MOD[pref].forEach((m,i)=>{for(const c of m.c)RES.set(b3k(c[0],c[1],c[2]),m.nm);
    const sp=B3AL[m.n];if(i<done&&sp&&m.c.every(c=>CM.has(b3k(c[0],c[1],c[2])))){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const c of m.c)for(let j=0;j<3;j++){a[j]=Math.min(a[j],c[j]);b[j]=Math.max(b[j],c[j]+1)}
     const I={m,sp,c:[(a[0]+b[0])/2,a[1],(a[2]+b[2])/2],top:b[1],size:[b[0]-a[0],b[1],b[2]-a[2]],next:performance.now()/1000+4+Math.random()*14,act:null,keys:new Set(m.c.map(c=>b3k(c[0],c[1],c[2])))};for(const k of I.keys)live.set(k,I);INST.push(I)}})}dirty=true};
- const rebuild=()=>{const op=[],tr=[];const all=new Map([...B3G,...CM]);for(const k of live.keys())all.delete(k);
+ const rebuild=()=>{const op=[],tr=[];const all=new Map([...B3G,...CM]);for(const k of live.keys())all.delete(k);for(const k of DUG){if(!CM.has(k))all.delete(k);const q=k.split(',').map(Number);all.set(b3k(q[0],-2,q[2]),B3MI.dirt)}
   for(const [k,mi] of all){const [x,y,z]=k.split(',').map(Number),m=B3MAT[mi];const skip=(a,b,c)=>{if(b<-1)return true;const n=all.get(b3k(a,b,c));if(n==null)return false;const nm=B3MAT[n];return m.a===1?(n===mi||nm.a===0):nm.a===0};b3cube(m.a===1?tr:op,x,y,z,mi,skip)}
   mk('op',op);mk('tr',tr);
   INST.forEach((I,ix)=>{const partKeys=new Set();(I.sp.part||[]).forEach(p=>p.cells.forEach(k=>partKeys.add(k)));const fl=I.sp.flash;const flashKeys=new Set();
@@ -5663,7 +5672,7 @@ const BW=(()=>{
   const f=(tday%DAY)/DAY,dusk=f>.43&&f<.58||f>.88;const bot2=dusk?[255,170,110]:bot;s.style.background=`linear-gradient(rgb(${top}),rgb(${bot2}))`;
   const st=root.querySelector('.bwstars'),g=st.getContext('2d'),W=st.width=st.clientWidth,H=st.height=st.clientHeight;g.clearRect(0,0,W,H);if(k>.05){g.globalAlpha=k;g.fillStyle='#fff';for(let i=0;i<90;i++){const x=(i*137.5)%W,y=(i*71.3)%(H*.7);g.fillRect(x,y,i%7?1.5:2.5,i%7?1.5:2.5)}g.fillStyle='#fff9db';g.beginPath();g.arc(W*.82,H*.16,22,0,7);g.fill()}
   g.globalAlpha=day;if(day>.05){g.fillStyle='#ffe066';g.beginPath();g.arc(W*.15,H*.14,26,0,7);g.fill()}g.globalAlpha=1;
-  root.querySelector('.bwday').textContent=day>.5?'🌙 Make it night':'☀️ Make it day'};
+  root.querySelector('.bwday').textContent=day>.5?'🌙 Night':'☀️ Day'};
  /* draw */
  const frame=()=>{if(!run)return;if(!cv.isConnected||cv.offsetParent===null||document.hidden){run=false;return}const now=performance.now()/1000,dt=Math.min(.05,now-(lastT||now));lastT=now;tday+=dt;
   if(dirty)rebuild();physics(dt);for(const k in HIT)delete HIT[k];
@@ -5672,34 +5681,105 @@ const BW=(()=>{
   tgt=[pl.x,pl.y+1.1,pl.z];const dpr=Math.min(devicePixelRatio||1,2),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(W&&H&&(cv.width!==W||cv.height!==H)){cv.width=W;cv.height=H}
   const asp=cv.width/Math.max(1,cv.height);{const dir=[Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch),-Math.cos(pitch)*Math.cos(yaw)];let d=dist;for(let s=.6;s<dist;s+=.2){if(solid(Math.floor(tgt[0]+dir[0]*s),Math.floor(tgt[1]+dir[1]*s),Math.floor(tgt[2]+dir[2]*s))){d=Math.max(1.3,s-.4);break}}camD=camD==null?d:camD+(d-camD)*Math.min(1,dt*(d<camD?16:3));eye=[tgt[0]+dir[0]*camD,tgt[1]+dir[1]*camD,tgt[2]+dir[2]*camD]}
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
-  gl.uniformMatrix4fv(loc.V,false,M4m(M4p(.8,asp,.2,300),M4l(eye,tgt,[0,1,0])));gl.uniform1f(loc.L,.38+.62*day);gl.uniform3f(loc.T,1-.22*night,1-.12*night,1+.15*night);
+  vpM=M4m(M4p(.8,asp,.2,300),M4l(eye,tgt,[0,1,0]));gl.uniformMatrix4fv(loc.V,false,vpM);gl.uniform1f(loc.L,.38+.62*day);gl.uniform3f(loc.T,1-.22*night,1-.12*night,1+.15*night);
   drawM(meshes.op,I4);
   for(const I of INST){if(!I.act&&now>I.next&&I.sp.act)act(I,now);const M=instM(I,now);I.M=M;I.lastY=M[13];drawM(I.mesh,M);for(const p of I.parts)drawM(p.mesh,mm(M,partM(I,p,now)));
    I.fl.forEach((f,j)=>{let on;if(I.sp.flash==='traffic'){const ph=Math.floor(now/2.5)%3;on=({red:0,green:1,yellow:2}[f.col]===ph)?1:.3}else on=(Math.floor(now*4)+j)%2?1:.3;drawM(f.mesh,M,{B:on})});
    for(const f of I.sp.fx||[]){emit(f,now,dt,night);if(f.k==='beam'){const g=.35+.65*night;drawM(meshes.beam,mm(T4(f.p[0],f.p[1],f.p[2]),RY(now*.9)),{A:g,blend:true});drawM(meshes.beam,mm(T4(f.p[0],f.p[1],f.p[2]),RY(now*.9+Math.PI)),{A:g,blend:true})}}}
   /* the little Bolt */
-  const sw=pl.gnd&&(K.U||K.D||K.L||K.R||pl.tgt)?Math.sin(pl.walkT)*.6:0,base=mm(T4(pl.x,pl.y,pl.z),RY(-pl.h));drawM(meshes.cb,base);drawM(meshes.cll,mm(base,about([0,.62,0],RX(sw))));drawM(meshes.clr,mm(base,about([0,.62,0],RX(-sw))));drawM(meshes.cal,mm(base,about([0,1.08,0],RX(-sw))));drawM(meshes.car,mm(base,about([0,1.08,0],RX(sw))));
+  const sw=pl.gnd&&(K.U||K.D||K.L||K.R||pl.tgt)?Math.sin(pl.walkT)*.6:0,wm=pl.gnd&&Math.abs(pl.y)<.05?cellAt(Math.floor(pl.x),-1,Math.floor(pl.z)):null,wade=wm!=null&&B3MAT[wm].k==='water'?.5:0,base=mm(T4(pl.x,pl.y-wade,pl.z),RY(-pl.h));
+  if(wade&&sw&&Math.random()<dt*14)parts.push({x:pl.x+(Math.random()-.5)*.6,y:0,z:pl.z+(Math.random()-.5)*.6,vx:(Math.random()-.5),vy:1.5+Math.random(),vz:(Math.random()-.5),g:9,l:.6,s:.12,mi:B3MI.white});drawM(meshes.cb,base);drawM(meshes.cll,mm(base,about([0,.62,0],RX(sw))));drawM(meshes.clr,mm(base,about([0,.62,0],RX(-sw))));drawM(meshes.cal,mm(base,about([0,1.08,0],RX(-sw))));drawM(meshes.car,mm(base,about([0,1.08,0],RX(sw))));
   /* particles and birds */
   const pg=[],pgT=[];for(const p of parts){if(p.mag){const k=Math.min(1,(2.5-p.l)/1.6);p.x+=(p.tx-p.x)*k*dt*3;p.y+=(p.ty-p.y)*k*dt*3+(k<.3?dt:0);p.z+=(p.tz-p.z)*k*dt*3}else{p.vy-=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}p.l-=dt;if(p.grow)p.s+=p.grow*dt;
    if(p.tw&&Math.sin(now*9+p.x*7)<-.3)continue;const s=p.s/2;pbox(p.a?pgT:pg,[p.x-s,p.y-s,p.z-s],[p.x+s,p.y+s,p.z+s],p.mi,p.e?1.2:1,p.a||1)}
   parts=parts.filter(p=>p.l>0&&p.y>-1.5);if(parts.length>500)parts.splice(0,parts.length-500);
   for(const I of INST)for(const f of I.sp.fx||[])if(f.k==='birds')for(const [x,y,z,i] of birds(f,now)){const fl=Math.sin(now*14+i)*.18;pbox(pg,[x-.16,y-.1,z-.16],[x+.16,y+.1,z+.16],i===1?B3MI.red:B3MI.blue);pbox(pg,[x-.45,y+fl,z-.08],[x-.16,y+fl+.05,z+.08],B3MI.white);pbox(pg,[x+.16,y-fl,z-.08],[x+.45,y-fl+.05,z+.08],B3MI.white)}
-  drawM(mk('pt',pg),I4);drawM(meshes.tr,I4,{blend:true});drawM(mk('ptT',pgT),I4,{blend:true});
+  drawM(mk('pt',pg),I4);animTick(dt,now);drawAnimals(now);drawM(meshes.tr,I4,{blend:true});drawM(mk('ptT',pgT),I4,{blend:true});
   for(const I of INST){if(I.mt&&I.mt.n)drawM(I.mt,I.M||I4,{blend:true})}
   if(hover)drawM(meshes.hv,I4,{A:.45,blend:true});
   requestAnimationFrame(frame)};
+
+ /* his animals live here: the sanctuary animals and the ones freed in crate games */
+ const ABIG=new Set(['giraffe','hippo','rhino','buffalo','camel','horse','cow','polarbear','ox','orangutan','llama','reindeer','lion','zebra','crocodile','shark','kangaroo','donkey','boar']),
+  ASMALL=new Set(['bee','ant','ladybird','spider','worm','snail','cricket','housefly','beetle','caterpillar','mouse','hamster','scorpion','shrimp','chick','sparrow','butterfly','crab','oyster','conch','coral','lizard','frog','rat','puffer','clownfish']),
+  AFLY=new Set(['dove','sparrow','crow','bee','butterfly','housefly','owl','parrot','eagle','flyingfox']),ASWIM=new Set(['crocodile','otter','swan','goose','duck']),AWADE=new Set(['flamingo','buffalo']);
+ const adata=id=>{if(ANI[id])return ANI[id];if(id.startsWith('P:')){const p=PRIZES.find(q=>q[0]===id.slice(2));if(p)return [p[1],p[2],p[3],/whale|dolphin|jellyfish/.test(p[2])?'Ocean':'Prize']}return null};
+ const ownedAnimals=()=>{const s=new Set();try{for(const p of PRIZES)if(rP(p[0]).length)s.add('P:'+p[0])}catch(e){}try{for(const o of OWN.a)if(o&&ANI[o.id])s.add(o.id)}catch(e){}try{for(const k in FREED)if(+FREED[k]>0&&ANI[k])s.add(k)}catch(e){}return [...s]};
+ const kindOf=id=>AFLY.has(id)?'fly':(adata(id)[3]==='Ocean'||adata(id)[3]==='Deep sea'||ASWIM.has(id))?'swim':'walk';
+ const waterCells=()=>WATER||(WATER=[...B3G].filter(([k,mi])=>B3MAT[mi].k==='water').map(([k])=>k.split(',').map(Number)));
+ const groundOK=(x,z)=>{const gx=Math.floor(x),gz=Math.floor(z);if(gx<GX0||gx>GX1||gz<GZ0||gz>GZ1)return false;const gm=cellAt(gx,-1,gz);return gm!=null&&B3MAT[gm].k!=='water'&&!solid(gx,0,gz)&&!solid(gx,1,gz)};
+ const waterOK=(x,z)=>{const gx=Math.floor(x),gz=Math.floor(z);const gm=cellAt(gx,-1,gz);return gm!=null&&B3MAT[gm].k==='water'&&!solid(gx,0,gz)};
+ const aTarget=a=>{if(a.kind==='swim'){const W=waterCells(),near=W.filter(c=>Math.hypot(c[0]+.5-a.x,c[2]+.5-a.z)<6),c=ro(near.length?near:W);a.tx=c[0]+.2+Math.random()*.6;a.tz=c[2]+.2+Math.random()*.6;return}
+  for(let t=0;t<12;t++){const x=a.cx+(Math.random()*2-1)*a.R,z=a.cz+(Math.random()*2-1)*a.R;if(groundOK(x,z)){a.tx=x;a.tz=z;return}}a.tx=a.x;a.tz=a.z};
+ const spawnAnimals=()=>{const ids=ownedAnimals().slice(0,96),key=ids.join();if(key===AN.key)return;const W=waterCells(),old=new Map(AN.map(a=>[a.id,a]));
+  AN=ids.map((id,i)=>{if(old.has(id)){const o=old.get(id);o.i=i;return o}let kind=kindOf(id);if(kind==='swim'&&!W.length)kind='walk';const s=ABIG.has(id)||(id.startsWith('P:')&&!/jellyfish|peacock|macaque|dolphin|wolf|leopard|panda/.test(adata(id)[1]))?1.7:ASMALL.has(id)?.75:1.15;
+   const a={id,i,kind,s,x:0,y:0,z:0,tx:0,tz:0,cx:0,cz:0,R:6,wait:Math.random()*3,vx:0,vz:0,hop:0,vy:0,ph:Math.random()*6.28,r:2+Math.random()*3,h:5+Math.random()*3,face:1};
+   if(kind==='swim'){const c=ro(W);a.x=c[0]+.5;a.z=c[2]+.5;a.y=ASWIM.has(id)||id==='turtle'||id==='seal'?-.12:-.38}
+   else if(kind==='fly'){a.cx=GX0+3+Math.random()*(GX1-GX0-6);a.cz=GZ0+3+Math.random()*(GZ1-GZ0-6)}
+   else{let x=0,z=0;const home=AWADE.has(id)&&W.length?ro(W):null;for(let t=0;t<60;t++){x=home?home[0]+.5+(Math.random()*2-1)*4:GX0+1+Math.random()*(GX1-GX0-2);z=home?home[2]+.5+(Math.random()*2-1)*4:GZ0+1+Math.random()*(GZ1-GZ0-2);if(groundOK(x,z))break}a.x=x;a.z=z;a.cx=x;a.cz=z;a.R=home?4:6}
+   aTarget(a);return a});AN.key=key;etxDirty=true};
+ const animTick=(dt,now)=>{for(const a of AN){if(a.vy||a.hop>0){a.hop+=a.vy*dt;a.vy-=20*dt;if(a.hop<=0){a.hop=0;a.vy=0}}
+   if(a.kind==='fly'){const px=a.x,pz=a.z;a.ph+=dt*1.6/a.r;a.x=a.cx+Math.cos(a.ph)*a.r;a.z=a.cz+Math.sin(a.ph)*a.r;a.y=a.h+Math.sin(now*2+a.i)*.4;a.vx=a.x-px;a.vz=a.z-pz;continue}
+   if(a.wait>0){a.wait-=dt;a.vx=a.vz=0;continue}const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);if(d<.15){a.wait=1+Math.random()*4;aTarget(a);continue}
+   const sp=(a.kind==='swim'?.8:1.1)*(a.s>1.5?.8:1),st=Math.min(d,sp*dt),nx=a.x+dx/d*st,nz=a.z+dz/d*st;
+   if(a.kind==='swim'?waterOK(nx,nz):groundOK(nx,nz)){a.vx=nx-a.x;a.vz=nz-a.z;a.x=nx;a.z=nz}else{a.wait=.4;aTarget(a)}}};
+ const emoTex=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font='84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  AN.forEach((a,i)=>g.fillText(adata(a.id)[0],(i%10)*102+51,Math.floor(i/10)*102+55));if(!etx)etx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,etx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindTexture(gl.TEXTURE_2D,atx);etxDirty=false};
+ const camR=()=>{const f=[tgt[0]-eye[0],tgt[2]-eye[2]],l=Math.hypot(...f)||1;return [-f[1]/l,0,f[0]/l]};
+ const drawAnimals=now=>{if(!AN.length)return;if(etxDirty)emoTex();const R=camR(),g=[],list=AN.slice().sort((a,b)=>Math.hypot(b.x-eye[0],b.z-eye[2])-Math.hypot(a.x-eye[0],a.z-eye[2]));
+  for(const a of list){const m=a.vx*R[0]+a.vz*R[2];if(m>1e-4)a.face=-1;else if(m<-1e-4)a.face=1;const s=a.s,h=s/2,bob=a.kind==='swim'?Math.sin(now*2+a.i)*.06:(a.vx||a.vz)?Math.abs(Math.sin(now*9+a.i))*.12:0,y=a.y+a.hop+bob;
+   const P=[[a.x-R[0]*h,y,a.z-R[2]*h],[a.x+R[0]*h,y,a.z+R[2]*h],[a.x+R[0]*h,y+s,a.z+R[2]*h],[a.x-R[0]*h,y+s,a.z-R[2]*h]];
+   let u0=(a.i%10)*102/1024,u1=u0+102/1024;const v0=Math.floor(a.i/10)*102/1024,v1=v0+102/1024;if(a.face<0)[u0,u1]=[u1,u0];const UV=[[u0,v1],[u1,v1],[u1,v0],[u0,v0]];
+   for(const j of [0,1,2,0,2,3])g.push(P[j][0],P[j][1],P[j][2],UV[j][0],UV[j][1],1,1)}
+  gl.bindTexture(gl.TEXTURE_2D,etx);drawM(mk('an',g),I4,{blend:true});gl.bindTexture(gl.TEXTURE_2D,atx)};
+ const animalAt=(cx,cy)=>{if(!vpM||!AN.length)return null;const r=cv.getBoundingClientRect();let best=null,bd=1e9;
+  for(const a of AN){const v=[a.x,a.y+a.hop+a.s/2,a.z],o=[0,1,2,3].map(i=>vpM[i]*v[0]+vpM[4+i]*v[1]+vpM[8+i]*v[2]+vpM[12+i]);if(o[3]<=.2)continue;
+   const sx=r.left+(o[0]/o[3]+1)/2*r.width,sy=r.top+(1-o[1]/o[3])/2*r.height,px=a.s*r.height/(2*Math.tan(.4)*o[3]),d=Math.hypot(sx-cx,sy-cy);if(d<Math.max(26,px*.6)&&d<bd){bd=d;best=a}}return best};
+ const meet=a=>{const n=adata(a.id);if(a.kind==='fly')a.ph+=.8;else a.vy=6;B3SFX('hello');for(let i=0;i<7;i++)parts.push({x:a.x,y:a.y+a.s,z:a.z,vx:(Math.random()-.5)*1.2,vy:1.2+Math.random(),vz:(Math.random()-.5)*1.2,l:1.3,s:.16,mi:B3MI.red});
+  const t=`Hello, ${n[1]}! ${n[2]}`;tip(t,7000);try{speak(t)}catch(e){}};
+ /* digging for treasure: rocks, fossils and gems, with the real photos from Rock Hunt */
+ const TRE=[['granite','Granite',10,'Granite is a hard rock made when hot, melted rock cools slowly deep underground. Look for its sparkly crystals.'],
+  ['sandstone','Sandstone',10,'Sandstone is made of grains of sand that were pressed together over a very long time.'],
+  ['chalk','Chalk',9,'Chalk is a soft white rock made from the tiny shells of sea creatures that lived long ago.'],
+  ['slate','Slate',8,'Slate splits into thin, flat sheets, so people use it to make roofs.'],
+  ['marble','Marble',7,'Marble is a smooth rock. People use it to make statues and floors.'],
+  ['pumice','Pumice',6,'Pumice comes from volcanoes. It is so full of tiny air holes that it floats on water!'],
+  ['ammonite','Ammonite fossil',6,'An ammonite was a sea animal with a curly shell. It lived millions of years ago, even in the time of the dinosaurs.'],
+  ['leaf','Leaf fossil',6,'This leaf fell into mud millions of years ago. The mud turned into rock and kept the leaf\'s shape.'],
+  ['footprint','Dinosaur footprint',4,'A dinosaur with three toes walked in soft mud. The mud dried, turned to rock, and kept the footprint!'],
+  ['amber','Amber',3,'Amber is sticky tree sap that turned hard over millions of years. Sometimes a tiny insect is trapped inside!'],
+  ['sapphire','Blue sapphire',3,'A sapphire is a precious gem. Sri Lanka is famous for its blue sapphires, dug from gem pits near Ratnapura.'],
+  ['ring','Gold ring',2,'Someone lost this gold ring long ago! Gold is a shiny metal that is found in rocks.']];
+ const TREW=TRE.reduce((s,t)=>s+t[2],0);
+ const treasureAt=(x,z)=>{const h1=(Math.imul(x*73856093^z*19349663,2654435761)>>>0)%1000/1000,h2=(Math.imul(x*83492791^z*2971215073,1597334677)>>>0)%1000/1000;if(h1>.42)return null;let r=h2*TREW;for(const t of TRE){r-=t[2];if(r<0)return t}return TRE[0]};
+ const treBtn=()=>{const tr=isO(b3world().tre)?b3world().tre:{},n=TRE.filter(t=>+tr[t[0]]>0).length;root.querySelector('.bwtre').textContent=`🧰 Treasure ${n}/${TRE.length}`};
+ const treBox=()=>{const tr=isO(b3world().tre)?b3world().tre:{},box=root.querySelector('.bwbox');
+  box.innerHTML=`<h3>🧰 My treasure box</h3><p class="note">Dig in the grass to find rocks, fossils and gems. ${TRE.filter(t=>+tr[t[0]]>0).length} of ${TRE.length} found.</p><div class="bwtgrid">${TRE.map(t=>+tr[t[0]]>0?`<button type="button" class="bwt" data-t="${t[0]}"><img src="img/rk_${t[0]}.webp" alt="" loading="lazy"><b>${t[1]}</b><small>× ${tr[t[0]]}</small></button>`:`<div class="bwt off"><span>?</span><small>Not found yet</small></div>`).join('')}</div>`};
+ const showFind=(t,first)=>{const f=root.querySelector('.bwfind');f.innerHTML=`<div class="bwcard"><img src="img/rk_${t[0]}.webp" alt="${t[1]}"><div><p class="bwnew">${first?'⭐ New treasure!':'You found treasure!'}</p><h3>${t[1]}</h3><p>${t[3]}</p><button type="button" class="btn p bwok">Put it in my treasure box</button></div></div>`;f.hidden=false;B3SFX('treasure');
+  try{speak(`${t[1]}! ${t[3]}`)}catch(e){}f.querySelector('.bwok').onclick=()=>{f.hidden=true;treBtn();if(!root.querySelector('.bwbox').hidden)treBox();B3SFX('place')};f.querySelector('.bwok').focus({preventScroll:true})};
  /* tapping: walk there, place a block, or take one off */
  let hover=null;
  const pick=(cx,cy)=>{const r=cv.getBoundingClientRect();const nx=(cx-r.left)/r.width*2-1,ny=1-(cy-r.top)/r.height*2,asp=r.width/r.height,th=Math.tan(.4);let f=[tgt[0]-eye[0],tgt[1]-eye[1],tgt[2]-eye[2]];let l=Math.hypot(...f);f=f.map(v=>v/l);let rt=[-f[2],0,f[0]];l=Math.hypot(...rt);rt=rt.map(v=>v/l);const uq=[rt[1]*f[2]-rt[2]*f[1],rt[2]*f[0]-rt[0]*f[2],rt[0]*f[1]-rt[1]*f[0]];
   const dir=[0,1,2].map(i=>f[i]+rt[i]*nx*th*asp+uq[i]*ny*th),o=eye.slice();let c=o.map(Math.floor);const st=dir.map(v=>v>0?1:-1),tD=dir.map(v=>Math.abs(1/(v||1e-9))),tM=dir.map((v,i)=>v>0?(c[i]+1-o[i])/v:(o[i]-c[i])/(-v||1e-9));let prev=null;
-  for(let n=0;n<700;n++){const k=b3k(c[0],c[1],c[2]);if(CM.has(k)||B3G.has(k)){const mi=cellAt(...c);if(B3MAT[mi].a!==2||mode!=='walk')return {cell:c.slice(),prev,k}}if(c[1]<-3&&dir[1]<0)return null;prev=c.slice();const a=tM[0]<tM[1]?(tM[0]<tM[2]?0:2):(tM[1]<tM[2]?1:2);c[a]+=st[a];tM[a]+=tD[a]}return null};
+  for(let n=0;n<700;n++){const k=b3k(c[0],c[1],c[2]);{const mi=cellAt(...c);if(mi!=null&&(B3MAT[mi].a!==2||mode!=='walk'))return {cell:c.slice(),prev,k}}if(c[1]<-3&&dir[1]<0)return null;prev=c.slice();const a=tM[0]<tM[1]?(tM[0]<tM[2]?0:2):(tM[1]<tM[2]?1:2);c[a]+=st[a];tM[a]+=tD[a]}return null};
  const tip=(t,ms=2600)=>{const e=root.querySelector('.bwtip');e.textContent=t;e.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>{e.hidden=true},ms)};
  const bagShow=()=>{const n=bagOf(b3world());root.querySelector('.bwbag').innerHTML=`🧱 <b>${n}</b> block${n===1?'':'s'} to build with`};
  const instAt=k=>INST.find(I=>I.keys.has(k));
- const tapAt=(x,y)=>{const h=pick(x,y);if(!h){tip(mode==='walk'?'Tap the ground to walk there!':'Tap the ground or a block.');return}const w=b3world();
+ const tapAt=(x,y)=>{if(mode==='walk'||mode==='dig'){const an=animalAt(x,y);const h0=pick(x,y);if(an&&(!h0||Math.hypot(an.x-eye[0],an.z-eye[2])<Math.hypot(h0.cell[0]+.5-eye[0],h0.cell[2]+.5-eye[2]))){meet(an);return}}const h=pick(x,y);if(!h){tip(mode==='walk'?'Tap the ground to walk there!':'Tap the ground or a block.');return}const w=b3world();
   if(mode==='walk'){const I=instAt(h.k);if(I){if(I.sp.act){act(I,performance.now()/1000);B3SFX(I.sp.sfx||'beep');tip(`Your ${I.m.n} is coming alive!`)}else{tip(`That's your ${I.m.n}!`);B3SFX('beep')}return}pl.tgt=[h.cell[0]+.5,h.cell[2]+.5];pl.stuck=0;return}
+  if(mode==='dig'){const [cx,cy,cz]=h.cell,k=h.k;
+   if(cy===-2&&DUG.has(b3k(cx,-1,cz))){B3SFX('nope');tip('You already dug here. Try a new spot on the grass!');return}
+   const gm=cy===-1?cellAt(cx,-1,cz):null;if(gm==null||CM.has(k)){B3SFX('nope');tip('Tap the grass to dig there.');return}
+   if(B3MAT[gm].k==='water'){B3SFX('nope');tip('You can\'t dig in the pond. Splash!');return}
+   if(CM.has(b3k(cx,0,cz))||RES.has(b3k(cx,0,cz))){B3SFX('nope');tip('A build is on top. Dig on open grass!');return}
+   if(Math.abs(cx+.5-pl.x)<.75&&Math.abs(cz+.5-pl.z)<.75){B3SFX('nope');tip('Bolt is standing there! Tap a spot next to him.');return}
+   w.dug=isO(w.dug)?w.dug:{};w.dug[k]=Date.now();DUG.add(k);dirty=true;B3SFX('dig');pl.h=Math.atan2(cx+.5-pl.x,-(cz+.5-pl.z));
+   for(let i=0;i<14;i++)parts.push({x:cx+.5,y:-.3,z:cz+.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,vz:(Math.random()-.5)*3,g:12,l:1,s:.16,mi:Math.random()<.6?B3MI.dirt:B3MI.grass});
+   const t=treasureAt(cx,cz);if(t){w.tre=isO(w.tre)?w.tre:{};const first=!(+w.tre[t[0]]>0);w.tre[t[0]]=(+w.tre[t[0]]||0)+1;b3save(w);setTimeout(()=>showFind(t,first),350)}
+   else{b3save(w);tip(ro(['Just soil. Keep digging!','Only soil and little stones here. Try another spot!','Nothing here. Treasure hunters never give up!','Soil and a wiggly worm. Dig somewhere else!']))}return}
   if(mode==='build'){if(!h.prev){tip('Tap the top or side of a block to build on it.');return}const [px,py,pz]=h.prev,k=b3k(px,py,pz);
-   if(py<0||py>24||px<GX0||px>GX1||pz<GZ0||pz>GZ1){B3SFX('nope');tip('That is too far away. Build inside your world!');return}
+   if(py<(DUG.has(k)&&py===-1?-1:0)||py>24||px<GX0||px>GX1||pz<GZ0||pz>GZ1){B3SFX('nope');tip('That is too far away. Build inside your world!');return}
    if(RES.has(k)&&!CM.has(k)){B3SFX('nope');tip(`That spot is saved for your ${RES.get(k).toLowerCase()}. Build it in its lesson's block game!`,3200);return}
    if(Math.abs(px+.5-pl.x)<.8&&Math.abs(pz+.5-pl.z)<.8&&py>=Math.floor(pl.y)-.1&&py<=pl.y+1.7){B3SFX('nope');tip('Oops, Bolt is standing there! Tap a different spot.');return}
    if(!bagOf(w)){B3SFX('nope');tip('No blocks left! Play a block game or a maths game to win more.',3200);return}
@@ -5711,18 +5791,18 @@ const BW=(()=>{
  const palette=()=>{const tabs=root.querySelector('.bwtabs'),sw=root.querySelector('.bwsw');tabs.innerHTML=B3GRP.map((g,i)=>`<button type="button" data-g="${i}" aria-selected="${i===grp}">${g}</button>`).join('');
   sw.innerHTML=B3MAT.map((m,i)=>[m,i]).filter(([m])=>m.g===grp&&m.k!=='water').map(([m,i])=>{const t=m.t[1];return `<button type="button" class="b3s${sel===i?' on':''}" data-mi="${i}" aria-selected="${sel===i}"><i class="b3ico" style="background-image:url(${b3atlas().url});background-position:${(t%8)/7*100}% ${(t>>3)/3*100}%"></i><span>${m.nm}</span></button>`}).join('')};
  const setMode=m=>{mode=m;hover=null;root.querySelectorAll('.bwmode [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));root.querySelector('.bwpal').hidden=m!=='build';
-  tip({walk:'Walk: use the arrows, or tap where Bolt should go. Tap a finished build to make it come alive!',build:'Build: pick a block, then tap the top or side of a block.',take:'Take off: tap a block you built. You get it back.'}[m],3600)};
+  tip({dig:'Dig: tap the grass to dig for treasure. Rocks, fossils and gems are hiding in the ground!',walk:'Walk: use the arrows, or tap where Bolt should go. Tap a build or an animal to say hello!',build:'Build: pick a block, then tap the top or side of a block.',take:'Take off: tap a block you built. You get it back.'}[m],3600)};
  const setup=()=>{root=$('#bwView');if(!root||root.dataset.ready)return;root.dataset.ready='1';
-  root.innerHTML=`<div class="bwtop"><h2>🌍 My Block World</h2><span class="bwbag"></span><button type="button" class="btn bwday">🌙 Make it night</button><button type="button" class="btn bwfwb">🎆 Fireworks</button></div>
-  <div class="bwstage"><div class="bwsky"><canvas class="bwstars"></canvas></div><canvas class="bwgl" tabindex="0" aria-label="My block world. Use the arrow keys to walk, Space to jump."></canvas><p class="bwtip" aria-live="polite" hidden></p></div>
-  <div class="bwbar"><div class="bwmode" role="group" aria-label="What tapping does"><button type="button" data-m="walk" aria-pressed="true">🚶 Walk</button><button type="button" data-m="build" aria-pressed="false">🧱 Build</button><button type="button" data-m="take" aria-pressed="false">⛏ Take off</button></div>
+  root.innerHTML=`<div class="bwtop"><h2>🌍 My Block World</h2><span class="bwbag"></span><button type="button" class="btn bwday">🌙 Night</button><button type="button" class="btn bwfwb">🎆 Fireworks</button><button type="button" class="btn bwtre">🧰 Treasure</button></div>
+  <div class="bwstage"><div class="bwsky"><canvas class="bwstars"></canvas></div><canvas class="bwgl" tabindex="0" aria-label="My block world. Use the arrow keys to walk, Space to jump."></canvas><p class="bwtip" aria-live="polite" hidden></p><div class="bwfind" hidden></div></div>
+  <div class="bwbar"><div class="bwmode" role="group" aria-label="What tapping does"><button type="button" data-m="walk" aria-pressed="true">🚶 Walk</button><button type="button" data-m="build" aria-pressed="false">🧱 Build</button><button type="button" data-m="take" aria-pressed="false">⛏ Take off</button><button type="button" data-m="dig" aria-pressed="false">🪏 Dig</button></div>
   <div class="bwpad"><button type="button" data-k="CL" aria-label="Turn left">⟲</button><button type="button" data-k="L" aria-label="Left">◀</button><div class="bwud"><button type="button" data-k="U" aria-label="Forward">▲</button><button type="button" data-k="D" aria-label="Back">▼</button></div><button type="button" data-k="R" aria-label="Right">▶</button><button type="button" data-k="CR" aria-label="Turn right">⟳</button><button type="button" class="bwjump" data-k="J">⤒ Jump</button></div></div>
-  <div class="bwpal" hidden><div class="b3tabs bwtabs"></div><div class="b3sw bwsw"></div></div>
-  <p class="note">Win blocks for your world by answering questions in Bolt's block games. Your world is saved.</p>`;
+  <div class="bwbox" hidden></div><div class="bwpal" hidden><div class="b3tabs bwtabs"></div><div class="b3sw bwsw"></div></div>
+  <p class="note">Win blocks for your world by answering questions in Bolt's block games. Your animals live here too: tap one to say hello. Your world is saved.</p>`;
   host=root.querySelector('.bwstage');cv=root.querySelector('.bwgl');
   root.querySelector('.bwmode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)};
   root.querySelector('.bwtabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;grp=+b.dataset.g;palette()};root.querySelector('.bwsw').onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;sel=+b.dataset.mi;palette();B3SFX('place')};
-  root.querySelector('.bwday').onclick=()=>{const day=dayAmt()>.5;tday=day?DAY*.56:DAY*.02;skyT=0};root.querySelector('.bwfwb').onclick=()=>{fwFx=fwFx||B3FW(host);fwFx.fire(6)};
+  root.querySelector('.bwday').onclick=()=>{const day=dayAmt()>.5;tday=day?DAY*.56:DAY*.02;skyT=0};root.querySelector('.bwfwb').onclick=()=>{fwFx=fwFx||B3FW(host);fwFx.fire(6)};root.querySelector('.bwtre').onclick=()=>{const b=root.querySelector('.bwbox');b.hidden=!b.hidden;if(!b.hidden){treBox();b.scrollIntoView({block:'nearest',behavior:'smooth'})}};
   const pad=root.querySelector('.bwpad');const pd=e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();K[b.dataset.k]=true;HIT[b.dataset.k]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){}};const pu=e=>{const b=e.target.closest('[data-k]');if(!b)return;K[b.dataset.k]=false;b.classList.remove('on')};
   pad.addEventListener('pointerdown',pd);pad.addEventListener('pointerup',pu);pad.addEventListener('pointercancel',pu);pad.addEventListener('lostpointercapture',pu);pad.addEventListener('contextmenu',e=>e.preventDefault());
   cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(x){}cv.focus({preventScroll:true})});
@@ -5732,9 +5812,9 @@ const BW=(()=>{
   const KM={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',w:'U',s:'D',a:'L',d:'R',W:'U',S:'D',A:'L',D:'R',' ':'J',q:'CL',e:'CR',Q:'CL',E:'CR'};
   addEventListener('keydown',e=>{if(!run||!KM[e.key])return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;if(e.key===' '&&e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();if(!K[KM[e.key]])HIT[KM[e.key]]=true;K[KM[e.key]]=true});
   addEventListener('keyup',e=>{if(KM[e.key])K[KM[e.key]]=false});addEventListener('blur',()=>{K={}})};
- const open=()=>{setup();{const w=b3world();if(!w.bwg){let n=0;for(const p in B3MOD)n+=Math.min(B3MOD[p].length,Math.max(0,Math.floor(+((w.les||{})[p]||{}).m||0)));w.bwg=1;w.bag=bagOf(w)+Math.max(20,n*10);b3save(w);setTimeout(()=>tip(`Welcome to your Block World! Here are ${w.bag} blocks to start building. Win more in Bolt's block games!`,5000),400)}}load();if(!pl)pl=spawn();bagShow();document.body.classList.add('blocky');try{$('#brandTx').textContent="Bolt's Block World";$('#brandIc use').setAttribute('href','#bolt')}catch(e){}palette();setMode(mode);if(ok===null&&!init()){root.querySelector('.bwstage').innerHTML='<p class="note" style="padding:20px">Your computer can\'t show the 3D world. Your builds are still saved!</p>';return}skyT=0;if(!run){run=true;lastT=0;requestAnimationFrame(frame)}};
+ const open=()=>{setup();{const w=b3world();if(!w.bwg){let n=0;for(const p in B3MOD)n+=Math.min(B3MOD[p].length,Math.max(0,Math.floor(+((w.les||{})[p]||{}).m||0)));w.bwg=1;w.bag=bagOf(w)+Math.max(20,n*10);b3save(w);setTimeout(()=>tip(`Welcome to your Block World! Here are ${w.bag} blocks to start building. Win more in Bolt's block games!`,5000),400)}}load();spawnAnimals();if(!pl)pl=spawn();bagShow();treBtn();{const w=b3world();if(AN.length&&!w.bwa){w.bwa=1;b3save(w);setTimeout(()=>tip(`Your ${AN.length} animal${AN.length===1?' has':'s have'} moved into your world! Tap one to say hello.`,5000),w.bag&&!document.querySelector('.bwtip[hidden]')?5600:500)}}document.body.classList.add('blocky');try{$('#brandTx').textContent="Bolt's Block World";$('#brandIc use').setAttribute('href','#bolt')}catch(e){}palette();setMode(mode);if(ok===null&&!init()){root.querySelector('.bwstage').innerHTML='<p class="note" style="padding:20px">Your computer can\'t show the 3D world. Your builds are still saved!</p>';return}skyT=0;if(!run){run=true;lastT=0;requestAnimationFrame(frame)}};
  const stop=()=>{run=false;K={}};
- return {open,stop,get pl(){return pl},get INST(){return INST},get K(){return K},tapAt,act:i=>act(INST[i],performance.now()/1000),setDay:v=>{tday=v}}})();
+ return {open,stop,get pl(){return pl},get INST(){return INST},get AN(){return AN},get K(){return K},tapAt,act:i=>act(INST[i],performance.now()/1000),setDay:v=>{tday=v}}})();
 window.__BW=BW;window.__B3={B3MOD,b3k};
 
 const BSQ=(c,qf,exf)=>()=>{const x=pick(c.items),right=c.bins.find(b=>b.id===x.b),others=shuf(c.bins.filter(b=>b.id!==x.b)).slice(0,2);return {q:qf(x),vis:HV(x.e),opts:shuf([right,...others]).map(b=>({v:b.id,h:`${EM(b.e)}<span>${b.n}</span>`})),ans:x.b,ex:exf(x,right)}};
