@@ -28,6 +28,22 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.fb{font-weight:800;min-height:1.5em}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
 .key{background:var(--tip);border-radius:18px;padding:14px 18px}.key b{font-family:Fredoka,sans-serif;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mispanel{margin:14px 0;background:linear-gradient(135deg,#2b1d5c,#5f3dc4);color:#fff;border:none}
+.mispanel h2{color:#fff;margin:0 0 4px}.mispanel p{margin:0 0 10px}.mispanel .misrow{display:flex;gap:16px;align-items:center}.mispanel .misicon{font-size:64px}
+.btn.big{font-size:22px;padding:14px 28px}
+.scard .mstar{display:block;color:#f59f00;font-size:16px;letter-spacing:1px}.scard .mready{display:block;font-size:12px;font-weight:800;color:#fff;background:#f06595;border-radius:10px;padding:2px 8px;margin-top:4px}
+.rghead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.rghead b{font-size:22px}.rghead span{margin-left:auto;font-weight:800;color:#5f3dc4}
+.rgstage{position:relative;max-width:860px;margin:0 auto}
+#rgc{display:block;width:100%;height:auto;border-radius:18px;background:#070b1d;touch-action:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.rgpanel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(7,11,29,.55);border-radius:18px;padding:10px;overflow:auto}
+.rgcard{background:#fff;border-radius:18px;max-width:600px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.35);max-height:100%;overflow:auto}
+.rgcard h3{margin:0 0 6px;font-size:22px;color:#2b1d5c}.rgcard p{margin:0 0 8px}.rgnova{width:80px;flex:none}
+.rgstars{font-size:40px;color:#f59f00;letter-spacing:4px;margin:0}.rglist{margin:4px 0 8px;padding-left:4px;list-style:none}
+.rgpad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px auto;max-width:860px}
+.rgpad button{min-width:90px;min-height:66px;padding:6px 14px;font:800 22px Nunito,sans-serif;border-radius:16px;border:3px solid #2b1d5c;background:#ffd43b;color:#2b1d5c;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.rgpad button.on{background:#69db7c;transform:translateY(2px)}
+@media (max-width:640px){.rgpanel{position:static;background:none;padding:0;margin-top:10px}.rgcard{flex-direction:column;max-height:none}.rgnova{width:54px}.rgpad button{min-width:70px;font-size:18px}}
 </style>
 </head>
 <body>
@@ -955,6 +971,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 </section>
 <section class="view" data-view="space" data-lesson="s" data-ls="menu" hidden aria-label="Mission control">
   <div id="spaceView"></div><div class="pzgalwrap" data-pzgal="s"></div>
+</section>
+<section class="view" data-view="space-fly" data-lesson="s" data-ls="menu" hidden aria-label="Rocket mission">
+  <div id="flyView"></div>
 </section>
 <section class="view" data-view="dino" data-lesson="k" data-ls="menu" hidden aria-label="Rory's lessons">
   <div class="menuhead"><svg viewBox="0 0 240 200" aria-hidden="true"><use href="#dino" width="240" height="200"/></svg><div><p class="crumb"><a href="#home">Home</a> › Sanush › Stage 1 › Maths</p><h1>Maths with Rory and Ella!</h1><p>Pick a lesson. Every right answer wins a puzzle piece. Every step has its own picture puzzle, and every finished puzzle brings a new friend home to Rory's family or Ella's sanctuary!</p><div class="row"><a class="btn p" href="#dino-family">Rory's family</a><a class="btn" href="#sanctuary">Ella's animals</a><button class="rd" data-read="Maths with Rory and Ella! Pick a lesson. Every right answer wins a puzzle piece. Every step has its own picture puzzle, and every finished puzzle brings a new friend home to Rory's family or Ella's sanctuary!">Read to me</button></div></div></div>
@@ -3692,7 +3711,7 @@ const CLOUD=(()=>{
      for(const x of Array.isArray(B[L])?B[L]:[]){if(!x)continue;if(at.has(x.id)){const i=at.get(x.id);la[i]={...la[i],shiny:!!(la[i].shiny||x.shiny)}}else{at.set(x.id,la.length);la.push(x)}}o[L]=la}return JSON.stringify(o)}
    if(k==='hl-b3d'&&isObj(A)&&isObj(B)){const o={...A},sc=x=>isObj(x)?((+x.laps||0)*1e6+(+x.m||0)*1e3+(+x.n||0)):-1;for(const L in B)if(sc(B[L])>sc(A[L]))o[L]=B[L];return JSON.stringify(o)}
    if(k==='hl-world'&&isObj(A)&&isObj(B)){const o={...B,...A,cells:{...(isObj(B.cells)?B.cells:{}),...(isObj(A.cells)?A.cells:{})},les:{...(isObj(A.les)?A.les:{})}},bl=isObj(B.les)?B.les:{};for(const L in bl){const a=isObj(o.les[L])?o.les[L]:{},b=isObj(bl[L])?bl[L]:{};o.les[L]={m:Math.max(+a.m||0,+b.m||0),have:Math.max(+a.have||0,+b.have||0)}}return JSON.stringify(o)}
-   if(k==='hl-freed'&&isObj(A)&&isObj(B)){const o={...A};for(const e in B)o[e]=Math.max(+A[e]||0,+B[e]||0);return JSON.stringify(o)}
+   if((k==='hl-freed'||k==='hl-mission')&&isObj(A)&&isObj(B)){const o={...A};for(const e in B)o[e]=Math.max(+A[e]||0,+B[e]||0);return JSON.stringify(o)}
    if((k==='hl-babies'||k==='hl-ababies')&&Array.isArray(A)&&Array.isArray(B)){let p=0;while(p<A.length&&p<B.length&&A[p]===B[p])p++;const [Lg,Sh]=A.length>=B.length?[A,B]:[B,A];return JSON.stringify(Lg.concat(Sh.slice(p)))}
   }
   return tb>ta?b:a};
@@ -6421,7 +6440,7 @@ const nextParty=()=>{const o=PQ.shift();if(!o){pOpen=false;$('#party').hidden=tr
  if(o.kind==='puz'||o.kind==='pzdone'||o.kind==='win'){pzParty(o,box,N);return}
  if(o.kind==='stk'&&o.L==='s'){box.innerHTML=`<h2 id="partyT">${o.title}</h2><p class="psub">You earned a rocket trip! Tap your rocket to blast off!</p><button class="gift rocketgo" id="gift" aria-label="Launch the rocket">${rocketSvg(WEAR.s,'110px')}</button><p class="tap" id="tapT">Tap to launch!</p><div id="prev" hidden style="display:grid;gap:10px;justify-items:center"></div>`;
   $('#gift').onclick=()=>{const g=$('#gift');if(g.dataset.o)return;g.dataset.o='1';$('#tapT').hidden=true;$('#pbox .psub').hidden=true;tone(true);g.classList.add('launch');setTimeout(()=>{g.hidden=true;const r=$('#prev');r.hidden=false;const X=SPX[o.stk.id],c=OWN.s.length,T=SPACE.length,sh=OWN.s.filter(x=>x.shiny).length;
-   r.innerHTML=`<div class="reveal space${o.stk.shiny?' shiny':''}">${planetSvg(o.stk.id,150)}</div><p class="pname">${o.stk.up?`Shiny card: ${X[1]}!`:`${o.stk.shiny?'Shiny! ':''}${X[1]}`}</p><p class="psub">${X[3]}</p><p class="pfact">${X[2]}</p>${o.stk.up?`<p class="psub">${sh} of ${T} space cards are shiny</p>`:`<p class="psub">${c} of ${T} places visited</p><div class="pmeter"><i style="width:${c/T*100}%"></i></div>`}${btns(o.next?`<a class="btn p" href="#${o.next.v}" data-act="close">Next: ${o.next.n}</a>`:'')}`;jingle();bigBurst();if(sound)setTimeout(()=>speak(`${X[1]}! ${X[2]}`),500)},calm.matches?50:900)};$('#gift').focus({preventScroll:true});return}
+   r.innerHTML=`<div class="reveal space${o.stk.shiny?' shiny':''}">${planetSvg(o.stk.id,150)}</div><p class="pname">${o.stk.up?`Shiny card: ${X[1]}!`:`${o.stk.shiny?'Shiny! ':''}${X[1]}`}</p><p class="psub">${X[3]}</p><p class="pfact">${X[2]}</p>${o.stk.up?`<p class="psub">${sh} of ${T} space cards are shiny</p>`:`<p class="psub">${c} of ${T} places visited</p><div class="pmeter"><i style="width:${c/T*100}%"></i></div>`}${btns((o.stk.up?'':'<a class="btn p" href="#space-fly" data-act="close">🚀 Fly there now!</a>')+(o.next?`<a class="btn" href="#${o.next.v}" data-act="close">Next: ${o.next.n}</a>`:''))}`;jingle();bigBurst();if(sound)setTimeout(()=>speak(`${X[1]}! ${X[2]}`),500)},calm.matches?50:900)};$('#gift').focus({preventScroll:true});return}
  if(o.kind==='acc'&&o.L==='s'){box.innerHTML=`<h2 id="partyT">New rocket part!</h2><div class="reveal">${rocketSvg([...new Set([...WEAR.s,o.a.id])],'140px')}</div><p class="pname">${o.a.n}</p><p class="psub">You reached ${o.a.at} stars. Your rocket looks amazing!</p><div class="row" id="pbtns" style="justify-content:center"><button class="btn p" data-act="wear" data-id="${o.a.id}" data-l="s">Add it to my rocket</button><button class="btn" data-act="close">Later</button></div>`;jingle();bigBurst();if(sound)speak(`New rocket part! ${o.a.n}!`);return}
  if(o.kind==='stk'&&o.L==='a'){box.innerHTML=`<h2 id="partyT">${o.title}</h2><p class="psub">${'pre' in o?'Your new friend is waiting in the crate. Tap it to let them out!':'You won a mystery crate! Tap it to see who is inside!'}</p><button class="gift" id="gift" aria-label="Open the mystery crate">${sym('crate')}</button><p class="tap" id="tapT">Tap to open it!</p><div id="prev" hidden style="display:grid;gap:10px;justify-items:center"></div>`;
   $('#gift').onclick=()=>{const g=$('#gift');if(g.dataset.o)return;g.dataset.o='1';$('#tapT').hidden=true;$('#pbox .psub').hidden=true;tone(true);g.classList.add('open');setTimeout(()=>{g.hidden=true;const r=$('#prev');r.hidden=false;const A=ANI[o.stk.id],c=ownIn('a'),T=STK.a.length,PA=!ANI_ORDER.includes(o.stk.id),pk=pendingA(),t=o.stk.baby?`A baby ${A[1]} was born in the sanctuary!`:`Welcome, ${A[1]}! ${A[2]}`;
@@ -7096,6 +7115,407 @@ SQUIZ('sso-quiz',[...S4CHK,
  {q:'Ear defenders make sounds…',o:['quieter','higher','faster'],a:'quieter'},
  {q:'Which makes a lower note: a thick string or a thin string?',o:['A thick string','A thin string'],a:'A thick string'}],'sq-s4');
 
+/* ===== Rocket missions (Dec 21, Dad's choices): every rocket trip is now a 2-3 minute game.
+   Part 1: fly there. Part 2: arrive (land, dock, or get into orbit). Part 3: a mission at that place.
+   Real science sets the rules: gravity, air, parachutes, orbit speed, floating in space. Trips are still earned
+   the same way (finished puzzles and mission quizzes); each earned trip is played once. Saved in hl-mission (id -> stars). ===== */
+let MIS=LS.get('hl-mission',{});if(!MIS||typeof MIS!=='object'||Array.isArray(MIS))MIS={};
+const misStars=id=>+MIS[id]||0;
+const misWaiting=()=>OWN.s.map(o=>o.id).filter(id=>SPX[id]&&!misStars(id));
+const misBadge=id=>{const n=misStars(id);return n?`<span class="mstar" aria-label="${n} of 3 mission stars">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`:'<span class="mready">Ready to fly!</span>'};
+const misPanel=()=>{const w=misWaiting(),done=OWN.s.filter(o=>misStars(o.id)).length;
+ return w.length?`<div class="card mispanel"><div class="misrow">${planetSvg(w[0],86)}<div><h2>🚀 ${w.length===1?'1 rocket trip is':w.length+' rocket trips are'} ready to fly!</h2><p>Next: <b>${SPX[w[0]][1]}</b>. Fly there, arrive safely, then do a mission. About 2 to 3 minutes.</p><a class="btn p big" href="#space-fly">Launch!</a></div></div></div>`
+ :`<div class="card mispanel"><div class="misrow"><span class="misicon">🚀</span><div><h2>${done?`${done} mission${done===1?'':'s'} flown!`:'Rocket missions'}</h2><p>Finish a picture puzzle in a lesson or win a mission quiz to earn your next rocket trip. Then you fly it here!</p></div></div></div>`};
+
+const RG=(()=>{
+const W=800,H=480,rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+const has=p=>WEAR.s.includes(p);
+const G=(id,k)=>PL[id][k];
+/* ---------- the 24 places: phases and the science that drives each one ---------- */
+const WARP='Pretend warp jump! This is far beyond our solar system: a real rocket would take many thousands of years to get there. ';
+const PL={
+ iss:{ph:['fly','dock','catch'],hz:'junk',key:'The space station circles the Earth about 16 times a day, and everything inside it floats.',
+  fly:'Lift-off! Hundreds of old satellites and rocket parts circle the Earth. Dodge the space junk and grab fuel on your way up.',
+  dock:{who:'iss',tx:'The space station races round the Earth at about 28,000 km an hour, and so are you. In space there is no air to slow you down: once you start moving, you keep moving until a thruster pushes you the other way. Tap the thrusters gently and dock slowly.'},
+  catch:{title:'Spacewalk: catch the tools',mode:'float',n:8,bg:'orbit',tx:'Spacewalk! Your tools are floating away. On the space station everything floats, because the station and everything in it are falling round the Earth together. Catch 8 tools.',good:[['🔧','a spanner'],['🔩','a bolt'],['🪛','a screwdriver'],['🧤','a glove']],fact:'Astronauts tie their tools on with straps, because a dropped tool would float away.'}},
+ moon:{ph:['fly','land','rover'],hz:'rock',key:'The Moon has no air and only one sixth of Earth\'s gravity.',
+  fly:'Off to the Moon, about 384,000 km away. Watch out for small space rocks!',
+  land:{g:1.62,air:0,sky:'#05070f',gr:'#9aa0a6',tx:'The Moon has no air at all. That means a parachute can\'t slow you down. Use your thrusters to land gently on the pad. Moon gravity is weak, only one sixth of Earth\'s.'},
+  rover:{title:'Moon rover: collect rocks',g:1.62,rock:'#7d8287',sky:'#05070f',gr:'#a3a8ad',far:'earth',tx:'Drive the rover and collect 4 samples. Gravity on the Moon is only one sixth of Earth\'s, so your rover can jump 6 times higher!',items:[['#495057','basalt','Dark basalt was once runny lava, billions of years ago.'],['#f1f3f5','highland rock','Pale highland rock makes the bright parts of the Moon you see from Earth.'],['#868e96','moon dust','With no wind or rain, footprints in moon dust last for millions of years.'],['#f08c00','orange glass beads','Apollo 17 astronauts found orange soil: tiny beads of glass from old volcanoes.']]}},
+ venus:{ph:['fly','land','photo'],hz:'rock',key:'Venus is the hottest planet, because its thick clouds trap the heat.',
+  fly:'Heading towards the Sun to reach Venus. Grab fuel and dodge rocks!',
+  land:{g:8.87,air:3,sky:'#e8b04b',gr:'#b5651d',tx:'Venus has the thickest air of any rocky planet, about 90 times thicker than Earth\'s. Thick air pushes hard against a parachute. Open it, then land gently.'},
+  photo:{title:'Venus: photos before the heat wins',scene:'venus',time:45,heat:true,tx:'It is 465 °C on Venus, hot enough to melt lead! Take 3 photos before your lander overheats. Real Venus landers lasted about 2 hours.',tg:[[590,190,'Maat Mons','Maat Mons is a giant volcano. Venus has more volcanoes than any other planet.'],[210,385,'lava plains','Most of Venus is covered in flat plains of old lava.'],[380,70,'thick clouds','The clouds are made of sulfuric acid. They trap heat like a thick blanket.']]}},
+ mercury:{ph:['fly','land','rover'],hz:'flare',key:'Mercury is roasting by day and freezing by night, yet it has ice in its shady craters.',
+  fly:'Mercury is the closest planet to the Sun. Dodge the bursts of hot gas from the Sun!',
+  land:{g:3.7,air:0,sky:'#05070f',gr:'#8d7f71',tx:'Mercury has almost no air, so a parachute won\'t work. Use your thrusters to land on the pad.'},
+  rover:{title:'Mercury rover: find the ice',g:3.7,rock:'#6e6258',sky:'#05070f',gr:'#8d7f71',far:'sun',shade:true,tx:'Mercury\'s days reach 430 °C and its nights fall to −180 °C. Collect 4 samples. The last one is ice, hiding in a crater that never sees the Sun!',items:[['#6c5b4b','scorched rock','In the day the ground is hot enough to melt lead.'],['#adb5bd','shiny impact glass','Space rocks hit so hard that they melt the ground into glass.'],['#495057','dark rock','Mercury is the smallest planet, only a bit bigger than our Moon.'],['#d0ebff','ice','Craters near Mercury\'s poles stay in shadow for ever, so ice never melts there.']]}},
+ sun:{ph:['fly','orbit','photo'],hz:'flare',key:'The Sun is a star: a huge ball of hot, glowing gas.',
+  fly:'Flying towards the Sun! Dodge the bursts of hot gas. Never look at the real Sun: it can hurt your eyes.',
+  orbit:{v:190,tx:'Nothing can land on the Sun: it is a ball of hot gas. Get into orbit at a safe distance. The Parker Solar Probe goes round the Sun at up to about 190 km/s, the fastest thing people have ever built!'},
+  photo:{title:'Photograph the Sun',scene:'sun',time:60,tx:'Your probe has a heat shield, so its camera can look at the Sun. Take 3 photos.',tg:[[300,250,'sunspots','Sunspots are darker because they are a little cooler than the rest of the Sun.'],[520,140,'a solar flare','A solar flare is a sudden flash of energy. It can cause the northern lights on Earth.'],[175,120,'a prominence','A prominence is a huge loop of glowing gas, many times bigger than the Earth.']]}},
+ mars:{ph:['fly','land','rover'],hz:'rock',key:'Mars is red because its dust is full of iron oxide: rust!',
+  fly:'Off to Mars! The trip takes real rockets about 7 months. Dodge the space rocks!',
+  land:{g:3.71,air:1,sky:'#e9a46a',gr:'#c1440e',tx:'Mars has air, but it is very thin: about 100 times thinner than Earth\'s. A parachute slows you only a little, so you need your thrusters too. That is how real Mars rovers land.'},
+  rover:{title:'Mars rover: collect samples',g:3.71,rock:'#8a3a12',sky:'#e9a46a',gr:'#c1440e',far:'olympus',tx:'Drive the rover and collect 4 samples. Mars gravity is about one third of Earth\'s, so you can jump about 3 times higher.',items:[['#c1440e','rusty dust','Mars dust is full of iron oxide, the same stuff as rust. That makes Mars red.'],['#a87b5a','smooth pebble','Rounded pebbles show that rivers flowed on Mars long ago.'],['#364fc7','blueberries','The Opportunity rover found tiny round stones nicknamed blueberries.'],['#e7f5ff','ice','There is frozen water under the surface of Mars.']]}},
+ asteroid:{ph:['fly','land','catch'],hz:'rock',key:'Asteroids are rocky leftovers from when the planets formed.',
+  fly:'Into the asteroid belt! (In real life the asteroids are very far apart. We put them closer together to make the game harder.)',
+  land:{g:0.06,air:0,sky:'#05070f',gr:'#6b5e55',float:true,tx:'An asteroid is so small that its gravity is tiny. You weigh almost nothing here! Touch down very gently: too much thrust and you will drift off into space.'},
+  catch:{title:'Collect rock samples',mode:'float',n:8,bg:'rocky',tx:'Puff! A burst of gas stirs up the pebbles, and they float in the tiny gravity. Catch 8 pebbles. The OSIRIS-REx spacecraft really did this on asteroid Bennu.',good:[['🪨','a pebble'],['🪨','a pebble'],['🪨','a pebble']],fact:'OSIRIS-REx brought pebbles from asteroid Bennu back to Earth in 2023.'}},
+ jupiter:{ph:['fly','orbit','photo'],hz:'rock',key:'Jupiter is the biggest planet, a giant ball of gas.',
+  fly:'Past the asteroid belt to giant Jupiter. Dodge the rocks!',
+  orbit:{v:42,tx:'Jupiter is a gas giant: there is no solid ground to land on. Its strong gravity means you must go very fast to stay in orbit, about 42 km/s. Brake to just the right speed.'},
+  photo:{title:'Photograph Jupiter',scene:'jupiter',time:60,tx:'Take 3 photos of Jupiter and its moons.',tg:[[470,300,'the Great Red Spot','The Great Red Spot is a storm wider than the Earth. It has been raging for more than 150 years.'],[300,170,'cloud belts','The stripes are belts of clouds blown by very strong winds.'],[690,110,'Io','Io is the moon with the most volcanoes in the solar system.']]}},
+ europa:{ph:['fly','land','drill'],hz:'ice',key:'Europa hides a salty ocean under its ice.',
+  fly:'Off to Europa, one of Jupiter\'s moons. Dodge the chunks of ice!',
+  land:{g:1.31,air:0,sky:'#05070f',gr:'#dfe7ef',tx:'Europa has no air, so no parachute. Its gravity is weaker than the Moon\'s. Use your thrusters to land on the pad.'},
+  drill:{title:'Drill through the ice',tx:'Scientists think there is a salty ocean under Europa\'s ice, with twice as much water as all of Earth\'s oceans. Drill down to find it! Drilling makes heat: stop before the drill gets too hot.'}},
+ saturn:{ph:['fly','orbit','catch'],hz:'ice',key:'Saturn\'s rings are made of billions of chunks of ice.',
+  fly:'Off to Saturn! Dodge the chunks of ice near its rings.',
+  orbit:{v:25,tx:'Saturn is a gas giant with no ground to land on. Get into orbit: about 25 km/s here. The Cassini spacecraft even flew between Saturn and its rings.'},
+  catch:{title:'Catch ring ice',mode:'fall',n:12,bg:'rings',tx:'Saturn\'s rings are made of ice, from tiny grains to chunks as big as a house. Catch 12 small pieces of ice, and dodge the big chunks!',good:[['❄️','an ice grain'],['🧊','an ice chunk']],bad:[['🪨','a big chunk','Ouch! Some ring chunks are as big as a house.']],fact:'Saturn\'s rings are very wide but very thin: in most places, less than a kilometre thick.'}},
+ titan:{ph:['fly','land','catch'],hz:'ice',key:'Titan has thick air and lakes of liquid methane.',
+  fly:'Off to Titan, Saturn\'s biggest moon. Dodge the ice!',
+  land:{g:1.35,air:2,sky:'#e8a33d',gr:'#8a6a3b',tx:'Titan\'s air is thicker than Earth\'s and its gravity is weak, so a parachute works brilliantly. The Huygens probe landed here under a parachute in 2005.'},
+  catch:{title:'Catch methane rain',mode:'fall',n:12,bg:'titan',slow:true,tx:'On Titan it rains methane, not water! The drops fall slowly, because the air is thick and the gravity is weak. Catch 12 drops.',good:[['💧','a methane drop']],fact:'Titan is the only place apart from Earth with lakes and seas on its surface.'}},
+ uranus:{ph:['fly','orbit','photo'],hz:'ice',key:'Uranus spins on its side, like a rolling ball.',
+  fly:'A long trip to Uranus. Dodge the ice!',
+  orbit:{v:15,tx:'Uranus is an ice giant, with no solid ground. Get into orbit: about 15 km/s here.'},
+  photo:{title:'Photograph Uranus',scene:'uranus',time:60,tx:'Take 3 photos of Uranus and its moon.',tg:[[400,240,'blue-green clouds','Methane gas in the air makes Uranus look blue-green.'],[400,90,'rings on their side','Uranus spins on its side, so its rings go up and down.'],[680,360,'Miranda','The moon Miranda has a cliff about 20 km high, the tallest known.']]}},
+ neptune:{ph:['fly','orbit','photo'],hz:'ice',key:'Neptune is the windiest planet.',
+  fly:'All the way to Neptune, the last planet. Dodge the ice!',
+  orbit:{v:16.6,tx:'Neptune is an ice giant with no ground to land on. Get into orbit: about 16.6 km/s here.'},
+  photo:{title:'Photograph Neptune',scene:'neptune',time:60,tx:'Take 3 photos of Neptune and its moon.',tg:[[330,270,'the Great Dark Spot','The Voyager 2 spacecraft saw this giant storm in 1989.'],[470,170,'white clouds','These high clouds are made of frozen methane.'],[690,380,'Triton','Triton orbits Neptune backwards and has geysers that shoot out gas.']]}},
+ pluto:{ph:['fly','orbit','photo'],hz:'ice',key:'Pluto is a dwarf planet with a giant heart of ice.',
+  fly:'Past Neptune to Pluto, a dwarf planet. Dodge the ice!',
+  orbit:{v:0.9,tx:'Pluto is small, so its gravity is weak. You only need less than 1 km/s to stay in orbit, much slower than at Jupiter!'},
+  photo:{title:'Photograph Pluto',scene:'pluto',time:60,tx:'Take 3 photos. The New Horizons spacecraft flew past Pluto in 2015 and saw all of these.',tg:[[430,270,'the heart','The heart is a huge plain of frozen nitrogen ice.'],[270,190,'icy mountains','Pluto\'s mountains are made of water ice, hard as rock in the cold.'],[680,110,'Charon','Charon is Pluto\'s biggest moon, about half as wide as Pluto.']]}},
+ comet:{ph:['fly','land','catch'],hz:'dust',key:'A comet is a dirty snowball. Its tail always points away from the Sun.',
+  fly:'Chasing a comet! Fly through its dusty tail.',
+  land:{g:0.04,air:0,sky:'#05070f',gr:'#4a4a4a',float:true,harpoon:true,tx:'A comet\'s gravity is so tiny you would bounce off! Land gently, then fire the harpoon straight away to hold on. In 2014 the Philae lander\'s harpoons didn\'t fire, and it bounced!'},
+  catch:{title:'Catch comet dust',mode:'float',n:10,bg:'comet',tx:'As the comet warms up near the Sun, jets of gas and dust shoot out. Catch 10 pieces of dust and ice.',good:[['❄️','some ice'],['🟤','some dust']],fact:'Near the Sun the ice turns to gas and makes the comet\'s long tail.'}},
+ meteor:{ph:['fly','orbit','catch'],hz:'meteor',key:'A shooting star is a tiny space rock burning up in Earth\'s air.',
+  fly:'Fly through a meteor shower! Dodge the space rocks.',
+  orbit:{v:7.8,img:'earth',tx:'Get into orbit round the Earth: about 7.8 km/s keeps you from falling back down.'},
+  catch:{title:'Catch space dust',mode:'fall',n:12,bg:'earthnight',tx:'A shooting star is a space rock, usually smaller than a grain of sand. As it rushes into Earth\'s air, air resistance makes it so hot it glows. Catch 12 grains before they burn up!',good:[['✨','a grain of space dust']],fact:'Tonnes of space dust fall onto the Earth every day.'}},
+ hubble:{ph:['fly','dock','photo'],hz:'junk',key:'The Hubble Space Telescope sees far into space from above Earth\'s air.',
+  fly:'Up to the Hubble Space Telescope. Dodge the space junk!',
+  dock:{who:'hubble',tx:'Astronauts flew to Hubble 5 times to fix and upgrade it. Line up and move slowly, because nothing slows you down in space.'},
+  photo:{title:'Point the telescope',scene:'hubble',time:60,tx:'Point Hubble at 3 amazing things in the sky and take their photos.',tg:[[180,150,'the Pillars of Creation','These towers of gas and dust are where new stars are being born.'],[560,130,'a spiral galaxy','A galaxy is a family of billions of stars.'],[420,360,'a star cluster','A star cluster is a crowd of stars that were born together.']]}},
+ polaris:{ph:['fly','stars','orbit'],hz:'deep',key:'Polaris stays still in the north while the other stars turn around it.',
+  fly:WARP+'Polaris is about 430 light years away.',
+  stars:{title:'Find the Pole Star',sky:'polaris',tx:'Your navigation computer is off! Find Polaris, the Pole Star, to steer by, just like sailors did long ago.'},
+  orbit:{v:0,tx:'Polaris is a giant star, much bigger and brighter than the Sun. Get into orbit around it.'}},
+ orion:{ph:['fly','stars','orbit'],hz:'deep',key:'Red stars are cooler. Blue-white stars are hotter.',
+  fly:WARP+'Orion\'s stars look close together from Earth, but they are really very far apart.',
+  stars:{title:'Find Orion\'s stars',sky:'orion',tx:'Use your star map to find Orion the Hunter.'},
+  orbit:{v:0,tx:'Get into orbit around Betelgeuse. If it took the Sun\'s place, it would swallow Mercury, Venus, Earth and Mars!'}},
+ nebula:{ph:['fly','orbit','catch'],hz:'deep',key:'A nebula is a cloud of gas and dust where new stars are born.',
+  fly:WARP+'A nebula is a giant cloud of gas and dust.',
+  orbit:{v:0,tx:'Get into orbit inside the glowing cloud.'},
+  catch:{title:'Help a star be born',mode:'float',n:10,bg:'nebula',tx:'Gravity pulls gas and dust together into clumps, and the clumps can become new stars. Gather 10 clumps of gas.',good:[['🫧','a clump of gas']],fact:'When enough gas is squeezed together, it gets so hot that a new star switches on.'}},
+ milkyway:{ph:['fly','orbit','photo'],hz:'deep',key:'Our Sun is one of more than 100 billion stars in the Milky Way.',
+  fly:WARP+'To see the Milky Way from the outside, you would have to fly far above it.',
+  orbit:{v:0,tx:'Get into position high above our galaxy.'},
+  photo:{title:'Photograph our galaxy',scene:'galaxy',time:60,tx:'This is our home galaxy. Take 3 photos.',tg:[[400,240,'the bright middle','The middle is crowded with stars, and a giant black hole sits right at the centre.'],[230,330,'a spiral arm','The spiral arms are full of stars, gas and dust.'],[555,175,'our Sun','Our Sun is about halfway out, in a small arm called the Orion Arm.']]}},
+ andromeda:{ph:['fly','orbit','photo'],hz:'deep',key:'Andromeda is the farthest thing you can see with just your eyes.',
+  fly:WARP+'Andromeda is our nearest big galaxy. Its light takes 2.5 million years to reach us.',
+  orbit:{v:0,tx:'Get into position to see the whole galaxy.'},
+  photo:{title:'Photograph Andromeda',scene:'andromeda',time:60,tx:'Take 3 photos of the Andromeda Galaxy.',tg:[[400,240,'the bright core','The core is packed with old stars.'],[245,180,'a dusty spiral arm','Dark lanes of dust wind through its spiral arms.'],[540,330,'a small galaxy','Little galaxies travel around Andromeda, like moons around a planet.']]}},
+ blackhole:{ph:['fly','orbit','photo'],hz:'deep',key:'A black hole\'s gravity is so strong that not even light can escape.',
+  fly:WARP+'Black holes are very far away. The nearest one we know of is over 1,500 light years away.',
+  orbit:{v:0,hole:true,tx:'Get into orbit, but don\'t go too slow! If you fall too close to a black hole, its gravity is so strong that nothing can escape, not even light.'},
+  photo:{title:'Photograph the black hole',scene:'blackhole',time:60,tx:'Take 3 photos. In 2019 scientists took the very first photo of a black hole.',tg:[[400,150,'the glowing ring','Gas whizzing round the black hole gets so hot that it glows.'],[400,240,'the dark shadow','The middle is black because light can\'t escape from it.'],[650,90,'a jet','Some black holes shoot out jets of particles, faster than anything on Earth.']]}},
+ earth:{ph:['fly','photo','land'],hz:'junk',key:'Earth\'s thick air slows a capsule down on its way home.',
+  fly:'Heading home! Dodge the space junk around the Earth.',
+  photo:{title:'Photograph home from space',scene:'earth',time:60,tx:'Look down at the Earth! Find 3 things and take their photos.',tg:[[430,330,'Sri Lanka','Home! Sri Lanka is the teardrop-shaped island at the tip of India.'],[400,95,'the Himalayas','The Himalayas are the highest mountains on Earth. Their snow shines in the sunlight.'],[590,250,'a cyclone','A cyclone is a giant swirling storm over the warm sea.']]},
+  land:{g:9.8,air:3,sky:'#74c0fc',gr:'#1c7ed6',splash:true,tx:'Coming home! Air resistance from Earth\'s thick air slows the capsule and makes its heat shield glow. Open the parachute, then splash down gently in the sea.'}}
+};
+/* ---------- state ---------- */
+let cv,cx,root,raf=0,last=0,on=false,K={},PK={},S=null,id=null,pi=0,stats=null,toasts=[],pointer=null;
+const ENG={};
+const toast=(t,d=2.6)=>{toasts.push({t,d,a:0})};
+const imgs={};const svgImg=s=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace(/^<svg /,'<svg xmlns="http://www.w3.org/2000/svg" '));return im};
+const DEFS='<defs><radialGradient id="pshade" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><clipPath id="pclip"><circle cx="60" cy="60" r="40"/></clipPath></defs>';
+const pImg=p=>imgs['p'+p]||(imgs['p'+p]=svgImg(planetSvg(p,240).replace(/^(<svg[^>]*>)/,'$1'+DEFS)));
+let rImg=null,rKey='';const rocketImg=()=>{const k=WEAR.s.join();if(!rImg||rKey!==k){rKey=k;rImg=svgImg(rocketSvg(WEAR.s,'200px').replace(/ class="[^"]*"/,'').replace(/ style="[^"]*"/,' width="200" height="360"'))}return rImg};
+const ok=im=>im&&im.complete&&im.naturalWidth>0;
+const drawRocket=(x,y,h=86,ang=0)=>{const im=rocketImg();if(!ok(im))return;cx.save();cx.translate(x,y);cx.rotate(ang);cx.drawImage(im,-h*200/360/2,-h/2,h*200/360,h);cx.restore()};
+const em=(e,x,y,s=30)=>{cx.font=`${s}px "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,x,y)};
+const tx=(t,x,y,s=18,c='#fff',al='center',b=800)=>{cx.font=`${b} ${s}px Nunito,"Trebuchet MS",sans-serif`;cx.textAlign=al;cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.55)';cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y)};
+const bar=(x,y,w,h,f,col,lab)=>{cx.fillStyle='rgba(255,255,255,.2)';cx.fillRect(x,y,w,h);cx.fillStyle=col;cx.fillRect(x,y,w*cl(f,0,1),h);cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(x,y,w,h);if(lab)tx(lab,x+w/2,y+h/2,13)};
+const STARF=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,z:rnd(.2,1)}));
+const starfield=(dy=0,col='#fff')=>{cx.fillStyle=col;for(const s of STARF){s.y+=dy*s.z;if(s.y>H){s.y-=H;s.x=Math.random()*W}cx.globalAlpha=.35+.65*s.z;cx.fillRect(s.x,s.y,1.6*s.z+.4,1.6*s.z+.4)}cx.globalAlpha=1};
+const lump=(x,y,r,seed,fill,stroke)=>{cx.beginPath();for(let i=0;i<9;i++){const a=i/9*Math.PI*2,rr=r*(.78+.22*Math.sin(seed*7+i*2.3));cx.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}cx.closePath();cx.fillStyle=fill;cx.fill();cx.lineWidth=3;cx.strokeStyle=stroke;cx.stroke()};
+const HIT={};const tap=k=>(K[k]&&!PK[k])||!!HIT[k];
+/* ---------- part 1: fly there ---------- */
+const HZ={junk:{f:'#adb5bd',s:'#495057',r:[14,24],shape:'junk'},rock:{f:'#8c7a6b',s:'#4a3f35',r:[16,30]},ice:{f:'#e7f5ff',s:'#74c0fc',r:[14,26]},flare:{f:'#ff922b',s:'#e8590c',r:[16,26],shape:'flare',vx:1},dust:{f:'#a0938a',s:'#6b5e55',r:[10,20],shape:'dust'},meteor:{f:'#ffd43b',s:'#e8590c',r:[10,18],shape:'meteor',vx:1},deep:{f:'#9775fa',s:'#5f3dc4',r:[12,22],shape:'warp'}};
+ENG.fly={pad:[['L','◀'],['R','▶']],
+ init(){return {t:0,dur:38,x:400,vx:0,fuel:100,sh:3+(has('rk-rings')?1:0),inv:0,o:[],st:0,tH:.6,tF:2.4,tS:.5,shake:0}},
+ step(S,dt){S.t+=dt;const spd=170+70*S.t/S.dur,acc=has('rk-fins')?1250:950,th=HZ[G(id,'hz')];
+  if(K.L)S.vx-=acc*dt;if(K.R)S.vx+=acc*dt;S.vx*=Math.exp(-4*dt);S.vx=cl(S.vx,-400,400);S.x=cl(S.x+S.vx*dt,36,W-36);
+  S.fuel-=(has('rk-boost')?1.5:2.1)*dt;S.inv=Math.max(0,S.inv-dt);S.shake=Math.max(0,S.shake-dt);
+  if(S.t<S.dur-2.5){if((S.tH-=dt)<=0){S.tH=rnd(.42,.72)*(1.1-.35*S.t/S.dur);const r=rnd(...th.r);S.o.push({k:'h',x:rnd(30,W-30),y:-40,r,vy:rnd(.95,1.35),vx:th.vx?rnd(-70,70):rnd(-18,18),seed:Math.random()*9})}
+   if((S.tF-=dt)<=0){S.tF=rnd(2.6,3.6);S.o.push({k:'f',x:rnd(40,W-40),y:-30,r:18,vy:1,vx:0})}
+   if((S.tS-=dt)<=0){S.tS=rnd(.6,1.1);const x0=rnd(60,W-60),n=Math.random()<.4?3:1;for(let i=0;i<n;i++)S.o.push({k:'s',x:x0+(i-1)*30*(n>1),y:-20-i*34,r:13,vy:1,vx:0})}}
+  const RY=400;for(const o of S.o){o.y+=spd*o.vy*dt;o.x+=o.vx*dt;
+   if((o.k==='s')&&has('rk-trail')&&dist(o.x,o.y,S.x,RY)<110){o.x+=(S.x-o.x)*4*dt;o.y+=(RY-o.y)*4*dt}
+   const d=dist(o.x,o.y,S.x,RY);if(o.gone)continue;
+   if(o.k==='h'&&d<o.r+17&&!S.inv){o.gone=1;S.sh--;S.inv=1.3;S.shake=.4;tone(false);if(S.sh<=0)return {fail:'Too many bumps! Your rocket needs repairs. Steer around the hazards and try again.'}}
+   if(o.k==='f'&&d<36){o.gone=1;S.fuel=Math.min(100,S.fuel+32);tone(true)}
+   if(o.k==='s'&&d<30){o.gone=1;S.st++}}
+  S.o=S.o.filter(o=>!o.gone&&o.y<H+50);
+  if(S.fuel<=0)return {fail:'Out of fuel! Grab the green fuel cells as you fly.'};
+  if(S.t>=S.dur)return {done:1}},
+ draw(S){const th=HZ[G(id,'hz')],deep=G(id,'hz')==='deep';cx.fillStyle=deep?'#120a2e':'#070b1d';cx.fillRect(0,0,W,H);
+  if(deep){cx.strokeStyle='rgba(200,190,255,.5)';cx.lineWidth=2;for(const s of STARF){cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x,s.y+18*s.z);cx.stroke()}starfield(7)}else starfield(3);
+  const f=(S.t/S.dur-.6)/.4;if(f>0){const im=pImg(id),sz=60+300*f*f;if(ok(im))cx.drawImage(im,W/2-sz/2,-sz*.45+40*f,sz,sz)}
+  if(S.shake)cx.translate(rnd(-5,5),rnd(-5,5));
+  for(const o of S.o){if(o.k==='s')em('⭐',o.x,o.y,24);else if(o.k==='f'){cx.fillStyle='#40c057';cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.roundRect(o.x-13,o.y-18,26,36,6);cx.fill();cx.stroke();tx('⚡',o.x,o.y,18,'#ffd43b')}
+   else if(th.shape==='junk'){cx.save();cx.translate(o.x,o.y);cx.rotate(o.seed+S.t);cx.fillStyle='#868e96';cx.fillRect(-o.r*.4,-o.r*.4,o.r*.8,o.r*.8);cx.fillStyle='#4dabf7';cx.fillRect(-o.r*1.3,-o.r*.25,o.r*.8,o.r*.5);cx.fillRect(o.r*.5,-o.r*.25,o.r*.8,o.r*.5);cx.restore()}
+   else if(th.shape==='flare'||th.shape==='meteor'){const g=cx.createRadialGradient(o.x,o.y,2,o.x,o.y,o.r*1.6);g.addColorStop(0,'#fff3bf');g.addColorStop(.4,th.f);g.addColorStop(1,'rgba(232,89,12,0)');cx.fillStyle=g;cx.beginPath();cx.arc(o.x,o.y,o.r*1.6,0,7);cx.fill();cx.strokeStyle='rgba(255,146,43,.6)';cx.lineWidth=o.r*.8;cx.beginPath();cx.moveTo(o.x,o.y);cx.lineTo(o.x-o.vx*.4,o.y-60);cx.stroke()}
+   else if(th.shape==='warp'){lump(o.x,o.y,o.r,o.seed,'#5f3dc4','#d0bfff')}
+   else lump(o.x,o.y,o.r,o.seed,th.f,th.s)}
+  if(has('rk-window'))for(const o of S.o)if(o.k==='h'&&o.y<-5){cx.fillStyle='#ff6b6b';cx.beginPath();cx.moveTo(o.x-9,6);cx.lineTo(o.x+9,6);cx.lineTo(o.x,20);cx.fill()}
+  if(!(S.inv&&Math.floor(S.inv*10)%2))drawRocket(S.x,400,86,S.vx/1600);
+  cx.setTransform(1,0,0,1,0,0);
+  bar(16,14,200,16,S.fuel/100,S.fuel<25?'#fa5252':'#40c057','Fuel');tx('🛡️'.repeat(Math.max(0,S.sh)),240,22,18,'#fff','left');tx(`⭐ ${S.st}`,W-20,22,20,'#ffd43b','right');
+  const p=S.t/S.dur;bar(16,H-24,W-32,10,p,'#74c0fc');tx(fromName(),16,H-38,13,'#fff','left');tx(SPX[id][1],W-16,H-38,13,'#fff','right')}};
+const fromName=()=>{const i=OWN.s.findIndex(o=>o.id===id);return i>0?SPX[OWN.s[i-1].id][1]:'Earth'};
+/* ---------- part 2a: land (gravity, air and parachutes) ---------- */
+ENG.land={pad:[['L','◀'],['U','▲ Thrust'],['R','▶'],['B','🪂 Parachute']],
+ init(){const q=G(id,'land'),sp=!!q.splash;const pads=[150,330,520];return {q,x:rnd(120,680),y:q.float?190:(q.air>=2?120:60),vx:q.float?rnd(-10,10):rnd(-30,30),vy:sp?70:(q.float?8:25),fuel:100,chute:false,t:0,pad:sp?null:pads[Math.floor(Math.random()*3)]+rnd(0,60),ter:terrain(),touch:0,harp:false,msg:0,flame:0}},
+ step(S,dt){const q=S.q,g=q.float?1.2:q.g*3,thr=q.float?7:(has('rk-boost')?44:36),k=.0006*(q.air===3?3:q.air===2?2.2:q.air===1?.12:0)*(S.chute?20:1);S.t+=dt;S.flame=0;
+  if(tap('B')){if(q.harpoon){if(S.touch>0&&!S.harp){S.harp=true;tone(true)}else if(!S.harp)toast('Wait until you touch the comet, then fire!')}
+   else if(!S.chute){if(!q.air){toast(`Nothing happened! There is no air on ${SPX[id][1].replace(/^The /,'the ')}, so a parachute can't push against anything.`,3.4)}else{S.chute=true;tone(true);toast(q.air===1?'Parachute open! The thin air only slows you a little. Use your thrusters too.':'Parachute open! The thick air pushes up on it and slows you down.',3)}}}
+  if((K.U||K.A)&&S.fuel>0){S.vy-=thr*dt;S.fuel-=(has('rk-boost')?7:9)*dt;S.flame=1}
+  if(K.L&&S.fuel>0){S.vx-=16*dt;S.fuel-=2*dt}if(K.R&&S.fuel>0){S.vx+=16*dt;S.fuel-=2*dt}
+  S.vy+=g*dt;const sp=Math.hypot(S.vx,S.vy);if(k&&sp>0){S.vx-=k*S.vx*sp*dt;S.vy-=k*S.vy*sp*dt}
+  S.x+=S.vx*dt;S.y+=S.vy*dt;S.x=cl(S.x,30,W-30);S.fuel=Math.max(0,S.fuel);
+  if(S.y<-80)return {fail:'You drifted off into space! The gravity here is tiny, so use only little puffs of thrust.'};
+  const gy=q.splash?420:groundAt(S.ter,S.x),bottom=S.y+40;
+  if(S.touch>0){S.touch+=dt;if(q.harpoon&&!S.harp&&S.touch>1.8)return {fail:'Boing! You bounced off the comet, like the Philae lander did in 2014. Fire the harpoon as soon as you touch down!'};
+   if(S.touch>0&&(S.harp||!q.harpoon)&&S.touch>.6)return {done:1,soft:S.soft}
+   if(S.touch>0){S.vx=0;S.vy=0;S.y=gy-40}return}
+  if(bottom>=gy){const onPad=q.splash||(S.x>S.pad-12&&S.x<S.pad+132),v=S.vy,vx=Math.abs(S.vx);
+   if(v>34||vx>24)return {fail:`Crash! You hit the ${q.splash?'sea':'ground'} at ${Math.round(v)} km/h. Touch down at less than 34 km/h. ${q.air?'Use your parachute and thrusters.':'Use your thrusters to slow down.'}`};
+   if(!onPad)return {fail:'You landed off the pad on bumpy rocks. Steer to the flat pad with the lights.'};
+   S.touch=.001;S.soft=v<17;S.y=gy-40;tone(true);if(q.harpoon)toast('Touchdown! Fire the harpoon now!',2)}},
+ draw(S){const q=S.q;cx.fillStyle=q.sky;cx.fillRect(0,0,W,H);if(!q.air||q.air<2)starfield(0);
+  if(q.splash){const g=cx.createLinearGradient(0,0,0,420);g.addColorStop(0,'#1864ab');g.addColorStop(1,'#a5d8ff');cx.fillStyle=g;cx.fillRect(0,0,W,420);cx.fillStyle='#1c7ed6';cx.fillRect(0,420,W,60);cx.strokeStyle='#d0ebff';cx.lineWidth=3;for(let i=0;i<8;i++){cx.beginPath();cx.arc(i*110+(S.t*30%110),430,20,Math.PI*1.1,Math.PI*1.9);cx.stroke()}}
+  else{cx.fillStyle=q.gr;cx.beginPath();cx.moveTo(0,H);for(const [x,y] of S.ter)cx.lineTo(x,y);cx.lineTo(W,H);cx.fill();cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=3;cx.stroke();
+   cx.fillStyle='#343a40';cx.fillRect(S.pad,groundAt(S.ter,S.pad+60)-4,120,8);for(let i=0;i<5;i++){cx.fillStyle=Math.floor(S.t*3+i)%2?'#ffd43b':'#40c057';cx.beginPath();cx.arc(S.pad+12+i*24,groundAt(S.ter,S.pad+60)-8,4,0,7);cx.fill()}}
+  if(q.splash&&S.vy>55){cx.fillStyle='rgba(255,146,43,.55)';cx.beginPath();cx.ellipse(S.x,S.y+46,30,18,0,0,7);cx.fill()}
+  if(S.chute){cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(S.x-14,S.y-30);cx.lineTo(S.x-40,S.y-95);cx.moveTo(S.x+14,S.y-30);cx.lineTo(S.x+40,S.y-95);cx.stroke();cx.fillStyle='#f06595';cx.beginPath();cx.ellipse(S.x,S.y-100,50,28,0,Math.PI,0);cx.fill();cx.fillStyle='#fff';cx.fillRect(S.x-6,S.y-128,12,28)}
+  if(S.flame){cx.fillStyle='#ff922b';cx.beginPath();cx.moveTo(S.x-10,S.y+40);cx.lineTo(S.x,S.y+70+rnd(0,12));cx.lineTo(S.x+10,S.y+40);cx.fill()}
+  drawRocket(S.x,S.y,80,0);if(S.harp){cx.strokeStyle='#ffd43b';cx.lineWidth=3;cx.beginPath();cx.moveTo(S.x,S.y+30);cx.lineTo(S.x+30,S.y+60);cx.stroke()}
+  bar(16,14,160,16,S.fuel/100,S.fuel<25?'#fa5252':'#40c057','Fuel');const v=Math.round(S.vy);tx(`Falling speed: ${Math.max(0,v)} km/h`,200,22,17,v>34?'#ff8787':'#8ce99a','left');
+  tx(`Gravity: ${q.g<.1?'tiny':q.g+' m/s²'} · Air: ${['none','very thin','thick','very thick'][q.air]}`,W-16,22,14,'#fff','right');
+  if(!q.splash){const px=S.pad+60;if(Math.abs(S.x-px)>70){tx(S.x<px?'Pad ▶':'◀ Pad',S.x+(S.x<px?70:-70),S.y,15,'#ffd43b')}}}};
+const terrain=()=>{const pts=[];let y=410;for(let x=0;x<=W;x+=40){y=cl(y+rnd(-22,22),360,445);pts.push([x,y])}return pts};
+const groundAt=(T,x)=>{for(let i=1;i<T.length;i++){if(x<=T[i][0]){const [x0,y0]=T[i-1],[x1,y1]=T[i];return y0+(y1-y0)*(x-x0)/(x1-x0)}}return T[T.length-1][1]};
+/* flatten the terrain under the pad when a landing starts */
+const flatPad=S=>{if(!S.pad)return;const y=groundAt(S.ter,S.pad+60);S.ter=S.ter.map(([x,yy])=>[x,(x>=S.pad-20&&x<=S.pad+140)?y:yy])};
+/* ---------- part 2b: dock (no air, so you keep moving) ---------- */
+ENG.dock={pad:[['L','◀'],['U','▲'],['D','▼'],['R','▶']],
+ init(){return {x:400+(Math.random()<.5?-1:1)*rnd(120,240),y:420,vx:0,vy:0,fuel:40,t:0,rep:{}}},
+ step(S,dt){S.t+=dt;for(const k of ['L','R','U','D']){S.rep[k]=K[k]?(S.rep[k]||0)+dt:0;const fire=tap(k)||(K[k]&&S.rep[k]>.35&&((S.rep[k]-.35)%.3)<dt);if(fire&&S.fuel>0){S.fuel--;if(k==='L')S.vx-=8;if(k==='R')S.vx+=8;if(k==='U')S.vy-=8;if(k==='D')S.vy+=8;tone(true)}}
+  S.x+=S.vx*dt;S.y+=S.vy*dt;const sp=Math.hypot(S.vx,S.vy);
+  if(S.x<-40||S.x>W+40||S.y>H+60||S.y<-60)return {fail:'You drifted away! In space nothing slows you down, so fire a thruster the other way to stop.'};
+  if(S.y<=118&&S.y>100-40){if(Math.abs(S.x-400)<18){if(sp>26)return {fail:`Bump! You hit the docking port at ${Math.round(sp/2)} cm/s. Fire the ▼ thruster to slow down before you arrive.`};return {done:1,soft:sp<14}}}
+  if(S.y<60)return {fail:'You missed the docking port. Line up under the yellow ring before you move up.'}},
+ draw(S){cx.fillStyle='#070b1d';cx.fillRect(0,0,W,H);starfield(0);const ear=cx.createRadialGradient(400,H+520,500,400,H+520,640);ear.addColorStop(0,'#1c7ed6');ear.addColorStop(1,'rgba(116,192,252,0)');cx.fillStyle=ear;cx.fillRect(0,0,W,H);
+  const who=G(id,'dock').who;if(who==='iss'){cx.fillStyle='#ced4da';cx.fillRect(160,40,480,14);for(const x of [170,260,480,570])cx.fillStyle='#364fc7',cx.fillRect(x,8,60,78);cx.fillStyle='#e9ecef';cx.fillRect(370,30,60,64)}else{cx.save();cx.translate(400,55);cx.fillStyle='#ced4da';cx.fillRect(-120,-26,240,52);cx.fillStyle='#364fc7';cx.fillRect(-120,-60,240,22);cx.fillRect(-120,38,240,22);cx.fillStyle='#495057';cx.beginPath();cx.arc(120,0,26,0,7);cx.fill();cx.restore()}
+  cx.strokeStyle='#ffd43b';cx.lineWidth=5;cx.beginPath();cx.ellipse(400,100,20,8,0,0,7);cx.stroke();cx.setLineDash([8,10]);cx.strokeStyle='rgba(255,212,59,.6)';cx.lineWidth=2;cx.beginPath();cx.moveTo(400,110);cx.lineTo(400,H);cx.stroke();cx.setLineDash([]);
+  drawRocket(S.x,S.y+30,70,0);const sp=Math.hypot(S.vx,S.vy);
+  tx(`Speed: ${Math.round(sp/2)} cm/s`,16,H-64,18,sp>26?'#ff8787':'#8ce99a','left');tx('Safe docking: under 13 cm/s',16,H-42,13,'#fff','left');bar(W-196,H-72,180,16,S.fuel/40,'#40c057','Thruster puffs');
+  tx('Each tap is one puff. Nothing slows you down!',W/2,H-18,14,'#fff')}};
+/* ---------- part 2c: get into orbit (just the right speed) ---------- */
+ENG.orbit={pad:[['U','⏬ Brake (hold)']],
+ init(){return {u:1.7,t:0,lock:0,hi:0,ang:-1}},
+ step(S,dt){const q=G(id,'orbit');S.t+=dt;if(K.U||K.A)S.u-=.5*dt;else S.u+=.16*dt;S.ang+=dt*(.5+.7*S.u);
+  const inb=S.u>=.88&&S.u<=1.12;S.lock=inb?S.lock+dt:Math.max(0,S.lock-.5*dt);if(S.lock>=3)return {done:1,soft:S.t<14};
+  S.hi=S.u>1.95?S.hi+dt:0;if(S.hi>1)return {fail:'Too fast! You flew straight past. Hold the brake longer to slow down to orbit speed.'};
+  if(S.u<.45)return {fail:q.hole?'Too slow! You fell towards the black hole. (Pretend escape!) In real life nothing can get back out once it crosses the edge, not even light.':'Too slow! Gravity pulled you down. Let go of the brake sooner.'}},
+ draw(S){const q=G(id,'orbit');cx.fillStyle='#070b1d';cx.fillRect(0,0,W,H);starfield(0);const cxp=320,cyp=240;
+  if(q.hole){const g=cx.createRadialGradient(cxp,cyp,30,cxp,cyp,120);g.addColorStop(0,'#000');g.addColorStop(.45,'#000');g.addColorStop(.55,'#ffa94d');g.addColorStop(1,'rgba(255,146,43,0)');cx.fillStyle=g;cx.beginPath();cx.arc(cxp,cyp,120,0,7);cx.fill()}
+  else{const im=pImg(q.img||id);if(ok(im))cx.drawImage(im,cxp-130,cyp-130,260,260)}
+  cx.setLineDash([6,8]);cx.strokeStyle='#69db7c';cx.lineWidth=3;cx.beginPath();cx.ellipse(cxp,cyp,190,120,0,0,7);cx.stroke();cx.setLineDash([]);
+  const r=cl(1+(S.u-1)*.9,.45,1.9),ex=cxp+190*r*Math.cos(S.ang),ey=cyp+120*r*Math.sin(S.ang);drawRocket(ex,ey,46,S.ang+Math.PI);
+  const gx=650,gy=60,gh=340;cx.fillStyle='rgba(255,255,255,.15)';cx.fillRect(gx,gy,40,gh);cx.fillStyle='#40c057';cx.fillRect(gx,gy+gh*(1-1.12/2),40,gh*.24/2);
+  const ny=gy+gh*(1-cl(S.u,0,2)/2);cx.fillStyle='#ffd43b';cx.fillRect(gx-10,ny-3,60,6);tx('too fast',gx+20,gy-14,13,'#ff8787');tx('too slow',gx+20,gy+gh+14,13,'#ff8787');tx('orbit',gx+62,gy+gh/2,14,'#8ce99a','left');
+  const v=q.v?`${(S.u*q.v).toFixed(q.v<5?2:0)} km/s`:(S.u>1.12?'too fast':S.u<.88?'too slow':'just right');tx(`Speed: ${v}`,16,22,18,'#fff','left');if(q.v)tx(`Orbit speed here: about ${q.v} km/s`,16,46,14,'#8ce99a','left');
+  bar(16,H-30,260,16,S.lock/3,'#40c057','Hold orbit speed for 3 seconds')}};
+/* ---------- missions ---------- */
+ENG.catch={pad:null,
+ init(){const m=G(id,'catch');this.pad=m.mode==='float'?[['L','◀'],['U','▲'],['D','▼'],['R','▶']]:[['L','◀'],['R','▶']];return {m,x:400,y:m.mode==='float'?260:410,got:0,t:0,o:[],tS:0,seen:{},shake:0,lim:50}},
+ step(S,dt){const m=S.m,fl=m.mode==='float';S.t+=dt;S.shake=Math.max(0,S.shake-dt);const sp=fl?260:420;
+  if(K.L)S.x-=sp*dt;if(K.R)S.x+=sp*dt;if(fl){if(K.U)S.y-=sp*dt;if(K.D)S.y+=sp*dt}
+  if(pointer){S.x+=(pointer.x-S.x)*Math.min(1,8*dt);if(fl)S.y+=(pointer.y-S.y)*Math.min(1,8*dt)}
+  S.x=cl(S.x,30,W-30);S.y=cl(S.y,70,H-30);
+  if((S.tS-=dt)<=0){if(fl){S.tS=.7;if(S.o.length<9){const e=Math.floor(Math.random()*4),a=rnd(0,7);S.o.push({...pickItem(m),x:e===0?-20:e===1?W+20:rnd(40,W-40),y:e===2?50:e===3?H+20:rnd(80,H-40),vx:Math.cos(a)*rnd(25,55),vy:Math.sin(a)*rnd(25,55),spin:rnd(-1,1)})}}
+   else{S.tS=m.slow?.5:.42;const it=pickItem(m);S.o.push({...it,x:rnd(30,W-30),y:-20,vx:0,vy:m.slow?rnd(55,80):rnd(120,190)})}}
+  for(const o of S.o){o.x+=o.vx*dt;o.y+=o.vy*dt;if(fl){if(o.x<-40||o.x>W+40||o.y<20||o.y>H+40)o.gone=1}else if(o.y>H+30)o.gone=1;
+   if(!o.gone&&dist(o.x,o.y,S.x,S.y)<38){o.gone=1;if(o.bad){S.got=Math.max(0,S.got-1);S.shake=.35;tone(false);toast(o.bad)}else{S.got++;tone(true);if(!S.seen[o.n]){S.seen[o.n]=1}}}}
+  S.o=S.o.filter(o=>!o.gone);if(S.got>=m.n)return {done:1,soft:S.t<S.lim-12};if(S.t>=S.lim)return {fail:`Time's up! You caught ${S.got} of ${m.n}. Try again!`}},
+ draw(S){const m=S.m;bgScene(m.bg,S.t);if(S.shake)cx.translate(rnd(-5,5),rnd(-5,5));for(const o of S.o)em(o.e,o.x,o.y,o.bad?42:30);
+  if(m.mode==='float'){cx.strokeStyle='#ffd43b';cx.lineWidth=4;cx.beginPath();cx.arc(S.x,S.y,30,0,7);cx.stroke();em(id==='iss'?'🧑‍🚀':'🦾',S.x,S.y,34)}
+  else{cx.fillStyle='#ffd43b';cx.strokeStyle='#2b1d5c';cx.lineWidth=4;cx.beginPath();cx.moveTo(S.x-46,S.y-18);cx.lineTo(S.x-34,S.y+22);cx.lineTo(S.x+34,S.y+22);cx.lineTo(S.x+46,S.y-18);cx.closePath();cx.fill();cx.stroke()}
+  cx.setTransform(1,0,0,1,0,0);tx(`Caught: ${S.got} of ${m.n}`,16,22,20,'#ffd43b','left');bar(W-216,14,200,16,1-S.t/S.lim,'#74c0fc','Time')}};
+const pickItem=m=>{if(m.bad&&Math.random()<.28){const b=m.bad[Math.floor(Math.random()*m.bad.length)];return {e:b[0],n:b[1],bad:b[2]}}const g=m.good[Math.floor(Math.random()*m.good.length)];return {e:g[0],n:g[1]}};
+const bgScene=(b,t)=>{const fills={orbit:'#070b1d',rocky:'#0b0b10',rings:'#0b1026',titan:'#d98e2b',comet:'#05070f',earthnight:'#050816',nebula:'#1a0b2e'};cx.fillStyle=fills[b]||'#070b1d';cx.fillRect(0,0,W,H);
+ if(b!=='titan')starfield(0);
+ if(b==='orbit'){const g=cx.createRadialGradient(400,H+700,640,400,H+700,760);g.addColorStop(0,'#1c7ed6');g.addColorStop(.8,'#74c0fc');g.addColorStop(1,'rgba(116,192,252,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ if(b==='rocky'){cx.fillStyle='#5c4f45';cx.beginPath();cx.ellipse(400,H+260,620,330,0,0,7);cx.fill()}
+ if(b==='rings'){const im=pImg('saturn');if(ok(im))cx.drawImage(im,500,-40,300,300);cx.strokeStyle='rgba(255,236,179,.35)';for(let i=0;i<6;i++){cx.lineWidth=10;cx.beginPath();cx.ellipse(650,110,250+i*16,60+i*4,-.2,0,7);cx.stroke()}}
+ if(b==='titan'){cx.fillStyle='rgba(255,212,59,.25)';cx.fillRect(0,0,W,H);cx.fillStyle='#7a5a2b';cx.fillRect(0,440,W,40);cx.fillStyle='#1e2a33';cx.beginPath();cx.ellipse(560,452,170,14,0,0,7);cx.fill()}
+ if(b==='comet'){cx.fillStyle='#3d3d3d';lump(150,380,110,2,'#4a4a4a','#2b2b2b');const g=cx.createLinearGradient(150,380,800,0);g.addColorStop(0,'rgba(200,220,255,.45)');g.addColorStop(1,'rgba(200,220,255,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(150,330);cx.lineTo(W,0);cx.lineTo(W,200);cx.fill()}
+ if(b==='earthnight'){const g=cx.createRadialGradient(400,H+500,480,400,H+500,560);g.addColorStop(0,'#0b1a3a');g.addColorStop(.9,'#3b5bdb');g.addColorStop(1,'rgba(59,91,219,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);for(let i=0;i<40;i++){cx.fillStyle='#ffd43b';cx.fillRect((i*97)%W,H-40+(i*13)%30,2,2)}}
+ if(b==='nebula'){for(let i=0;i<6;i++){const g=cx.createRadialGradient(130+i*120,200+60*Math.sin(i),10,130+i*120,200+60*Math.sin(i),180);g.addColorStop(0,['rgba(240,101,149,.45)','rgba(151,117,250,.45)','rgba(77,171,247,.4)'][i%3]);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}}};
+/* photo mission: move the camera frame and snap the 3 things */
+ENG.photo={pad:[['L','◀'],['U','▲'],['D','▼'],['R','▶'],['A','📸 Snap']],
+ init(){const m=G(id,'photo');return {m,x:400,y:240,t:0,got:[],flash:0}},
+ step(S,dt){const m=S.m;S.t+=dt;S.flash=Math.max(0,S.flash-dt);const sp=300;if(K.L)S.x-=sp*dt;if(K.R)S.x+=sp*dt;if(K.U)S.y-=sp*dt;if(K.D)S.y+=sp*dt;
+  if(pointer){S.x+=(pointer.x-S.x)*Math.min(1,10*dt);S.y+=(pointer.y-S.y)*Math.min(1,10*dt)}S.x=cl(S.x,90,W-90);S.y=cl(S.y,65,H-65);
+  if(tap('A')||(pointer&&pointer.snap)){if(pointer&&pointer.snap){S.x=cl(pointer.x,90,W-90);S.y=cl(pointer.y,65,H-65);pointer=null}S.flash=.25;const hit=m.tg.findIndex(([x,y],i)=>!S.got.includes(i)&&Math.abs(x-S.x)<80&&Math.abs(y-S.y)<58);
+   if(hit>=0){S.got.push(hit);tone(true);toast(`📸 ${m.tg[hit][3]}`,3.6)}else toast('Nothing new in the frame. Look for the things on your list.',1.8)}
+  if(S.got.length===m.tg.length)return {done:1,soft:S.t<m.time-15};
+  if(S.t>=m.time)return {fail:m.heat?'Too hot! Your lander overheated. Find the 3 things faster!':`Time's up! You took ${S.got.length} of ${m.tg.length} photos.`}},
+ draw(S){const m=S.m;SCN[m.scene](S.t);m.tg.forEach(([x,y,n],i)=>{if(S.got.includes(i)){tx('✓ '+n,x,y-46,15,'#8ce99a')}else if(S.t>18+i*6){cx.strokeStyle=`rgba(255,212,59,${.4+.4*Math.sin(S.t*6)})`;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,36,0,7);cx.stroke()}});
+  cx.strokeStyle='#fff';cx.lineWidth=3;const fx=S.x-80,fy=S.y-58;for(const [a,b,c,d] of [[fx,fy,1,1],[fx+160,fy,-1,1],[fx,fy+116,1,-1],[fx+160,fy+116,-1,-1]]){cx.beginPath();cx.moveTo(a+20*c,b);cx.lineTo(a,b);cx.lineTo(a,b+20*d);cx.stroke()}
+  cx.strokeStyle='rgba(255,255,255,.6)';cx.beginPath();cx.moveTo(S.x-8,S.y);cx.lineTo(S.x+8,S.y);cx.moveTo(S.x,S.y-8);cx.lineTo(S.x,S.y+8);cx.stroke();
+  if(S.flash){cx.fillStyle=`rgba(255,255,255,${S.flash*2.4})`;cx.fillRect(0,0,W,H)}
+  const list=m.tg.map(([,, n],i)=>(S.got.includes(i)?'✓ ':'○ ')+n).join('   ');cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(0,H-34,W,34);tx(list,W/2,H-17,15,'#fff');
+  if(m.heat){const f=S.t/m.time;bar(16,14,220,16,f,f>.75?'#fa5252':'#ff922b',`Lander heat: ${Math.round(200+265*f)} °C inside`)}else bar(W-216,14,200,16,1-S.t/m.time,'#74c0fc','Time')}};
+/* scenes for photos */
+const ball=(x,y,r,c1,c2)=>{const g=cx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,c1);g.addColorStop(1,c2);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+const blob=(x,y,rx,ry,c,a=0)=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,rx,ry,a,0,7);cx.fill()};
+const SCN={
+ venus(t){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f2c46d');g.addColorStop(.55,'#d9822b');g.addColorStop(1,'#8a4b1c');cx.fillStyle=g;cx.fillRect(0,0,W,H);for(let i=0;i<5;i++)blob(120+i*160,60+10*Math.sin(t+i),140,26,'rgba(255,236,179,.35)');
+  cx.fillStyle='#7a3e12';cx.beginPath();cx.moveTo(430,330);cx.lineTo(560,170);cx.lineTo(620,170);cx.lineTo(760,330);cx.fill();cx.fillStyle='#ff6b00';cx.beginPath();cx.arc(590,170,8,0,7);cx.fill();
+  cx.fillStyle='#6b3410';cx.fillRect(0,330,W,150);for(let i=0;i<14;i++){cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=2;cx.beginPath();cx.moveTo(i*60,350+(i%3)*30);cx.lineTo(i*60+90,360+(i%4)*25);cx.stroke()}},
+ sun(t){cx.fillStyle='#05070f';cx.fillRect(0,0,W,H);starfield(0);const g=cx.createRadialGradient(400,260,40,400,260,260);g.addColorStop(0,'#fff3bf');g.addColorStop(.6,'#ffa94d');g.addColorStop(.9,'#f76707');g.addColorStop(1,'rgba(247,103,7,0)');cx.fillStyle=g;cx.beginPath();cx.arc(400,260,260,0,7);cx.fill();
+  blob(300,250,16,11,'#862e08');blob(325,262,9,7,'#862e08');blob(285,268,7,5,'#862e08');
+  cx.strokeStyle='#ffd8a8';cx.lineWidth=8;cx.beginPath();cx.arc(175,150,40,Math.PI*.9,Math.PI*2.05);cx.stroke();
+  const f=.6+.4*Math.sin(t*3);cx.fillStyle=`rgba(255,255,255,${f})`;cx.beginPath();cx.arc(520,140,22,0,7);cx.fill()},
+ jupiter(t){cx.fillStyle='#05070f';cx.fillRect(0,0,W,H);starfield(0);cx.save();cx.beginPath();cx.arc(330,250,230,0,7);cx.clip();const cols=['#f1e3c6','#c99a6b','#efd9b4','#b07a4f','#f6e7cf','#c58d5c','#e9cfa7','#a86f43'];for(let i=0;i<10;i++){cx.fillStyle=cols[i%8];cx.fillRect(90,20+i*48,480,50)}blob(470,300,52,26,'#c0472b');blob(470,300,32,15,'#d9643a');cx.restore();ball(330,250,230,'rgba(0,0,0,0)','rgba(0,0,0,.35)');ball(690,110,16,'#ffe066','#e8a200');ball(650,400,13,'#e9ecef','#adb5bd')},
+ uranus(t){cx.fillStyle='#05070f';cx.fillRect(0,0,W,H);starfield(0);ball(400,240,150,'#c5f6fa','#3bc9db');cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=3;for(let i=0;i<3;i++){cx.beginPath();cx.ellipse(400,240,30+i*8,200+i*12,0,0,7);cx.stroke()}ball(680,360,18,'#e9ecef','#868e96')},
+ neptune(t){cx.fillStyle='#05070f';cx.fillRect(0,0,W,H);starfield(0);ball(400,240,190,'#74c0fc','#1c3d8c');blob(330,270,46,24,'#0b1f5c');blob(470,170,50,9,'rgba(255,255,255,.85)',-.1);blob(500,320,36,6,'rgba(255,255,255,.7)');ball(690,380,20,'#ffe3e3','#a5a5a5')},
+ pluto(t){cx.fillStyle='#05070f';cx.fillRect(0,0,W,H);starfield(0);ball(400,250,200,'#e8d3b9','#8c6e54');cx.fillStyle='#fff4e6';cx.beginPath();cx.moveTo(430,330);cx.bezierCurveTo(330,280,360,190,420,225);cx.bezierCurveTo(470,180,530,250,430,330);cx.fill();for(let i=0;i<4;i++){cx.fillStyle='#6d4c33';cx.beginPath();cx.moveTo(230+i*22,215);cx.lineTo(242+i*22,180);cx.lineTo(254+i*22,215);cx.fill()}ball(680,110,46,'#ced4da','#5c5f66')},
+ hubble(t){cx.fillStyle='#04050c';cx.fillRect(0,0,W,H);starfield(0);cx.fillStyle='#8f5b2e';for(const [x,h] of [[150,120],[185,90],[215,70]]){cx.beginPath();cx.moveTo(x-14,230);cx.lineTo(x-8,230-h);cx.lineTo(x+8,230-h);cx.lineTo(x+14,230);cx.fill()}const g=cx.createRadialGradient(180,150,10,180,150,140);g.addColorStop(0,'rgba(116,192,252,.35)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,400,330);
+  galaxySpiral(560,130,70,.6,t*.05,'#d0bfff');for(let i=0;i<60;i++){const a=i*2.4,r=Math.sqrt(i)*6;cx.fillStyle=i%5?'#fff':'#ffd43b';cx.fillRect(420+r*Math.cos(a),360+r*Math.sin(a),2.5,2.5)}},
+ galaxy(t){cx.fillStyle='#04050c';cx.fillRect(0,0,W,H);starfield(0);galaxySpiral(400,240,230,.55,t*.03,'#c5d9ff');ball(400,240,40,'#fff9db','rgba(255,212,59,0)');cx.fillStyle='#ffd43b';cx.beginPath();cx.arc(555,175,5,0,7);cx.fill()},
+ andromeda(t){cx.fillStyle='#04050c';cx.fillRect(0,0,W,H);starfield(0);cx.save();cx.translate(400,240);cx.rotate(-.5);cx.scale(1,.38);cx.translate(-400,-240);galaxySpiral(400,240,300,.5,0,'#e5dbff');cx.restore();ball(400,240,36,'#fff9db','rgba(255,236,179,0)');cx.strokeStyle='rgba(60,30,10,.7)';cx.lineWidth=7;cx.beginPath();cx.ellipse(400,240,170,60,-.5,Math.PI*1.05,Math.PI*1.45);cx.stroke();ball(540,330,18,'#fff','rgba(255,255,255,0)')},
+ blackhole(t){cx.fillStyle='#02030a';cx.fillRect(0,0,W,H);starfield(0);const g=cx.createRadialGradient(400,240,60,400,240,150);g.addColorStop(0,'#000');g.addColorStop(.42,'#000');g.addColorStop(.5,'#ffe066');g.addColorStop(.7,'#f76707');g.addColorStop(1,'rgba(247,103,7,0)');cx.fillStyle=g;cx.beginPath();cx.arc(400,240,150,0,7);cx.fill();
+  cx.strokeStyle='rgba(165,216,255,.6)';cx.lineWidth=10;cx.beginPath();cx.moveTo(430,210);cx.lineTo(680,70);cx.stroke()},
+ earth(t){cx.fillStyle='#04050c';cx.fillRect(0,0,W,H);ball(400,620,600,'#4dabf7','#0b3d91');cx.fillStyle='#8f9b3a';cx.beginPath();cx.moveTo(150,40);cx.lineTo(700,40);cx.lineTo(560,150);cx.lineTo(470,230);cx.lineTo(420,300);cx.lineTo(395,250);cx.lineTo(330,160);cx.lineTo(220,120);cx.closePath();cx.fill();
+  cx.fillStyle='#f8f9fa';for(let i=0;i<9;i++)blob(240+i*40,90+Math.sin(i)*8,22,9,'#f8f9fa');cx.fillStyle='#5c940d';cx.beginPath();cx.ellipse(432,330,15,23,.15,0,7);cx.fill();
+  cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=7;cx.beginPath();for(let a=0;a<12;a+=.2){const r=4+a*3.2;cx.lineTo(590+r*Math.cos(a+t*1.5),250+r*Math.sin(a+t*1.5))}cx.stroke();blob(160,330,60,12,'rgba(255,255,255,.6)');blob(680,380,70,14,'rgba(255,255,255,.55)')}};
+const galaxySpiral=(x,y,R,tw,rot,col)=>{for(let i=0;i<900;i++){const arm=i%2,r=Math.pow((i/900),.6)*R,a=arm*Math.PI+r/R*Math.PI*2.6*tw*2+rot+((i*7)%10)/40;cx.fillStyle=i%9?col:'#ffd8a8';cx.globalAlpha=.5+.5*((i*13)%10)/10;cx.fillRect(x+r*Math.cos(a)+((i*31)%9-4),y+r*Math.sin(a)+((i*17)%9-4),2,2)}cx.globalAlpha=1;const g=cx.createRadialGradient(x,y,2,x,y,R*.35);g.addColorStop(0,'rgba(255,244,214,.9)');g.addColorStop(1,'rgba(255,244,214,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*.35,0,7);cx.fill()};
+/* star mission: tap the right stars */
+const SKY={
+ orion:{stars:[['bet',300,120,7,'#ff8c42','Betelgeuse'],['bel',470,130,5,'#e7f5ff','Bellatrix'],['aln',360,250,4.5,'#d0ebff','Alnitak'],['alm',392,240,4.5,'#d0ebff','Alnilam'],['min',424,230,4.5,'#d0ebff','Mintaka'],['sai',320,380,5,'#d0ebff','Saiph'],['rig',480,370,7,'#a5d8ff','Rigel'],['mei',390,70,3,'#fff','Meissa']],lines:[['bet','aln'],['bel','min'],['aln','alm'],['alm','min'],['aln','sai'],['min','rig'],['bet','mei'],['bel','mei'],['bet','bel']],
+  tasks:[{t:'Tap the 3 stars in a row: Orion\'s belt.',ids:['aln','alm','min'],f:'Orion\'s belt is 3 bright stars in a line.'},{t:'Tap Betelgeuse, the red star at Orion\'s shoulder.',ids:['bet'],f:'Betelgeuse looks red because it is cooler than the Sun. It is a red supergiant.'},{t:'Tap Rigel, the bright blue-white star at his knee.',ids:['rig'],f:'Rigel is blue-white because it is much hotter than the Sun.'}]},
+ polaris:{stars:[['dub',250,190,6,'#ffe8cc','Dubhe'],['mer',245,270,5,'#fff','Merak'],['phe',350,290,5,'#fff','Phecda'],['meg',355,215,4,'#fff','Megrez'],['ali',440,200,5,'#fff','Alioth'],['miz',510,185,5,'#fff','Mizar'],['alk',580,210,5,'#fff','Alkaid'],['pol',265,40,6,'#fff9db','Polaris']],lines:[['dub','mer'],['mer','phe'],['phe','meg'],['meg','dub'],['meg','ali'],['ali','miz'],['miz','alk']],
+  tasks:[{t:'Find the Plough (Big Dipper). Tap the 2 pointer stars at the end of its bowl.',ids:['dub','mer'],f:'Dubhe and Merak are called the pointer stars.'},{t:'Follow the pointers\' line up, about 5 times their gap. Tap Polaris!',ids:['pol'],f:'Polaris sits almost exactly above the North Pole, so it always shows the way north. From Sri Lanka it is low, just above the northern horizon.'}]}};
+ENG.stars={pad:[['L','◀'],['R','▶'],['A','✔ Pick']],
+ init(){const m=G(id,'stars'),sky=SKY[m.sky],bg=Array.from({length:70},(_,i)=>[(i*137)%W,(i*71+40)%(H-60),Math.random()*1.6+.4]);return {m,sky,bg,ti:0,done:{},cur:0,wrong:0,t:0,drawn:[],order:sky.stars.map((s,i)=>i).sort((a,b)=>sky.stars[a][1]-sky.stars[b][1])}},
+ step(S,dt){S.t+=dt;const st=S.sky.stars;if(tap('L'))S.cur=(S.cur+st.length-1)%st.length;if(tap('R'))S.cur=(S.cur+1)%st.length;
+  let pickI=-1;if(tap('A'))pickI=S.order[S.cur];if(pointer&&pointer.snap){pointer.snap=false;let b=-1,bd=40;st.forEach((s,i)=>{const d=dist(s[1],s[2],pointer.x,pointer.y);if(d<bd){bd=d;b=i}});if(b>=0){pickI=b;S.cur=S.order.indexOf(b)}}
+  if(pickI>=0){const sid=st[pickI][0],task=S.sky.tasks[S.ti];if(task.ids.includes(sid)){if(!S.done[sid]){S.done[sid]=1;tone(true)}if(task.ids.every(x=>S.done[x])){toast(task.f,3.8);S.ti++;if(S.ti>=S.sky.tasks.length){S.fin=S.t}}}else{S.wrong++;tone(false);toast(`That one is ${st[pickI][5]}. ${S.wrong>1?'Look for the glowing hint.':'Try another star.'}`,2)}}
+  if(S.fin!=null&&S.t-S.fin>2.2)return {done:1,soft:S.wrong===0}},
+ draw(S){cx.fillStyle='#050816';cx.fillRect(0,0,W,H);for(const [x,y,r] of S.bg){cx.fillStyle='rgba(255,255,255,.6)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+  const st=S.sky.stars,P=Object.fromEntries(st.map(s=>[s[0],s]));const full=S.fin!=null||S.m.sky==='polaris';
+  cx.strokeStyle='rgba(165,216,255,.45)';cx.lineWidth=2;if(full||S.ti>0)for(const [a,b] of S.sky.lines){cx.beginPath();cx.moveTo(P[a][1],P[a][2]);cx.lineTo(P[b][1],P[b][2]);cx.stroke()}
+  if(S.m.sky==='polaris'&&S.ti>=1){cx.setLineDash([6,8]);cx.strokeStyle='#ffd43b';cx.beginPath();cx.moveTo(P.mer[1],P.mer[2]);cx.lineTo(P.pol[1],P.pol[2]);cx.stroke();cx.setLineDash([])}
+  st.forEach(([sid,x,y,r,c],i)=>{const g=cx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();if(S.done[sid])tx(st[i][5],x,y+r+16,13,'#8ce99a')});
+  const task=S.sky.tasks[S.ti];if(task&&S.wrong>1)for(const k of task.ids)if(!S.done[k]){cx.strokeStyle=`rgba(255,212,59,${.5+.4*Math.sin(S.t*6)})`;cx.lineWidth=3;cx.beginPath();cx.arc(P[k][1],P[k][2],22,0,7);cx.stroke()}
+  const c=st[S.order[S.cur]];cx.strokeStyle='#fff';cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.arc(c[1],c[2],16,0,7);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(0,H-40,W,40);tx(task?task.t:'Star map complete!',W/2,H-20,16,'#ffd43b')}};
+/* drill mission (Europa) */
+ENG.drill={pad:[['A','⛏ Drill (hold)']],
+ init(){return {d:0,heat:0,jam:0,t:0,jams:0,goal:20,lights:0}},
+ step(S,dt){S.t+=dt;if(S.jam>0){S.jam-=dt;S.heat=Math.max(0,S.heat-40*dt);return}
+  if((K.A||K.U)){S.d+=dt*1.05;S.heat+=24*dt;if(S.heat>=100){S.jam=2.2;S.jams++;tone(false);toast('Too hot! The drill stopped to cool down. Let go sooner next time.',2.6)}}else S.heat=Math.max(0,S.heat-34*dt);
+  if(S.d>=S.goal){S.lights+=dt;if(S.lights>2.4)return {done:1,soft:S.jams===0}}},
+ draw(S){cx.fillStyle='#05070f';cx.fillRect(0,0,W,90);starfield(0);const sc=330/S.goal,top=100;
+  const g=cx.createLinearGradient(0,top,0,top+330);g.addColorStop(0,'#f1f3f5');g.addColorStop(.5,'#a5d8ff');g.addColorStop(1,'#4dabf7');cx.fillStyle=g;cx.fillRect(0,top,W,330);cx.fillStyle='#0b2a4a';cx.fillRect(0,top+330,W,H-top-330);
+  for(let i=0;i<20;i++){cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,top+i*17);cx.lineTo(W,top+i*17+((i*37)%20-10));cx.stroke()}
+  cx.fillStyle='#495057';cx.fillRect(390,top,20,Math.min(S.d,S.goal)*sc);em('🔩',400,top+Math.min(S.d,S.goal)*sc,28);cx.fillStyle='#ced4da';cx.fillRect(360,70,80,30);
+  if(S.lights>0){const r=60+S.lights*60;const gg=cx.createRadialGradient(400,H-20,10,400,H-20,r);gg.addColorStop(0,'rgba(165,216,255,.8)');gg.addColorStop(1,'rgba(165,216,255,0)');cx.fillStyle=gg;cx.fillRect(0,top+300,W,H);tx('The ocean! Is anything alive down here? Nobody knows yet!',W/2,H-24,16,'#fff')}
+  tx(`Depth: ${Math.min(S.d,S.goal).toFixed(1)} km of ${S.goal} km of ice`,16,22,18,'#fff','left');bar(W-236,14,220,16,S.heat/100,S.heat>75?'#fa5252':'#ff922b',S.jam>0?'Cooling down…':'Drill heat')}};
+/* rover mission: drive, jump (gravity sets the jump), collect samples */
+ENG.rover={pad:[['L','◀'],['R','▶'],['A','⤒ Jump']],
+ init(){const m=G(id,'rover'),Wd=2600,ter=[],rocks=[];let y=400;for(let x=0;x<=Wd;x+=50){y=cl(y+rnd(-14,14),370,420);ter.push([x,y])}
+  for(let x=420;x<Wd-200;x+=rnd(260,380))rocks.push({x,w:rnd(40,70),h:rnd(34,52)});
+  const n=m.items.length,its=m.items.map((it,i)=>{const x=300+(i+1)*(Wd-500)/n-rnd(0,120);const rk=rocks.find(r=>Math.abs(r.x-x)<120);const hi=i%2===1&&rk;return {c:it[0],n:it[1],f:it[2],x:hi?rk.x+rk.w/2:x,hi:!!hi,got:false}});
+  return {m,Wd,ter,rocks,its,x:120,y:300,vx:0,vy:0,gnd:false,t:0,cam:0,lim:90,got:0}},
+ step(S,dt){const m=S.m,g=m.g*25;S.t+=dt;if(K.L)S.vx-=320*dt;if(K.R)S.vx+=320*dt;S.vx*=Math.exp(-1.6*dt);S.vx=cl(S.vx,-150,150);
+  if((tap('A')||tap('U'))&&S.gnd){S.vy=-125;S.gnd=false;tone(true)}
+  S.vy+=g*dt;let nx=S.x+S.vx*dt;const top=x=>{let y=groundAt(S.ter,x);for(const r of S.rocks)if(x>r.x-14&&x<r.x+r.w+14)y=Math.min(y,groundAt(S.ter,r.x+r.w/2)-r.h);return y};
+  for(const r of S.rocks){const ry=groundAt(S.ter,r.x+r.w/2)-r.h;if(S.y>ry+4&&nx+22>r.x&&nx-22<r.x+r.w){nx=S.x;S.vx=0}}
+  S.x=cl(nx,30,S.Wd-30);S.y+=S.vy*dt;const gy=top(S.x);if(S.y>=gy){S.y=gy;S.vy=0;S.gnd=true}else S.gnd=false;
+  S.cam=cl(S.x-300,0,S.Wd-W);
+  for(const it of S.its){const iy=(it.hi?top(it.x):groundAt(S.ter,it.x))-14;if(!it.got&&dist(it.x,iy,S.x,S.y-16)<50){it.got=true;S.got++;tone(true);toast(`${cap(it.n)}: ${it.f}`,3.6)}}
+  if(S.got===S.its.length)return {done:1,soft:S.t<S.lim-20};if(S.t>=S.lim)return {fail:`Time's up! You found ${S.got} of ${S.its.length} samples. Jump onto the rocks to reach the high ones!`}},
+ draw(S){const m=S.m;cx.fillStyle=m.sky;cx.fillRect(0,0,W,H);if(m.sky==='#05070f')starfield(0);
+  if(m.far==='earth'){const im=pImg('earth');if(ok(im))cx.drawImage(im,560-S.cam*.05,30,110,110)}if(m.far==='sun'){ball(650-S.cam*.03,90,80,'#fff9db','#ffa94d')}if(m.far==='olympus'){cx.fillStyle='#b5651d';cx.beginPath();cx.moveTo(300-S.cam*.1,330);cx.lineTo(520-S.cam*.1,250);cx.lineTo(600-S.cam*.1,250);cx.lineTo(860-S.cam*.1,330);cx.fill();tx('Olympus Mons, the tallest volcano in the solar system',560-S.cam*.1,236,12,'#fff')}
+  cx.save();cx.translate(-S.cam,0);cx.fillStyle=m.gr;cx.beginPath();cx.moveTo(0,H);for(const [x,y] of S.ter)cx.lineTo(x,y);cx.lineTo(S.Wd,H);cx.fill();
+  if(m.shade){const last=S.its[S.its.length-1];cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(last.x-130,0,260,H);tx('shadowy crater',last.x,150,13,'#a5d8ff')}
+  for(const r of S.rocks){const gy=groundAt(S.ter,r.x+r.w/2);cx.fillStyle=m.rock||'#6c757d';cx.strokeStyle='rgba(0,0,0,.45)';cx.lineWidth=3;cx.beginPath();cx.roundRect(r.x-4,gy-r.h,r.w+8,r.h+6,[18,18,4,4]);cx.fill();cx.stroke();cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=2;cx.beginPath();cx.moveTo(r.x+r.w*.3,gy-r.h+8);cx.lineTo(r.x+r.w*.45,gy-r.h*.4);cx.lineTo(r.x+r.w*.35,gy-4);cx.stroke();cx.fillStyle='rgba(255,255,255,.18)';cx.beginPath();cx.ellipse(r.x+r.w*.35,gy-r.h+10,r.w*.22,5,0,0,7);cx.fill()}
+  for(const it of S.its)if(!it.got){const top=it.hi?groundAt(S.ter,it.x)-S.rocks.find(r=>Math.abs(r.x+r.w/2-it.x)<1).h:groundAt(S.ter,it.x);const y=top-14+3*Math.sin(S.t*3+it.x);lump(it.x,y,11,it.x,it.c,'#212529');cx.fillStyle='#fff';cx.beginPath();cx.arc(it.x-3,y-4,2.5,0,7);cx.fill();em('⬇️',it.x,y-30+4*Math.sin(S.t*4),18)}
+  cx.fillStyle='#e9ecef';cx.strokeStyle='#343a40';cx.lineWidth=3;cx.beginPath();cx.roundRect(S.x-26,S.y-38,52,22,5);cx.fill();cx.stroke();cx.fillStyle='#364fc7';cx.fillRect(S.x-30,S.y-46,60,7);cx.strokeStyle='#343a40';cx.beginPath();cx.moveTo(S.x+14,S.y-38);cx.lineTo(S.x+18,S.y-58);cx.stroke();cx.fillStyle='#ffd43b';cx.beginPath();cx.arc(S.x+18,S.y-60,4,0,7);cx.fill();
+  for(const dx of [-18,0,18]){cx.fillStyle='#212529';cx.beginPath();cx.arc(S.x+dx,S.y-9,9,0,7);cx.fill()}cx.restore();
+  tx(`Samples: ${S.got} of ${S.its.length}`,16,22,20,'#ffd43b','left');tx(`Gravity: ${m.g} m/s² (Earth: 9.8)`,16,46,14,'#fff','left');bar(W-216,14,200,16,1-S.t/S.lim,'#74c0fc','Time');
+  const nx=S.its.find(i=>!i.got);if(nx&&Math.abs(nx.x-S.x)>300)tx(nx.x>S.x?'Next sample ▶':'◀ Next sample',nx.x>S.x?W-90:90,H-24,16,'#ffd43b')}};
+/* ---------- flow: brief → play → result ---------- */
+const PHN={fly:()=>`Fly to ${SPX[id][1]}`,land:()=>G(id,'land').splash?'Splashdown!':`Land on ${SPX[id][1].replace(/^A /,'the ')}`,dock:()=>`Dock with ${SPX[id][1].replace(/^The /,'the ')}`,orbit:()=>'Get into orbit'};
+const phTitle=p=>PHN[p]?PHN[p]():G(id,p).title;
+const phText=p=>{const v=G(id,p);return typeof v==='string'?v:v.tx};
+const HOW={fly:'Steer with ◀ ▶ or the arrow keys. Grab green fuel cells and stars, and dodge the hazards.',land:'Hold ▲ (or Space) to fire the main thruster. ◀ ▶ steer. The last button (or the P key) opens the parachute, or fires the harpoon on a comet. Touch down slower than 34 km/h.',dock:'Each tap of ◀ ▲ ▼ ▶ is one puff of a thruster. Line up under the yellow ring, and arrive slower than 13 cm/s.',orbit:'Hold Brake (or Space) to slow down. Keep the speed in the green band for 3 seconds.',catch:'Move with the arrow keys or buttons, or point at the screen.',photo:'Move the camera with the arrows, or point at the screen. Press Snap (or Space) when the thing is in the frame.',stars:'Tap a star on the screen, or choose one with ◀ ▶ and press Pick.',drill:'Hold Drill (or Space). Let go before the drill gets too hot.',rover:'Drive with ◀ ▶. Jump with Jump (or Space). Collect all the samples.'};
+const panel=(h,body,btns)=>{const p=root.querySelector('#rgPanel');p.innerHTML=`<div class="rgcard"><svg class="rgnova" viewBox="0 0 200 230" aria-hidden="true"><use href="#nova" width="200" height="230"/></svg><div><h3>${h}</h3>${body}<div class="row">${btns}</div></div></div>`;p.hidden=false;const b=p.querySelector('.btn.p');if(b)b.focus({preventScroll:true})};
+const setPad=p=>{const pad=root.querySelector('#rgPad'),e=ENG[p];if(p==='catch')e.init.call(e);const hp=p==='land'&&G(id,'land').harpoon;pad.innerHTML=(e.pad||[]).map(([k,t])=>`<button type="button" data-k="${k}">${hp&&k==='B'?'🎯 Harpoon':t}</button>`).join('')};
+const brief=()=>{stop(false);const p=G(id,'ph')[pi],n=G(id,'ph').length;setPad(p);root.querySelector('#rgStep').textContent=`Part ${pi+1} of ${n}`;
+ const t=phText(p);panel(`Part ${pi+1} of ${n} · ${phTitle(p)}`,`<p>${t}</p><p class="note">${HOW[p]}</p>`,`<button class="btn p big" data-rg="go">Go!</button><button class="rd" data-read="${t.replace(/"/g,'&quot;')}">Read to me</button>`)};
+const begin=()=>{const p=G(id,'ph')[pi];root.querySelector('#rgPanel').hidden=true;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();S=ENG[p].init();if(p==='land')flatPad(S);S.ph=p;K={};PK={};toasts=[];pointer=null;run()};
+const result=r=>{const p=S.ph;stopLoop();if(r.fail){stats.retry++;tone(false);panel('Oops!',`<p>${r.fail}</p>`,`<button class="btn p big" data-rg="retry">Try again</button><a class="btn" href="#space">Mission Control</a>`);return}
+ if(p==='fly')stats.st=S.st;if(r.soft===false)stats.rough=true;tone(true);pi++;
+ if(pi>=G(id,'ph').length){finish();return}
+ const good={fly:`You made it! You collected ${S.st} star${S.st===1?'':'s'} on the way.`,land:r.soft?'Perfect, gentle landing!':'Landed safely!',dock:r.soft?'Perfect docking!':'Docked!',orbit:'You\'re in orbit!'}[p]||'Mission complete!';
+ panel(good,`<p>Next: <b>${phTitle(G(id,'ph')[pi])}</b></p>`,`<button class="btn p big" data-rg="next">Next part</button>`)};
+const finish=()=>{const stars=1+(stats.retry===0?1:0)+(stats.st>=12?1:0),prev=misStars(id);MIS[id]=Math.max(prev,stars);LS.set('hl-mission',MIS);jingle&&jingle();
+ const X=SPX[id],w=misWaiting();root.querySelector('#rgStep').textContent='Mission report';
+ panel(`Mission complete: ${X[1]}!`,`<p class="rgstars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><ul class="rglist"><li>${stars>=1?'★':'☆'} Mission complete</li><li>${stats.retry===0?'★':'☆'} No crashes or retries</li><li>${stats.st>=12?'★':'☆'} 12 or more stars on the flight (you got ${stats.st})</li></ul><p><b>You found out:</b> ${G(id,'key')}</p><p class="note">${X[2]}</p>`,
+  (w.length?`<button class="btn p big" data-rg="nextmis">Next trip: ${SPX[w[0]][1]}</button>`:'')+`<a class="btn${w.length?'':' p big'}" href="#space">Mission Control</a>`);
+ const b=root.querySelector('#rgPanel .rgcard');if(b&&typeof burst==='function')burst(b)};
+/* ---------- loop and input ---------- */
+const run=()=>{stopLoop();on=true;last=performance.now();const f=now=>{if(!on)return;const dt=Math.min(.05,(now-last)/1000);last=now;cx.setTransform(1,0,0,1,0,0);
+  let r;for(let i=0;i<(window.__RGx||1)&&!r;i++){r=ENG[S.ph].step(S,dt);PK={...K};for(const k in HIT)delete HIT[k]}cx.save();ENG[S.ph].draw(S);cx.restore();cx.setTransform(1,0,0,1,0,0);drawToasts(dt);if(r){result(r);return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+const drawToasts=dt=>{toasts=toasts.filter(t=>(t.a+=dt)<t.d);const t=toasts[toasts.length-1];if(!t)return;cx.font='800 16px Nunito,sans-serif';const words=t.t.split(' '),lines=[];let l='';for(const w of words){if(cx.measureText(l+' '+w).width>640){lines.push(l);l=w}else l=l?l+' '+w:w}lines.push(l);
+ const h=lines.length*22+18,y=S&&S.ph==='land'?190:64;cx.fillStyle='rgba(255,255,255,.94)';cx.beginPath();cx.roundRect(W/2-340,y,680,h,14);cx.fill();cx.fillStyle='#2b1d5c';cx.textAlign='center';cx.textBaseline='middle';lines.forEach((s,i)=>cx.fillText(s,W/2,y+20+i*22))};
+const stopLoop=()=>{on=false;cancelAnimationFrame(raf)};
+const KEYMAP={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',' ':'A',Enter:'A',p:'B',P:'B',c:'B',C:'B',h:'B',H:'B',b:'B',B:'B'};
+const kd=e=>{if(!on)return;const k=KEYMAP[e.key];if(!k)return;if(e.key==='Enter'&&e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();if(!K[k])HIT[k]=true;K[k]=true;padShow()};
+const ku=e=>{const k=KEYMAP[e.key];if(!k)return;K[k]=false;padShow()};
+const padShow=()=>root&&root.querySelectorAll('#rgPad [data-k]').forEach(b=>b.classList.toggle('on',!!K[b.dataset.k]));
+const cpos=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
+const setup=()=>{root=$('#flyView');if(!root||root.dataset.ready)return;root.dataset.ready='1';
+ root.innerHTML=`<div class="rghead"><a class="btn" href="#space">← Mission Control</a><b id="rgTitle"></b><span id="rgStep"></span></div><div class="rgstage"><canvas id="rgc" width="${W}" height="${H}" aria-label="Rocket mission game"></canvas><div class="rgpanel" id="rgPanel" hidden></div></div><div class="rgpad" id="rgPad"></div>`;
+ cv=root.querySelector('#rgc');cx=cv.getContext('2d');
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-rg]');if(!b)return;const a=b.dataset.rg;if(a==='go'||a==='retry')begin();if(a==='next')brief();if(a==='nextmis')open()});
+ const pad=root.querySelector('#rgPad');const pd=e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();HIT[b.dataset.k]=true;K[b.dataset.k]=true;padShow();b.setPointerCapture&&b.setPointerCapture(e.pointerId)};const pu=e=>{const b=e.target.closest('[data-k]');if(!b)return;K[b.dataset.k]=false;padShow()};
+ pad.addEventListener('pointerdown',pd);pad.addEventListener('pointerup',pu);pad.addEventListener('pointercancel',pu);pad.addEventListener('lostpointercapture',pu);pad.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('pointerdown',e=>{if(!on||!S||!['photo','stars','catch'].includes(S.ph))return;const p=cpos(e);pointer={...p,snap:S.ph==='stars'};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{if(!pointer)return;const p=cpos(e);pointer.x=p.x;pointer.y=p.y});
+ const pend=()=>{if(!pointer)return;if(S&&S.ph==='photo')pointer.snap=true;else pointer=null};cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',()=>{pointer=null});
+ addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',()=>{K={};padShow()})};
+const open=()=>{setup();stopLoop();const w=misWaiting();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#070b1d';cx.fillRect(0,0,W,H);starfield(0);
+ if(!w.length){root.querySelector('#rgTitle').textContent='Rocket missions';root.querySelector('#rgStep').textContent='';root.querySelector('#rgPad').innerHTML='';panel('No rocket trips waiting','<p>Finish a picture puzzle in a lesson or win a mission quiz to earn your next rocket trip. Then come back and fly it!</p>','<a class="btn p big" href="#science">My science lessons</a>');return}
+ id=w[0];pi=0;stats={retry:0,st:0};rocketImg();pImg(id);root.querySelector('#rgTitle').textContent=`Mission: ${SPX[id][1]}`;brief()};
+const stop=(clear=true)=>{stopLoop();K={};if(clear)pointer=null};
+return {open,stop,PL,get S(){return S},get K(){return K},get id(){return id},_tap(x,y){pointer={x,y,snap:true}},_go(m,p){setup();id=m;pi=PL[m].ph.indexOf(p);stats={retry:0,st:0};setPad(p);begin()}}})();
+window.__RG=RG;
+
 /* ---- space rewards: rocket trips, rocket parts, mission control ---- */
 STK.s=SPACE.map(x=>[x[0],x[1]]);
 ICON.rocket='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2.5 4.5 6 4 11l-1.5 3h-5L8 13c-.5-5 1-8.5 4-11z" fill="currentColor"/><path d="M8 13l-3 4 3.5-.5M16 13l3 4-3.5-.5" fill="currentColor"/><circle cx="12" cy="9" r="1.8" fill="var(--card)"/><path d="M10.5 18l1.5 4 1.5-4" fill="#ff922b"/></svg>';
@@ -7105,10 +7525,11 @@ const journeySvg=own=>{const pts=[];for(let r=0;r<3;r++)for(let k=0;k<8;k++){con
  const last=nIdx<0?pts[pts.length-1]:nIdx===0?[pts[0][0]-26,pts[0][1]]:pts[nIdx-1];g+=`<svg x="${last[0]-22}" y="${last[1]-56}" width="44" height="44" viewBox="0 0 120 120"><use href="#rocketico" width="120" height="120"/></svg>`;
  return `<svg viewBox="0 0 600 260" class="journey" role="img" aria-label="Space journey map: ${own.size} of ${SPACE.length} places visited">${g}</svg>`};
 const renderSpace=()=>{const root=$('#spaceView');if(!root)return;const own=new Map(OWN.s.map(o=>[o.id,o])),n=own.size,T=SPACE.length,nx=SPACE.find(x=>!own.has(x[0]));
- root.innerHTML=`<div class="bkhead"><svg viewBox="0 0 200 230" class="bkkit" aria-hidden="true"><use href="#nova" width="200" height="230"/></svg><div><p class="crumb"><a href="#home">Home</a> › Rivithma › Stage 5 › Science</p><h1>Mission Control</h1><p>${n?`You have visited ${n} of ${T} places in space!`:'Your rocket is ready on the launch pad!'} Finish a picture puzzle in a lesson to earn a rocket trip. Your stars unlock new rocket parts.</p></div><div class="coinpill sp">${rocketMini(34)}<b>${n}</b><span>of ${T} visited</span></div></div>
- <div class="mcgrid"><div class="card rkcard"><h2>My rocket</h2><div class="rkfig">${rocketSvg(WEAR.s,'min(100%,200px)')}</div><div class="rkparts">${ACC.s.map(a=>{const u=(st.s||0)>=a.at,on=WEAR.s.includes(a.id);return `<button class="ditem${on?' on':''}" data-part="${a.id}"${u?'':' disabled'} aria-pressed="${on}"><span class="dsw em">${a.e}</span><span class="dn">${a.n}</span><span class="dp">${u?(on?'✓ On':'Tap to add'):`🔒 ${a.at} stars`}</span></button>`}).join('')}</div></div>
+ root.innerHTML=`<div class="bkhead"><svg viewBox="0 0 200 230" class="bkkit" aria-hidden="true"><use href="#nova" width="200" height="230"/></svg><div><p class="crumb"><a href="#home">Home</a> › Rivithma › Stage 5 › Science</p><h1>Mission Control</h1><p>${n?`You have visited ${n} of ${T} places in space!`:'Your rocket is ready on the launch pad!'} Finish a picture puzzle in a lesson to earn a rocket trip, then fly it! Your stars unlock new rocket parts, and some parts help on missions.</p></div><div class="coinpill sp">${rocketMini(34)}<b>${n}</b><span>of ${T} visited</span></div></div>
+ ${misPanel()}
+ <div class="mcgrid"><div class="card rkcard"><h2>My rocket</h2><div class="rkfig">${rocketSvg(WEAR.s,'min(100%,200px)')}</div><p class="note">Mission powers: 💗 fins steer faster · ⭐ window warns of hazards · 🚀 boosters save fuel · 🪐 rings add a shield · ✨ trail pulls in stars.</p><div class="rkparts">${ACC.s.map(a=>{const u=(st.s||0)>=a.at,on=WEAR.s.includes(a.id);return `<button class="ditem${on?' on':''}" data-part="${a.id}"${u?'':' disabled'} aria-pressed="${on}"><span class="dsw em">${a.e}</span><span class="dn">${a.n}</span><span class="dp">${u?(on?'✓ On':'Tap to add'):`🔒 ${a.at} stars`}</span></button>`}).join('')}</div></div>
  <div class="card"><h2>My space journey</h2>${journeySvg(own)}<p class="note">${nx?`Next stop: <b>${nx[1]}</b>. Finish a lesson step or win a mission quiz to launch!`:'You have visited everywhere! New trips now make your space cards shiny.'}</p></div></div>
- <h2 class="ghead">My space cards (${n} of ${T})</h2><div class="album">${SPACE.map(([id,nm],i)=>{const o=own.get(id);return o?`<button class="scard${o.shiny?' shiny':''}" data-card="${id}">${planetSvg(id,84)}<b>${nm}</b>${o.shiny?'<i>Shiny</i>':''}</button>`:`<div class="scard miss"><span class="qm">?</span><b>Trip ${i+1}</b></div>`}).join('')}</div>
+ <h2 class="ghead">My space cards (${n} of ${T})</h2><div class="album">${SPACE.map(([id,nm],i)=>{const o=own.get(id);return o?`<button class="scard${o.shiny?' shiny':''}" data-card="${id}">${planetSvg(id,84)}<b>${nm}</b>${o.shiny?'<i>Shiny</i>':''}${misBadge(id)}</button>`:`<div class="scard miss"><span class="qm">?</span><b>Trip ${i+1}</b></div>`}).join('')}</div>
  <div class="card cfact" id="cardFact" hidden aria-live="polite"></div>
  <div class="row" style="justify-content:center"><a class="btn" href="#science">All lessons</a><button class="btn" data-openbook="save">Save progress</button></div>`};
 document.addEventListener('click',e=>{if(!e.target.closest('#spaceView'))return;const p=e.target.closest('[data-part]');if(p&&!p.disabled){const id=p.dataset.part;WEAR.s=WEAR.s.includes(id)?WEAR.s.filter(x=>x!==id):[...WEAR.s,id];LS.set('hl-wear',WEAR);tone(true);renderSpace();return}
@@ -7118,8 +7539,8 @@ const BR={s:['nova',"Nova's Space Station"],home:['kitty','Home Lessons'],d:['ki
 const FOOT={s:'Follows Cambridge Primary Science (0097), Stage 5. Nova is an original character made for these lessons.',home:'These lessons follow Cambridge Primary Mathematics (0096) and Cambridge Primary Science (0097). Sprinkles, Nova, Rory and Ella are original characters made for them.',d:'Follows Cambridge Primary Mathematics (0096), Stage 5. Sprinkles is an original character made for these lessons.',k:'Follows Cambridge Primary Mathematics (0096), Stage 1. Rory is an original character made for these lessons.',a:'Follows Cambridge Primary Mathematics (0096) and Science (0097), Stages 1 and 2. Ella and Bolt are original characters made for these lessons.'};
 const show=()=>{const h=location.hash.slice(1)||'home',v=views.find(x=>x.dataset.view===h)||views[0];lesson=v.dataset.lesson;views.forEach(x=>x.hidden=x!==v);const B=document.body.classList;B.toggle('dino',lesson==='k'||lesson==='a');B.toggle('animal',lesson==='a');B.toggle('space',lesson==='s');B.toggle('bakery',lesson==='d');B.toggle('home',lesson==='home');B.toggle('blocky',BLOCKY.includes(v.dataset.ls));
  $('#steps').hidden=lesson!=='d'||v.dataset.ls==='menu';$('#dsteps').hidden=lesson!=='k'||v.dataset.ls==='menu';$('#asteps').hidden=lesson!=='a'||v.dataset.ls==='menu';$('#ssteps').hidden=lesson!=='s'||v.dataset.ls==='menu';$('#stars').hidden=lesson==='home';$('#bookBtn').hidden=lesson==='home';$('#buddy').hidden=lesson==='home';$('#book').hidden=true;
- curLs=v.dataset.ls||'home';if(LSN[curLs])lastLs[LSN[curLs].kid]=curLs;{const br=BLOCKY.includes(v.dataset.ls)?['bolt',"Bolt's Block World"]:BR[lesson];$('#brandIc use').setAttribute('href','#'+br[0]);$('#brandTx').textContent=br[1]}$('#foot').textContent=LSN[curLs]?`Follows Cambridge Primary ${LSN[curLs].subj||'Mathematics (0096)'}, ${LSN[curLs].obj} ${lesson==='d'?'Sprinkles':lesson==='a'?'Ella':lesson==='s'?'Nova':'Rory'} is an original character made for these lessons.`:(FOOT[lesson]||FOOT.home);paintStars();renderNav();if(curLs==='menu')renderMenu(v.dataset.view);const MB={bakery:"Rivithma's Maths",mybakery:"Rivithma's Bakery",science:"Rivithma's Science",space:"Rivithma's Science",dino:"Sanush's Maths",animals:"Sanush's Science"};if(MB[v.dataset.view])$('#brandTx').textContent=MB[v.dataset.view];
- $('#famFab').hidden=!((lesson==='k'&&v.dataset.view!=='dino-family')||(lesson==='a'&&v.dataset.view!=='sanctuary')||(lesson==='d'&&v.dataset.view!=='mybakery')||(lesson==='s'&&v.dataset.view!=='space'));if(lesson==='k'||lesson==='a'||lesson==='d'||lesson==='s')paintFab();if(v.dataset.view==='space')renderSpace();if(v.dataset.view.startsWith('puz-')){const pw=v.querySelector('[data-pz]');pw?renderPuz(pw.dataset.pz):renderHub(v.dataset.ls)}else{PZS=null;$$('[data-pz],[data-pzhub]').forEach(x=>{if(x.innerHTML)x.innerHTML=''})}$$('.b3root').forEach(r=>{if(r.offsetParent!==null)r.dispatchEvent(new Event('b3show'))});B3V.forEach(x=>x.wake());v.querySelectorAll('[data-pzgal]').forEach(x=>x.innerHTML=pzGallery(x.dataset.pzgal));if(pzGoGal){pzGoGal=false;const gg=v.querySelector('[data-pzgal]');if(gg)setTimeout(()=>gg.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'}),80)}if(v.dataset.view==='mybakery')renderBakery();if(v.dataset.view==='dino-family')renderFam();if(v.dataset.view==='sanctuary')renderSanct();
+ curLs=v.dataset.ls||'home';if(LSN[curLs])lastLs[LSN[curLs].kid]=curLs;{const br=BLOCKY.includes(v.dataset.ls)?['bolt',"Bolt's Block World"]:BR[lesson];$('#brandIc use').setAttribute('href','#'+br[0]);$('#brandTx').textContent=br[1]}$('#foot').textContent=LSN[curLs]?`Follows Cambridge Primary ${LSN[curLs].subj||'Mathematics (0096)'}, ${LSN[curLs].obj} ${lesson==='d'?'Sprinkles':lesson==='a'?'Ella':lesson==='s'?'Nova':'Rory'} is an original character made for these lessons.`:(FOOT[lesson]||FOOT.home);paintStars();renderNav();if(curLs==='menu')renderMenu(v.dataset.view);const MB={bakery:"Rivithma's Maths",mybakery:"Rivithma's Bakery",science:"Rivithma's Science",space:"Rivithma's Science","space-fly":"Rivithma's Science",dino:"Sanush's Maths",animals:"Sanush's Science"};if(MB[v.dataset.view])$('#brandTx').textContent=MB[v.dataset.view];
+ $('#famFab').hidden=!((lesson==='k'&&v.dataset.view!=='dino-family')||(lesson==='a'&&v.dataset.view!=='sanctuary')||(lesson==='d'&&v.dataset.view!=='mybakery')||(lesson==='s'&&v.dataset.view!=='space'&&v.dataset.view!=='space-fly'));if(lesson==='k'||lesson==='a'||lesson==='d'||lesson==='s')paintFab();if(v.dataset.view==='space')renderSpace();if(v.dataset.view==='space-fly')RG.open();else RG.stop();if(v.dataset.view.startsWith('puz-')){const pw=v.querySelector('[data-pz]');pw?renderPuz(pw.dataset.pz):renderHub(v.dataset.ls)}else{PZS=null;$$('[data-pz],[data-pzhub]').forEach(x=>{if(x.innerHTML)x.innerHTML=''})}$$('.b3root').forEach(r=>{if(r.offsetParent!==null)r.dispatchEvent(new Event('b3show'))});B3V.forEach(x=>x.wake());v.querySelectorAll('[data-pzgal]').forEach(x=>x.innerHTML=pzGallery(x.dataset.pzgal));if(pzGoGal){pzGoGal=false;const gg=v.querySelector('[data-pzgal]');if(gg)setTimeout(()=>gg.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'}),80)}if(v.dataset.view==='mybakery')renderBakery();if(v.dataset.view==='dino-family')renderFam();if(v.dataset.view==='sanctuary')renderSanct();
  if(NM[lesson]){$('#buddyBtn').innerHTML=sym(NM[lesson].sym);$('#bookBtn svg').outerHTML=sym(lesson==='k'?'dino':lesson==='a'?'crate':lesson==='d'?'shopico':lesson==='s'?'rocketico':NM[lesson].gift);paintBook()}else paintHome();
  const ls=$$('.steps a');ls.forEach(a=>a.getAttribute('href')==='#'+v.dataset.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const cur=ls.find(a=>a.hasAttribute('aria-current'));if(cur)cur.parentElement.scrollLeft=cur.offsetLeft-80;
  window.scrollTo(0,0);if(v.dataset.view==='tenths')drawNL();if(v.dataset.view==='res-start')paintMap();if(speechOK)try{speechSynthesis.cancel()}catch(e){}dress()};
