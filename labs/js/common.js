@@ -73,3 +73,8 @@ export function choice(title, opts, get, set) {const w = el('fieldset', {classNa
 export function slider(title, min, max, step, get, set, fmt) {const o = el('output', {textContent: fmt(get())}), i = el('input', {type: 'range', min, max, step}); i.value = get(); i.oninput = () => {set(+i.value); o.textContent = fmt(+i.value)}; const l = el('label', {className: 'sl'}, el('span', {}, title + ' ', o), i); l.sync = () => {i.value = get(); o.textContent = fmt(get())}; return l}
 // free a scene's memory when a lab closes
 export const free = s => s.traverse(o => {o.geometry?.dispose(); for (const m of [].concat(o.material || [])) {for (const k in m) m[k]?.isTexture && m[k].dispose(); m.dispose()}});
+// where on the 3D table a finger or the mouse points
+export function picker(cam) {const ray = new THREE.Raycaster(), v = new THREE.Vector2(), pl = new THREE.Plane(), n = new THREE.Vector3(), o = new THREE.Vector3(); const aim = e => {const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); cam.updateMatrixWorld(); ray.setFromCamera(v, cam)};
+  return {flat: (e, y = 0) => {aim(e); pl.set(n.set(0, 1, 0), -y); return ray.ray.intersectPlane(pl, o) ? o.clone() : null}, wall: (e, z = 0) => {aim(e); pl.set(n.set(0, 0, 1), -z); return ray.ray.intersectPlane(pl, o) ? o.clone() : null}, hit: (e, list) => {aim(e); list.forEach(o => o.updateWorldMatrix(true, true)); return ray.intersectObjects(list, true)[0]}}}
+export const shuffle = a => {a = [...a]; for (let i = a.length; --i > 0;) {const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]} return a};
+export const fr = (a, b) => `<span class="fr" role="img" aria-label="${a} over ${b}"><i>${a}</i><i>${b}</i></span>`;
