@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science Labs</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+ *{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+ body{font-family:Nunito,system-ui,sans-serif;font-size:17px;line-height:1.4;color:var(--ink);background:#fff6e0;--ink:#33234d;--main:#7048e8;--deep:#4c2fb0;--soft:#efeaff;--line:#d5cbfb;--hot:#ff5c93;--hotd:#c42a63;--hott:#3d0a20}
+ body.magnets{--ink:#46230c;--main:#e8590c;--deep:#a33a00;--soft:#fff0dc;--line:#ffd29b;--hot:#ff922b;--hotd:#d9480f;--hott:#40180a}
+ h1,h2,h3,button,legend,.fr{font-family:Fredoka,Nunito,sans-serif}h1,h2,h3{margin:0;font-weight:600;line-height:1.15;text-wrap:balance}
+ button{font-size:17px;font-weight:600;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:6px 13px;background:#fff;color:var(--deep);cursor:pointer;touch-action:manipulation}
+ button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}button:disabled{opacity:.5;cursor:default}
+ :is(button,select,input,summary):focus-visible{outline:4px solid #1c7ed6;outline-offset:2px}
+ #home{min-height:100%;padding:clamp(16px,4vw,48px);display:grid;align-content:center;gap:24px;max-width:1180px;margin:auto}#home h1{font-size:clamp(32px,5vw,52px);color:#4c2fb0}#home>p{margin:0;font-size:19px;max-width:60ch}
+ .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}.door{padding:0;border:0;border-radius:26px;overflow:hidden;text-align:left;display:grid;color:#fff;background:#7048e8;box-shadow:0 7px 0 #4c2fb0}.door.m{background:#ff922b;box-shadow:0 7px 0 #d9480f;color:#40180a}.door:hover{filter:brightness(1.05)}.door.f:hover{background:#7048e8}.door.m:hover{background:#ff922b}.door:active{transform:translateY(4px);box-shadow:0 3px 0 #4c2fb0}.door img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block}.door span{padding:16px 20px 20px;display:grid;gap:4px}.door b{font-size:28px;line-height:1.1}.door i{font:500 18px/1.35 Nunito,sans-serif}
+ #lab{height:100dvh;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 348px;background:var(--soft)}
+ header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:9px 14px;background:#fff;border-bottom:3px solid var(--line)}header h1{font-size:25px;color:var(--deep);margin-right:auto}#tabs{display:flex;gap:8px;flex-wrap:wrap}
+ #stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:#cfe8ff}#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+ #bar{grid-column:1;display:flex;gap:12px;align-items:stretch;min-height:82px;padding:8px 12px;background:var(--soft)}#say{flex:1;min-width:0;display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:5px 12px}#say img{width:46px;height:54px;object-fit:contain;flex:none}#sayT{margin:0;font-size:17.5px;font-weight:600;line-height:1.32;flex:1}#say button{flex:none;border:0;padding:4px 9px;background:var(--soft)}#next{margin:0;flex:0 0 220px;font-weight:600;font-size:15.5px;line-height:1.28;align-self:center}#next>b:first-child{display:block;font:600 14.5px Fredoka,sans-serif;color:var(--main)}.magnets #next{display:none}#cfb{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+ @media (prefers-reduced-motion:no-preference){.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:scale(.93)}}}
+ .cf{position:absolute;top:0;border-radius:2px;pointer-events:none}
+ #wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:var(--soft);font:600 24px Fredoka,sans-serif;color:var(--deep)}
+ #stage{grid-column:1}#panel{grid-column:2;grid-row:2/4;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px;background:#fff;border-left:3px solid var(--line)}
+ #ctl{display:grid;gap:13px}.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:6px;font-size:17px;font-weight:600}.ch button{flex:1 1 auto;padding:5px 9px;font-size:16px}.ch small{display:block;font:600 12.5px Nunito,sans-serif;opacity:.9}
+ .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pk{display:grid;gap:4px;font-weight:700}.pk select{font:700 15px Nunito,sans-serif;min-height:46px;width:100%;border-radius:12px;padding:5px;border:3px solid #e64980;background:#fff0f6;color:#5c0f30}.pk.b select{border-color:#1c7ed6;background:#e7f5ff;color:#0b3a63}
+ .sl{display:grid;gap:2px;font:600 17px Fredoka,sans-serif}.sl output{color:var(--main)}input[type=range]{width:100%;height:34px;accent-color:var(--main);margin:0}
+ .go,.hot{background:var(--hot);border-color:var(--hot);color:var(--hott);box-shadow:0 4px 0 var(--hotd)}.go:hover,.hot:hover{background:var(--hot);filter:brightness(1.06)}.go{width:100%;font-size:22px;min-height:54px}.go:disabled{box-shadow:none}.why{margin:7px 0 0;text-align:center;font-weight:700}.note{margin:0}.lite{border-color:transparent;background:var(--soft);font-size:15.5px}
+ figure{margin:0}figcaption,caption{font:600 16px Fredoka,sans-serif;text-align:left;margin-bottom:3px}.graph{width:100%;display:block;background:#fbfaff;border-radius:12px}
+ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line)}td i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+ #mis h2{font-size:19px;color:var(--deep);margin-bottom:7px}#missions{list-style:none;margin:0;padding:0;display:grid;gap:6px}#missions li{display:flex;gap:9px;align-items:center;background:var(--soft);border-radius:12px;padding:7px 10px;font-weight:600;line-height:1.28}#missions li.done{background:#e3f8e7;color:#1b5e2b}.tick{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#fff;font:600 16px Fredoka,sans-serif;color:var(--deep)}
+ #dad summary{font:600 16px Fredoka,sans-serif;cursor:pointer;padding:10px 0;color:var(--deep)}#dad{border-top:2px solid var(--line);font-size:15.5px}#dad ul{margin:0 0 8px;padding-left:19px;display:grid;gap:7px}#dad p{margin:0 0 10px}
+ .magnets #lab{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 300px}.magnets #panel{display:contents}.magnets #ctl{grid-column:1;grid-row:4;padding:11px 14px 15px;background:#fff;border-top:3px solid var(--line)}.magnets #ctl .row{justify-content:center;gap:10px}.magnets #ctl button{font-size:18px;min-height:50px}.cnt{font:600 19px Fredoka,sans-serif}.magnets #side{grid-column:2;grid-row:2/5;overflow:auto;padding:14px;background:#fff;border-left:3px solid var(--line)}.magnets #missions li{font-size:18px;padding:11px}#side{display:flex;flex-direction:column;gap:12px}.forces #side{order:2}
+ @media (max-width:860px){#lab,.magnets #lab{height:auto;min-height:100dvh;grid-template:none/minmax(0,1fr)}#stage{height:50dvh;min-height:310px}.forces #stage{position:sticky;top:0;z-index:2}#panel{grid-column:1;grid-row:auto;overflow:visible;border:0}.magnets #side{grid-column:1;grid-row:5;border:0}#next{display:none}#bar{min-height:98px;padding:6px 8px}header h1{font-size:21px}header button{padding:5px 9px;font-size:15.5px}#tabs{order:5;width:100%}#tabs button{flex:1}#say{padding:5px 9px}#sayT{font-size:15px}#say img{width:34px;height:40px}}
+</style>
+<script type="importmap">{"imports":{"three":"../island/js/three.module.min.js","three/addons/":"../island/js/addons/"}}</script>
+</head>
+<body>
+<main id="home"><h1>Science Labs</h1><p>Try things out, make a guess, and find the rule for yourself.</p>
+ <div class="doors"><button class="door f" type="button" data-lab="forces"><img src="forces.webp" alt="" width="960" height="600"><span><b>Forces lab</b><i>Drop things on the Moon, land a cupcake on Mars and test a ramp with Nova.</i></span></button>
+ <button class="door m" type="button" data-lab="magnets"><img src="magnets.webp" alt="" width="960" height="600"><span><b>Magnet playground</b><i>Push, pull and drive a car through a table with Bolt.</i></span></button></div></main>
+<div id="lab" hidden>
+ <header><button id="back" type="button">‹ Labs</button><h1 id="title"></h1><nav id="tabs" aria-label="Activities"></nav><button id="snd" type="button" aria-label="Turn sound off">🔊</button></header>
+ <div id="bar"><div id="say" role="status"><img id="who" src="nova.svg" alt=""><p id="sayT"></p><button id="read" type="button" aria-label="Read it to me">🔈</button></div><p id="next"></p></div>
+ <section id="stage" aria-label="3D picture"><canvas id="c" aria-label="3D lab. Use the buttons beside it to run the experiment."></canvas><div id="cfb"></div><div id="wait">Setting up the lab…</div></section>
+ <aside id="panel"><div id="ctl"></div><div id="side"><section id="mis"><h2>Missions</h2><ol id="missions"></ol></section><details id="dad"><summary>For the grown-up</summary><div id="dadT"></div><button id="reset" class="lite" type="button">Clear the mission stars</button></details></div></aside>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
