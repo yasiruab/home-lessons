@@ -37,7 +37,7 @@ export const NEON = {heart: k => heartShape(k).getPoints(30).map(p => V(p.x, p.y
 export const AWN = {pink: [0xff7fb0, 0xffffff], mint: [0x4fd1ae, 0xffffff], lav: [0xa98bff, 0xffffff], rainbow: [0xff7b8a, 0xffb067, 0xffe06b, 0x8ddf97, 0x74c4ff, 0xbb9cff], gold: [0xf5b82e, 0xfff3c4]};
 export function buildRoom(s, L, NAME) {
   const walls = [], back = makeWall(s, walls, L, RX * 2, 0, -RZ, 0), left = makeWall(s, walls, L, RZ * 2, -RX, 0, PI / 2), right = makeWall(s, walls, L, RZ * 2, RX, 0, -PI / 2), front = makeWall(s, walls, L, RX * 2, 0, RZ, PI); makeFloor(s, L);
-  s.userData.dParty = innerDoor(left, 1.5, 'Party room', 0xc3a6ff); s.userData.dBed = innerDoor(left, -4.6, 'Bedroom', 0x9fdcf5);
+  s.userData.dParty = innerDoor(left, 1.5, 'Party room', 0xc3a6ff); s.userData.dBed = innerDoor(left, -4.6, 'Bedroom', 0x9fdcf5); innerDoor(right, 4.7, 'Dressing room', 0xff9cc4).ribbon.visible = false;
   // windows on the back wall and the sides
   for (const x of [.6, 5.4]) {const w = archWindow(2.3, 2.75); w.position.set(x, 2.05, .02); back.add(w); for (const q of [-1, 1]) {const c = curtain(.75, 3, q); c.position.set(x - q * 1.55, 1.95, .08); back.add(c)} const rod = mesh(back, C(.04, .04, 3.5, 10), gold(), x, 4.98, .16); rod.rotation.z = PI / 2}
   {const w = archWindow(2.2, 2.7); w.position.set(-3.6, 1.95, .02); right.add(w); for (const q of [-1, 1]) {const c = curtain(.7, 2.9, q); c.position.set(-3.6 - q * 1.48, 1.9, .08); right.add(c)}}
