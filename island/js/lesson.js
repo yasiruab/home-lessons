@@ -17,7 +17,7 @@ export function makeLesson({scen, scene, camera, canvas, BL, store, B, CAM, floo
     wipe(); ghosts = sc.ghost(); wrong = []; const m = sc.model(); cellsNow = new Set(m ? m.c.map(c => c[0] + ',' + c[2]) : []);
     for (const g of ghosts) {const a = new THREE.Mesh(bx, mat(colOf(g[3]), !!g[4])), l = new THREE.LineSegments(ed, g[4] ? lineOn : lineOff); for (const o of [a, l]) {o.position.set(g[0] + .5, g[1] + .5, g[2] + .5); o.renderOrder = g[4] ? 7 : 6; G.add(o)}}
     for (const c of sc.wrong ? sc.wrong() : []) {const a = new THREE.Mesh(hv.geometry, new THREE.MeshBasicMaterial({color: 0xff2a1a, transparent: true, opacity: .4, depthWrite: false, toneMapped: false})); a.position.set(c[0] + .5, c[1] + .5, c[2] + .5); a.renderOrder = 9; G.add(a); wrong.push(a)}
-    const f = sc.focus(), k = m ? m.n : 'done'; if (k !== homeKey) {const go = () => {if (sc.model() === m) station(sc.focus())}; homeKey ? setTimeout(go, 2600) : go(); homeKey = k} grass().update(B.x, B.z, true)}
+    const f = sc.focus(), k = m ? m.n : 'done'; if (k !== homeKey) {const go = () => {if (sc.model() === m) station(sc.focus())}; homeKey ? setTimeout(go, 300) : go(); homeKey = k} grass().update(B.x, B.z, true)}
   // Bolt and up to five animal friends stand round the build, out of the way of the camera
   const free = (x, z, r = .7) => {for (let a = 0; a < 6.3; a += 1.05) if (BL.taken(x + Math.cos(a) * r, z + Math.sin(a) * r) || cellsNow.has(Math.floor(x + Math.cos(a) * r) + ',' + Math.floor(z + Math.sin(a) * r))) return false; return landOK(x, z) && pondD(x, z) > .8 && !BL.RES.has(key(Math.floor(x), 0, Math.floor(z)))};
   // the side to look from: the front of the build, with no other build, tree or bush in the way

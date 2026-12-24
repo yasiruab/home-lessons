@@ -26,6 +26,9 @@ vec3 q=vRest;float pm=0.;float ax=abs(q.x);
  {vec2 c=cell(q*uPS*vec3(1.,1.25,.7));float d=c.y-c.x;pm=(1.-smoothstep(.02,.42,d))*.38+.4*vn(q*7.);hgt+=smoothstep(0.,.4,d)*.04;}
 #elif PAT==10 /* turtle shell plates */
  {vec2 c=cell(vec3(q.x*uPS,0.,q.z*uPS));float d=c.y-c.x;pm=1.-smoothstep(.05,.14,d);col.rgb*=.75+.5*vn(vec3(q.x*30.,0.,q.z*30.+c.x*9.));hgt+=smoothstep(0.,.25,d)*.25;}
+#elif PAT==11 /* elephant skin: fine folds, rings round the trunk, pink freckles */
+ {vec3 w=q+.09*vec3(vn(q*4.),vn(q*4.+9.),vn(q*4.+17.));float far=clamp(1.5-length(vViewPosition)*.07,0.,1.);float a=abs(2.*vn(w*vec3(9.,17.,9.))-1.),b=abs(2.*vn(w*vec3(19.,11.,17.)+31.)-1.),c=abs(2.*vn(w*vec3(38.,44.,38.)+5.)-1.);float f1=1.-smoothstep(0.,.3,a),f2=1.-smoothstep(0.,.26,b),f3=1.-smoothstep(0.,.5,c);float tr=smoothstep(1.82,1.95,q.z)*step(ax,.24)*step(q.y,2.12);float rg=.5+.5*sin(q.y*62.+vn(q*8.)*2.6);rg=smoothstep(.62,1.,rg)*tr;float fo=(f1*.45+f2*.35+f3*.2)*far;
+  pm=fo*.3*(1.-tr*.8)+rg*.32+.26*vn(q*1.9)*(1.-tr);hgt-=((f1*.22+f2*.2+f3*.12)*(1.-tr)*.4+rg*.2)*vCol.a*far;col.rgb*=.9+.2*vn(q*3.1+4.);col.rgb*=mix(1.,.93+.14*vn(q*21.),far);float fr=smoothstep(.64,.8,vn(q*30.))*(tr*smoothstep(1.5,.8,q.y)*.45+(1.-vCol.a)*.22*step(1.4,q.y));col.rgb=mix(col.rgb,vec3(.6,.36,.31),fr);}
 #elif PAT==9 /* tabby */
  {float n=vn(vec3(ax*4.,q.y*4.,q.z*4.));float s=q.z*34.+sin(q.y*14.)*1.+n*4.;if(q.y<uH*.6)s=q.y*52.+n*2.;pm=smoothstep(-.2,.5,sin(s*1.5)-.1)*(.45+.5*vn(q*11.));}
 #endif

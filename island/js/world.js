@@ -60,7 +60,7 @@ export function makeClouds() {
 export function makeLights(scene) {
   const hemi = new THREE.HemisphereLight(0xcdeeff, 0x6ab04c, 1.25);
   const sun = new THREE.DirectionalLight(0xfff4e0, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  const c = sun.shadow.camera; c.left = -30; c.right = 30; c.top = 30; c.bottom = -30; c.near = 1; c.far = 200; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+  const c = sun.shadow.camera; c.left = -30; c.right = 30; c.top = 30; c.bottom = -30; c.near = 1; c.far = 200; sun.shadow.bias = -.0004; sun.shadow.normalBias = .055;
   scene.add(hemi, sun, sun.target);
   return {hemi, sun};
 }

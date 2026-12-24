@@ -30,6 +30,6 @@ export function makeRide({scene, BL, B, CAM, bolt, landOK, hitB, floorY, getAnim
     // the camera swings gently round behind
     if (Math.abs(V.v) > 1) CAM.yaw += ang(V.a + Math.PI, CAM.yaw) * Math.min(1, dt * .9)}
   const p = new THREE.Vector3(); function seat() {if (V.on !== 'elephant' || !A) return; const c = A.B.chest || A.B.hips; A.obj.updateMatrixWorld(true); c.getWorldPosition(p); bolt.position.set(p.x - Math.sin(V.a) * ELE.back, A.obj.position.y + A.h * ELE.seat, p.z - Math.cos(V.a) * ELE.back)}
-  ELE.seat = .66; ELE.back = .35;
+  ELE.seat = .755; ELE.back = .05;
   return {start, stop, step, toot, seat, V, ELE, stars, get on() {return V.on}, get got() {return got}}
 }
