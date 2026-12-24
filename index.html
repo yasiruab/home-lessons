@@ -3364,6 +3364,7 @@ body.blocky{--bg:light-dark(#fff6ea,#1e160c);--card:light-dark(#fff,#2a1f12);--i
 @media(max-width:820px){.b3play{grid-template-columns:1fr}.b3play .b3view{height:clamp(260px,44vh,380px)}}
 .b3view{height:clamp(280px,48vh,440px);border-radius:18px;overflow:hidden;background:linear-gradient(#1fb0ff,#7fd6ff 55%,#d4f4ff);border:4px solid var(--pink)}
 .b3view canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer;outline:none}
+.b3view .b3frame{display:block;width:100%;height:100%;border:0}.b3hud{z-index:2;max-width:60%}.b3world{z-index:3}@media(max-width:620px){.b3hud{min-width:0;top:58px}}
 .b3view canvas:focus-visible{box-shadow:inset 0 0 0 4px var(--lemon,#ffd43b)}
 .b3flat{position:relative;margin:24px auto;cursor:pointer}.b3flat i{position:absolute;width:22px;height:22px;background-size:800% 400%;image-rendering:pixelated;outline:1px solid #0002}
 .b3hud{position:absolute;left:12px;top:12px;display:grid;gap:4px;background:rgba(255,255,255,.9);color:#3a2412;border-radius:14px;padding:8px 14px;min-width:180px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -5724,6 +5725,18 @@ const B3view=(host,sc)=>{const cv=document.createElement('canvas');cv.tabIndex=0
  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[.15,0],ArrowRight:[-.15,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){e.preventDefault();yaw+=k[0];pitch=Math.max(.12,Math.min(1.35,pitch+k[1]))}else if(e.key==='Enter'||e.key===' '){e.preventDefault();sc.next()}else if(e.key==='+'||e.key==='='){zoom=Math.max(.45,zoom*.9)}else if(e.key==='-'){zoom=Math.min(1.8,zoom*1.1)}});
  B3V.push(api);return api};
 document.addEventListener('visibilitychange',()=>B3V.forEach(v=>v.wake()));
+/* Dec 24: the block game's picture is now the real island (island/index.html?lesson, its js/lesson.js answers the same calls as B3view).
+   Only one island is open at a time. Without WebGL2, or if the island does not open, the earlier green world is used. */
+const B3isle=(()=>{let own=null,dead=false;const can=()=>{if(dead)return false;try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}};
+ return (host,sc)=>{let old=null,v=null,is=null,fr=null,tm=0;const seen=()=>host.offsetParent!==null;
+  const close=()=>{clearTimeout(tm);if(fr)fr.remove();fr=v=is=null;if(own===api)own=null};
+  const flat=()=>{close();if(!old){old=B3view(host,sc);old.refresh()}return old};
+  const open=()=>{if(old)return;if(!can()){flat();return}if(own&&own!==api)own.shut();own=api;try{window.__BW.drop()}catch(e){}
+   window.__island.lesson={sc,paused:()=>!seen(),ready(a,b){clearTimeout(tm);v=a;is=b;is.Sound.on=sound;v.refresh()}};
+   fr=document.createElement('iframe');fr.title='Your build on the island';fr.allow='autoplay';fr.className='b3frame';fr.src='island/index.html?lesson';host.append(fr);tm=setTimeout(()=>{if(!v&&seen()){dead=true;flat()}},60000)};
+  const go=(k,...a)=>{const x=old||v;if(!x)return null;if(is)is.Sound.on=sound;try{return x[k](...a)}catch(e){return null}};
+  const api={shut:close,refresh(){if(seen()&&!fr&&!old)open();go('refresh')},wake(){if(old){old.wake();return}if(!seen()){if(fr)close();return}if(!fr)open()},clearHov(){go('clearHov')},pop(...a){go('pop',...a)},unpop(...a){go('unpop',...a)},near(...a){return go('near',...a)},get ok(){return !!(old||v)}};
+  B3V.push(api);return api}})();
 /* saved world: every placed block + how far each lesson has built; moves old brick-game progress across once */
 const b3save=w=>{try{KV.setItem('hl-world',JSON.stringify(w))}catch(e){}};
 const b3world=()=>{let w=null;try{w=JSON.parse(KV.getItem('hl-world'))}catch(e){}if(!w||typeof w!=='object'||Array.isArray(w))w={};if(!w.cells||typeof w.cells!=='object'||Array.isArray(w.cells))w.cells={};if(!w.les||typeof w.les!=='object'||Array.isArray(w.les))w.les={};
@@ -5775,7 +5788,7 @@ const BG3=(rootSel,introSel,gens,pref)=>{const root=$(rootSel),intro=$(introSel)
    if(h&&h.ghost){tip('Build from the ground up! A block needs a block under it or next to it.',true);tone(false);return}
    tip(lesOf(b3world()).have?'Tap a spot inside the see-through outline':'Answer a question to win blocks!',true)},
   next(){if(rm){const l=lesOf(b3world()),m=MS[Math.min(l.m,MS.length-1)],c=m.c.filter(c=>CM.has(b3k(c[0],c[1],c[2]))).sort((a,b)=>b[1]-a[1])[0];if(c)takeOff(b3k(c[0],c[1],c[2]));return}const g=ghost().filter(c=>c[4]).sort((a,b)=>a[1]-b[1])[0];if(g)place(g)}};
- const V=B3view(q$('.b3view'),sc);
+ const V=B3isle(q$('.b3view'),sc);
  const sync=()=>{CM=cellMap();hud();tip();V.refresh()};
  const best=()=>{try{return +KV.getItem('dino-best-'+pref)||0}catch(e){return 0}};
  const home=()=>{M=null;intro.hidden=false;root.classList.remove('b3play');sync();hot();const b=best();q$('.eq').innerHTML=`<div class="row"><button class="btn p ego">Start the block game</button><a class="btn" href="#blockworld">🌍 My Block World</a><span class="note">${b?`Best so far: ${b} of 10 right`:'Not played yet'}</span></div>`;q$('.ego').onclick=start};
@@ -6056,7 +6069,7 @@ const BW=(()=>{let fr=null,old=false,show=null;
    fr=document.createElement('iframe');fr.title='My Block World';fr.allow='autoplay; fullscreen';fr.src='island/index.html';$('#bwIsle').append(fr);$('#bwBig').onclick=()=>{const e=$('#bwIsle'),f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)Promise.resolve(f.call(e)).then(()=>fr.focus()).catch(()=>{})}}
   else if(show)show();setTimeout(()=>{try{fr.focus({preventScroll:true})}catch(e){}},60)};
  const stop=()=>{api.paused=true;document.body.classList.remove('isleon');if(old)BWOLD.stop()};
- return {open,stop}})();
+ return {open,stop,drop(){if(fr&&api.paused){fr.remove();fr=null;show=null}}}})();
 window.__BW=BW;
 /* Science labs, Dec 24: labs/index.html opens over the whole window. Stars are saved in hl-labs ("lab-mission" -> 1); 3 stars tick the lab off on the trail. */
 const LABS=(()=>{let fr=null;const V={'sfo-lab':'forces','mg-lab':'magnets','fdp-lab':'cake','hq-lab':'shares'},get=()=>{const o=LS.get('hl-labs',{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}};
