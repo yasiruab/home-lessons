@@ -8195,11 +8195,16 @@ const setup=()=>{root=$('#flyView');if(!root||root.dataset.ready)return;root.dat
  cv.addEventListener('pointermove',e=>{if(!pointer)return;const p=cpos(e);pointer.x=p.x;pointer.y=p.y});
  const pend=()=>{if(!pointer)return;if(S&&S.ph==='photo')pointer.snap=true;else pointer=null};cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',()=>{pointer=null});
  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',()=>{K={};padShow()})};
+/* the 3D rocket game (rocket/index.html) flies every mission; the drawings below take over if 3D can't start */
+let fr3=null,tm3=0,no3=false;const drop3=()=>{clearTimeout(tm3);if(fr3){fr3.remove();fr3=null;document.body.classList.remove('labon')}window.__rocket=null};
+const open3=()=>{if(no3)return false;let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}if(!ok)return false;drop3();const m=id,pr=prac,old=()=>{no3=true;drop3();if(location.hash!=='#space-fly')return;if(pr)pracReq=m;open()};
+ window.__rocket={id:m,prac:pr,parts:[...WEAR.s],ready:()=>clearTimeout(tm3),fail:()=>setTimeout(old),home:()=>setTimeout(()=>{location.hash='space'}),go:()=>setTimeout(()=>{pr?practice(true):open()}),done:n=>{if(pr)return null;MIS[m]=Math.max(misStars(m)||0,n);LS.set('hl-mission',MIS);const w=misWaiting();return w.length?SPX[w[0]][1]:null}};
+ document.body.classList.add('labon');fr3=document.createElement('iframe');fr3.className='labfr';fr3.title='Rocket mission: '+SPX[m][1];fr3.allow='autoplay; fullscreen';fr3.src='rocket/index.html';document.body.append(fr3);const f=fr3;f.onload=()=>{try{f.focus({preventScroll:true})}catch(e){}};tm3=setTimeout(old,90000);return true};
 const open=()=>{setup();stopLoop();const w=misWaiting();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#070b1d';cx.fillRect(0,0,W,H);starfield(0);
- if(pracReq){id=pracReq;pracReq=null;prac=true;pi=0;stats={retry:0,st:0};rocketImg();pImg(id);root.querySelector('#rgTitle').textContent=`Practice flight: ${SPX[id][1]}`;brief();return}prac=false;
+ if(pracReq){id=pracReq;pracReq=null;prac=true;pi=0;stats={retry:0,st:0};rocketImg();pImg(id);root.querySelector('#rgTitle').textContent=`Practice flight: ${SPX[id][1]}`;if(!open3())brief();return}prac=false;
  if(!w.length){root.querySelector('#rgTitle').textContent='Rocket missions';root.querySelector('#rgStep').textContent='';root.querySelector('#rgPad').innerHTML='';panel('No rocket trips waiting','<p>Finish a science lesson\'s picture puzzle to earn your next rocket trip. Then come back and fly it!</p><p>Or take a practice flight. It doesn\'t use a trip, and its stars are not saved.</p>','<button class="btn p big" data-rg="prac">✈️ Practice flight</button><a class="btn" href="#science">My science lessons</a>');return}
- id=w[0];pi=0;stats={retry:0,st:0};rocketImg();pImg(id);root.querySelector('#rgTitle').textContent=`Mission: ${SPX[id][1]}`;brief()};
-const stop=(clear=true)=>{stopLoop();K={};if(clear)pointer=null};
+ id=w[0];pi=0;stats={retry:0,st:0};rocketImg();pImg(id);root.querySelector('#rgTitle').textContent=`Mission: ${SPX[id][1]}`;if(!open3())brief()};
+const stop=(clear=true)=>{stopLoop();K={};if(clear){pointer=null;drop3()}};
 let prac=false,pracReq=null;const practice=(again)=>{let nx=again&&prac?null:pracNext();if(!nx){const rest=SPACE.map(x=>x[0]).filter(x=>x!==id);nx=rest[Math.floor(Math.random()*rest.length)]}pracReq=nx;if(location.hash==='#space-fly')open();else location.hash='space-fly'};
 return {open,stop,practice,PL,get prac(){return prac},get S(){return S},get K(){return K},get id(){return id},_tap(x,y){pointer={x,y,snap:true}},_go(m,p){setup();id=m;pi=PL[m].ph.indexOf(p);stats={retry:0,st:0};setPad(p);begin()}}})();
 window.__RG=RG;
