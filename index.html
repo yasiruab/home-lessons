@@ -3451,6 +3451,14 @@ body.home .top::before{background:linear-gradient(90deg,#ff6b6b,#ffa94d,#ffd43b,
 .steps .st[aria-current] .dot{background:var(--berry);border-color:var(--berry);color:var(--card);transform:scale(1.16);box-shadow:0 0 0 6px color-mix(in srgb,var(--berry) 22%,transparent)}
 .steps .st:hover .dot{transform:scale(1.1)}
 /* step progress */
+.climb{border:4px solid #fff;outline:3px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card);max-width:900px;box-shadow:0 5px 0 var(--line)}.climb[hidden]{display:none}.climb svg{display:block;width:100%;height:auto;max-height:190px}
+.clhero{transition:transform .75s cubic-bezier(.45,.05,.4,1)}.clgoal{animation:clg 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}@keyframes clg{50%{transform:scale(1.12) rotate(5deg)}}
+.clhop.cup{animation:cup .75s ease-out}@keyframes cup{45%{transform:translateY(-46px) rotate(-8deg)}}.clhop.cdown{animation:cdown .9s ease-in}@keyframes cdown{20%{transform:translateY(-14px) rotate(-22deg)}60%{transform:translateY(12px) rotate(-200deg)}100%{transform:rotate(-360deg)}}.clhop.cno{animation:cno .5s}@keyframes cno{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.climb.oops{animation:clo .4s}@keyframes clo{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}.clflame{animation:clf .18s infinite alternate;transform-origin:0 5px}@keyframes clf{to{transform:scaleY(1.4)}}.clsnow{animation:cls 5s linear infinite}@keyframes cls{from{transform:translateY(-20px)}to{transform:translateY(40px)}}
+.clbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:9px 16px;font-weight:800;font-size:18px;color:var(--ink)}.cln{font-family:Fredoka,Nunito,sans-serif;font-size:21px;font-weight:600;background:#ffd43b;color:#4a2b00;border-radius:999px;padding:3px 14px;white-space:nowrap}.clsay{flex:1 1 260px}
+.climb.pop{pointer-events:none}.climb.pop .cllearn{pointer-events:auto}.climb.pop{position:fixed;left:50%;bottom:16px;width:min(760px,calc(100vw - 24px));transform:translateX(-50%);z-index:60;animation:clp .3s ease-out;box-shadow:0 12px 40px rgba(0,0,0,.4)}@keyframes clp{from{transform:translate(-50%,120%)}}
+@media (max-width:620px){.climb svg{min-height:104px}.clbar{font-size:16px;padding:7px 12px}}
+@media (prefers-reduced-motion:reduce){.clhero{transition:none}.clhop,.climb,.climb *{animation:none!important}}
 .sprog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:999px;padding:8px 10px 8px 18px;max-width:760px}
 .sprog .tr{flex:1 1 200px;height:20px;border-radius:999px;background:var(--pink3);overflow:hidden;border:2px solid var(--line)}
 .sprog .tr i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--pink) 0 10px,color-mix(in srgb,var(--pink) 70%,#fff) 10px 20px);border-radius:999px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
@@ -3998,8 +4006,60 @@ const tone=ok=>{if(!sound)return;try{ac=ac||new(window.AudioContext||window.webk
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const burst=el=>{if(calm.matches||!el)return;const r=el.getBoundingClientRect(),cols=['#ff5c9a','#ffd23f','#7fd0ff','#c2185b','#ffffff','#9b5a40'];for(let i=0;i<20;i++){const s=document.createElement('i');s.className='spr';s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';s.style.background=pick(cols);s.style.setProperty('--dx',ri(-150,150)+'px');s.style.setProperty('--dy',ri(-130,70)+'px');s.style.setProperty('--r',ri(-320,320)+'deg');document.body.append(s);setTimeout(()=>s.remove(),1000)}};
 const good=(el,fb,msg,star)=>{fb.className='fb ok';fb.textContent=msg;tone(true);burst(el);if(star)addStar();buddy(1)};
-const bad=(fb,msg)=>{fb.className='fb no';fb.textContent=msg;tone(false);buddy(0)};
-const mission=(list,lbl,fb,isRight,okMsg,noMsg,nextBtn,checkBtn,onShow,key)=>{let i=0;const done=new Set();const paint=()=>{lbl.textContent=list[i].t;fb.textContent='';fb.className='fb';onShow&&onShow(list[i])};checkBtn.onclick=e=>{if(isRight(list[i])){good(e.target,fb,okMsg(list[i]),!done.has(i)&&!(key&&wasDone('d',key,i)));done.add(i);if(key)prog(key,i)}else bad(fb,noMsg(list[i]))};nextBtn.onclick=()=>{i=(i+1)%list.length;paint()};paint()};
+const badT=(fb,msg)=>{fb.className='fb no';fb.textContent=msg;tone(false);buddy(0)};
+const bad=(fb,msg)=>{badT(fb,msg);return CL.slip()};
+/* ===== The climb, Dec 24 (Dad: wrong answers must cost something, so nobody guesses). In every step a right answer moves one place towards the prize and a
+   wrong answer slips one place back, never below the start. A step is finished only when right answers minus wrong answers reach the target. Saved pieces and
+   finished steps are never taken away: a slip is kept as a small debt that the next right answers pay back. Each step has its own scene. ===== */
+const CL=(()=>{const KEY='climb-v1';let S={};try{S=JSON.parse(KV.getItem(KEY)||'{}')||{}}catch(e){}const save=()=>{try{KV.setItem(KEY,JSON.stringify(S))}catch(e){}};
+ const of=v=>S[v]||(S[v]={d:0,h:0}),step=v=>{for(const L in STEPS){const s=STEPS[L].find(x=>x.v===v);if(s)return {L,s,k:STEPS[L].filter(x=>x.ls===s.ls&&x.t).indexOf(s)}}return null};
+ const ONE={},cnt=(L,s)=>(P[L][s.v]||[]).length,full=v=>{const q=step(v);return !q||!q.s.t||cnt(q.L,q.s)>=q.s.t};
+ const N=v=>{const q=step(v);return q?(q.s.t>1?q.s.t:ONE[v]||0):0},H=v=>{const q=step(v);if(!q)return 0;if(full(v))return N(v);const o=of(v);return Math.max(0,Math.min(N(v),q.s.t>1?cnt(q.L,q.s)-o.d:o.h))};
+ const here=()=>location.hash.slice(1)||'home';let miss=0;
+ const E=(e,s=56)=>`<text text-anchor="middle" y="-8" font-size="${s}" class="em">${e}</text>`,U=(id,w,h,H=74)=>`<use href="#${id}" x="${-w*H/h/2}" y="${-H}" width="${w*H/h}" height="${H}"/>`;
+ const sky=(a,b)=>`<defs><linearGradient id="ID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="900" height="190" fill="url(#ID)"/>`;
+ const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i,(i*137.5)%900,(i*71.3)%150)).join('');const cloud=(x,y,s=1,o=.9)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity="${o}"><circle r="16"/><circle cx="20" cy="-8" r="20"/><circle cx="44" cy="0" r="16"/><rect x="0" y="0" width="46" height="16"/></g>`;
+ const rock=(c,d,on)=>`<path d="M-34 4Q-30-9-8-8T22-7Q36-4 33 6Q24 22 0 21T-34 4z" fill="${on?c:d}" stroke="rgba(0,0,0,.28)" stroke-width="3"/>`;
+ const SC={
+  rocket:{bg:sky('#0b0f33','#3b2a86')+rep(46,(i,x,y)=>`<circle cx="${x}" cy="${y+8}" r="${1+i%3*.7}" fill="#fff" opacity="${.4+i%4*.15}"/>`)+'<circle cx="150" cy="196" r="70" fill="#4dabf7" opacity=".55"/>',hero:`<g transform="rotate(62) translate(0 26)"><path d="M0-62C18-46 18-14 12 4H-12C-18-14-18-46 0-62z" fill="#fff" stroke="#2b1d5c" stroke-width="3"/><path d="M0-62C9-54 13-46 14-38H-14C-13-46-9-54 0-62z" fill="#ff5c93"/><circle cy="-24" r="7" fill="#74c0fc" stroke="#2b1d5c" stroke-width="3"/><path d="M-12-8L-24 10L-10 4zM12-8L24 10L10 4z" fill="#7048e8"/><path class="clflame" d="M-8 5Q0 36 8 5z" fill="#ffa94d"/></g>`,lift:20,stone:on=>`<circle r="7" fill="${on?'#ffd43b':'#7a78c9'}"/><circle r="13" fill="none" stroke="${on?'#ffd43b':'#7a78c9'}" stroke-width="2" opacity=".5"/>`,goal:'🪐',up:'Whoosh! Closer to Saturn!',down:'Out of puff! The rocket drifted back.',end:'You reached Saturn!'},
+  rocks:{bg:sky('#160f3d','#5a3aa8')+rep(40,(i,x,y)=>`<circle cx="${x}" cy="${y}" r="${1+i%3*.6}" fill="#fff" opacity=".7"/>`)+'<circle cx="760" cy="30" r="17" fill="#ffd8a8"/>',hero:U('nova',200,230),stone:on=>rock('#b197fc','#6b5a9e',on),goal:'🛸',up:'Boing! What a space jump!',down:'Slippery space dust! One rock back.',end:'You reached the flying saucer!'},
+  sub:{dive:1,bg:sky('#4dc3f0','#0b3d73')+rep(24,(i,x,y)=>`<circle cx="${x}" cy="${y+20}" r="${3+i%4*2}" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>`)+'<path d="M0 176Q120 158 240 176T480 176T720 172T900 176V190H0z" fill="#e9c46a"/>'+`<text x="330" y="60" font-size="30" class="em">🐠</text><text x="560" y="46" font-size="26" class="em">🐡</text><text x="120" y="172" font-size="32" class="em">🪸</text>`,hero:`<g transform="translate(0 -22)"><ellipse rx="34" ry="20" fill="#ffd43b" stroke="#8a5a00" stroke-width="3"/><rect x="-10" y="-33" width="18" height="16" rx="4" fill="#ffd43b" stroke="#8a5a00" stroke-width="3"/><path d="M0-33v-9h9" fill="none" stroke="#8a5a00" stroke-width="4"/><circle cx="12" r="9" fill="#d0ebff" stroke="#8a5a00" stroke-width="3"/><circle cx="-10" r="7" fill="#d0ebff" stroke="#8a5a00" stroke-width="3"/><path d="M-34 0l-12-11v22z" fill="#ff922b"/></g>`,lift:0,stone:on=>`<circle r="11" fill="${on?'#fff':'#ffffff55'}" stroke="#fff" stroke-width="3"/>`,goal:'💎',up:'Dive, dive! Nearer the treasure!',down:'Bubbles! The submarine floated back up.',end:'You found the treasure!'},
+  cake:{bg:sky('#ffd6e7','#fff0f6')+rep(30,(i,x,y)=>`<rect x="${x}" y="${y}" width="12" height="4" rx="2" transform="rotate(${i*47} ${x} ${y})" fill="${['#ff6b9d','#ffd43b','#74c0fc','#69db7c'][i%4]}"/>`),hero:U('kitty',200,230),tower:(on,h,i)=>`<rect x="-38" y="0" width="76" height="${h}" rx="7" fill="${on?['#ff8fb8','#ffe08a','#a5d8ff'][i%3]:'#f3d9e4'}" stroke="#a61e4d" stroke-width="2.5"/><path d="M-38 7q9 12 19 0t19 0t19 0t19 0v-7h-76z" fill="${on?'#fff':'#fbeaf1'}"/>`,goal:'🍒',up:'Yum! One cake layer higher!',down:'Oh no, slippery icing! One layer down.',end:'You reached the cherry on top!'},
+  balloon:{bg:sky('#5bc0ff','#d7f2ff')+cloud(90,120)+cloud(300,46,.9)+cloud(520,130,1.1)+cloud(690,60,.8)+'<path d="M0 190Q200 150 420 184T900 172V190z" fill="#8ce99a"/>',hero:`<g transform="translate(0 -4) scale(.86)"><path d="M0-96C34-96 38-62 12-34H-12C-38-62-34-96 0-96z" fill="#ff6b9d" stroke="#a61e4d" stroke-width="3"/><path d="M0-96C12-96 14-62 5-34H-5C-14-62-12-96 0-96z" fill="#ffd43b"/><path d="M-11-34L-10-20M11-34L10-20" stroke="#a61e4d" stroke-width="2.5"/><rect x="-15" y="-21" width="30" height="21" rx="5" fill="#b5712f"/></g><use href="#kitty" x="-13" y="-42" width="26" height="30"/>`,lift:6,stone:on=>cloud(-22,8,.8,on?1:.45),goal:'🏰',up:'Up, up and away!',down:'A puff of wind blew you back!',end:'You landed at the castle!'},
+  donuts:{bg:sky('#e5dbff','#fff0f6')+rep(9,(i,x)=>`<text x="${i*105+40}" y="${40+i%3*14}" font-size="24" class="em" opacity=".45">🍬</text>`)+'<rect y="164" width="900" height="26" fill="#c98a56"/><path d="M0 158H900V170Q870 178 840 170Q810 186 780 170Q750 178 720 170Q690 186 660 170Q630 178 600 170Q570 186 540 170Q510 178 480 170Q450 186 420 170Q390 178 360 170Q330 186 300 170Q270 178 240 170Q210 186 180 170Q150 178 120 170Q90 186 60 170Q30 178 0 170z" fill="#7a4a2a"/>',hero:U('kitty',200,230),stone:on=>`<ellipse cy="5" rx="36" ry="14" fill="#d9a066"/><ellipse rx="34" ry="12" fill="${on?'#ff7eb3':'#d8c3cf'}"/><ellipse rx="10" ry="4" fill="#8a5a3a"/>`,goal:'🍭',up:'Hop! That was sweet!',down:'Sticky paws! One donut back.',end:'You won the giant lollipop!'},
+  lava:{bg:sky('#ffb35c','#ffe3b3')+'<path d="M620 190L720 40H790L880 190z" fill="#7a4a3a"/><path d="M720 40H790L772 78Q755 62 742 82z" fill="#ff5c2a"/><path d="M0 158q30-12 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0V190H0z" fill="#ff5c2a"/><path d="M0 172q30-9 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0V190H0z" fill="#ffc53d"/>',hero:U('dino',240,200,66),stone:on=>rock('#a5806a','#6d5548',on),goal:'🪺',up:'Stomp! Over the lava!',down:'Hot, hot feet! One rock back.',end:'You reached the nest!'},
+  river:{bg:sky('#a9e8ff','#e8fbe0')+'<path d="M0 60Q220 20 450 56T900 40V120H0z" fill="#7ed67e"/><rect y="104" width="900" height="86" fill="#3aa6e8"/>'+rep(16,(i,x)=>`<path d="M${x} ${118+i%5*14}q12-7 24 0t24 0" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/>`),hero:U('dino',240,200,66),stone:on=>`<rect x="-36" y="-7" width="72" height="22" rx="11" fill="${on?'#b9773a':'#8d6a4c'}" stroke="#5b3716" stroke-width="3"/><ellipse cx="32" cy="4" rx="7" ry="10" fill="#e8c28c"/>`,goal:'🍓',up:'Splish! On to the next log!',down:'Splash! The log rolled. One back.',end:'You got the berries!'},
+  jungle:{bg:sky('#69c46a','#d3f9d8')+rep(12,(i,x)=>`<ellipse cx="${i*80+20}" cy="6" rx="58" ry="24" fill="${i%2?'#2f9e44':'#37b24d'}"/>`)+rep(7,(i)=>`<path d="M${i*135+60} 20Q${i*135+76} 70 ${i*135+56} 112" stroke="#2b8a3e" stroke-width="5" fill="none"/>`)+'<rect y="170" width="900" height="20" fill="#2b8a3e"/>',hero:E('🐒',58),stone:on=>`<path d="M-38 6Q0-14 38 6Q0 24-38 6z" fill="${on?'#40c057':'#8fae8f'}" stroke="#1b5e2b" stroke-width="3"/><path d="M-30 6H30" stroke="#1b5e2b" stroke-width="2"/>`,goal:'🍌',up:'Ooh ooh! Higher up the tree!',down:'Whoops, a banana skin! One leaf down.',end:'You got the bananas!'},
+  beach:{flat:1,bg:sky('#74d0ff','#fff3c4')+'<circle cx="80" cy="34" r="20" fill="#ffd43b"/><rect y="104" width="900" height="86" fill="#f6d58a"/><path d="M800 104Q770 146 806 190H900V104z" fill="#2aa3e0"/>'+'<text x="200" y="98" font-size="52" class="em">🌴</text><text x="500" y="98" font-size="52" class="em">🌴</text>',hero:E('🐢',54),stone:on=>`<circle r="10" fill="${on?'#ff922b':'#d8b36a'}"/><circle r="4" fill="#fff"/>`,goal:'🌊',up:'Flap, flap! Closer to the sea!',down:'A wave pushed you back up the sand!',end:'You made it to the sea!'},
+  mush:{bg:sky('#c5f6fa','#ebfbee')+'<path d="M0 190Q230 120 460 178T900 150V190z" fill="#8ce99a"/>'+rep(8,(i)=>`<text x="${i*118+30}" y="182" font-size="22" class="em">${['🌼','🌷'][i%2]}</text>`),hero:U('ella',240,200,66),stone:on=>`<rect x="-9" y="2" width="18" height="24" rx="6" fill="#fff3e0" stroke="#7a4a2a" stroke-width="2.5"/><path d="M-36 5Q-32-15 0-15T36 5z" fill="${on?'#ff6b6b':'#c9a9a9'}" stroke="#7a2a2a" stroke-width="2.5"/><circle cx="-13" cy="-4" r="4" fill="#fff"/><circle cx="9" cy="-7" r="4" fill="#fff"/>`,goal:'🍉',up:'Boing! What a bounce!',down:'Wobble! One mushroom back.',end:'You reached the watermelon!'},
+  blocks:{bg:sky('#7fd0ff','#e3f7ff')+cloud(120,40,.8)+cloud(430,30)+'<rect y="176" width="900" height="14" fill="#6cc04a"/>',hero:U('bolt',200,230),tower:(on,h,i)=>`<rect x="-37" y="0" width="74" height="${h}" fill="${on?['#ff6b6b','#ffd43b','#4dabf7','#51cf66'][i%4]:'#ced4da'}" stroke="rgba(0,0,0,.3)" stroke-width="3"/>`+Array.from({length:Math.floor(h/28)},(_,k)=>`<path d="M-37 ${(k+1)*28}H37" stroke="rgba(0,0,0,.2)" stroke-width="3"/>`).join('')+`<rect x="-24" y="-6" width="16" height="7" fill="${on?['#ff6b6b','#ffd43b','#4dabf7','#51cf66'][i%4]:'#ced4da'}"/><rect x="8" y="-6" width="16" height="7" fill="${on?['#ff6b6b','#ffd43b','#4dabf7','#51cf66'][i%4]:'#ced4da'}"/>`,goal:'🚩',up:'Click! One block higher!',down:'Wobbly blocks! One step down.',end:'You reached the flag!'},
+  train:{bg:sky('#ffe8a3','#fff9e6')+'<circle cx="820" cy="30" r="22" fill="#ff922b"/><path d="M0 190L180 90L330 190zM260 190L470 70L650 190z" fill="#c0a9f0"/>',rail:1,hero:E('🚂',56),flip:1,stone:on=>`<rect x="-6" y="-2" width="12" height="20" rx="3" fill="${on?'#e8590c':'#adb5bd'}"/>`,goal:'🎡',up:'Choo choo! Up the hill!',down:'The train rolled back a bit!',end:'You reached the fair!'},
+  snow:{bg:sky('#8cc8f5','#eaf7ff')+'<path d="M0 190L300 60L520 190zM420 190L700 30L900 150V190z" fill="#fff"/>'+rep(34,(i,x,y)=>`<circle class="clsnow" cx="${x}" cy="${y}" r="3" fill="#fff"/>`),hero:U('bolt',200,230),stone:on=>`<path d="M-34 6Q-20-10 0-8T34 6Q14 18-34 6z" fill="${on?'#fff':'#c9dcec'}" stroke="#6f9fc4" stroke-width="3"/>`,goal:'⛺',up:'Crunch, crunch! Up the mountain!',down:'Slippery ice! You slid down one.',end:'You reached the camp!'}};
+ const SET={s:['rocket','sub','rocks'],d:['cake','balloon','donuts'],k:['lava','river'],a:['jungle','beach','mush'],b:['blocks','train','snow']};
+ const scene=v=>{const q=step(v),set=SET[BLOCKY.includes(q.s.ls)?'b':q.L]||SET.a,ln=[...new Set(STEPS[q.L].map(x=>x.ls))].indexOf(q.s.ls);return SC[set[(q.k+Math.max(0,ln))%set.length]]};
+ const pos=(sc,i,n)=>{const x=70+i*(690/n),k=i/n;return [x,sc.flat?150:sc.dive?64+k*88:152-k*78]};
+ const dom=v=>document.getElementById('cl-'+v);
+ const paint=v=>{const el=dom(v);if(!el)return;const n=N(v),q=step(v);const sp=document.getElementById('sp-'+v);if(full(v)||!n){el.hidden=true;if(sp)sp.hidden=false;return}el.hidden=false;if(sp)sp.hidden=true;const h=H(v);if(el.dataset.n!=n)build(v,el,n);const sc=scene(v),[x,y]=pos(sc,h,n);el.querySelector('.clhero').style.transform=`translate(${x}px,${y-(sc.lift||0)}px)`;el.querySelectorAll('[data-s]').forEach(g=>{const on=+g.dataset.s<=h;if(g.dataset.on!==String(on)){g.dataset.on=on;const i=+g.dataset.s,[,sy]=pos(sc,i,n);g.innerHTML=sc.tower?sc.tower(on,190-sy,i):sc.stone(on)}});el.querySelector('.cln').textContent=`${h} of ${n}`};
+ const build=(v,el,n)=>{const sc=scene(v),gid='clg-'+v;el.dataset.n=n;let st='';for(let i=0;i<=n;i++){const [x,y]=pos(sc,i,n);st+=`<g data-s="${i}" transform="translate(${x} ${y})"></g>`}const [gx,gy]=[70+690+76,pos(sc,n,n)[1]];const rail=sc.rail?`<path d="M20 ${pos(sc,0,n)[1]+4}L70 ${pos(sc,0,n)[1]}L760 ${pos(sc,n,n)[1]}H880" stroke="#5b4636" stroke-width="7" fill="none"/>`:'';
+  el.innerHTML=`<svg viewBox="0 0 900 190" role="img" aria-label="Get right answers to move along. Wrong answers slip back.">${sc.bg.replaceAll('ID',gid)}${rail}${st}<text class="em clgoal" x="${gx}" y="${gy+(sc.flat?6:4)}" text-anchor="middle" font-size="58">${sc.goal}</text><g class="clhero"><g class="clhop"><g${sc.flip?' transform="scale(-1 1)"':''}>${sc.hero}</g></g></g></svg><div class="clbar"><b class="cln"></b><span class="clsay" aria-live="polite">Right answers move you closer. Wrong answers slip you back, so think first!</span><button type="button" class="btn cllearn" hidden>📖 Look at the cards again</button></div>`;
+  el.querySelector('.cllearn').onclick=()=>{miss=0;el.querySelector('.cllearn').hidden=true;const r=el.closest('section').querySelector('.lrredo');if(r)r.click()}};
+ let popT=0;const act=(v,k,moved)=>{const el=dom(v);if(!el||!el.dataset.n)return;const sc=scene(v),hop=el.querySelector('.clhop'),h=H(v);hop.classList.remove('cup','cdown','cno');void hop.getBoundingClientRect();hop.classList.add(k?'cup':moved?'cdown':'cno');el.classList.remove('oops');if(!k){void el.offsetWidth;el.classList.add('oops')}
+  const left=N(v)-h;el.querySelector('.clsay').textContent=k?(left?`${sc.up} ${left} more to go.`:sc.end):moved?sc.down+' Take your time.':'Take your time. Read it again and think!';
+  const again=el.querySelector('.cllearn');again.hidden=!(miss>=3&&el.closest('section').querySelector('.lrredo'));
+  const r=el.getBoundingClientRect();clearTimeout(popT);document.querySelectorAll('.climb.pop').forEach(x=>{if(x!==el)x.classList.remove('pop')});if(el.classList.contains('pop')||r.bottom<150||r.top>innerHeight-90){el.parentElement.style.minHeight=el.parentElement.offsetHeight+'px';el.classList.add('pop');popT=setTimeout(()=>{el.classList.remove('pop');el.parentElement.style.minHeight=''},2300)}};
+ // a wrong answer: slip back one. Returns true when it moved.
+ const slip=()=>{const v=here(),q=step(v);if(!q||!q.s.t||full(v)||!N(v)||/-boss$/.test(v))return false;miss++;const h=H(v),o=of(v);if(h>0){if(q.s.t>1)o.d++;else o.h=h-1;save()}paint(v);act(v,0,h>0);return h>0};
+ // a right answer in a step with many questions: false means it paid back a slip, so this question still has to be done again
+ const pay=v=>{const q=step(v);if(!q||q.s.t<2||full(v))return true;miss=0;const o=of(v);if(o.d>0){o.d--;save();paint(v);act(v,1);return false}return true};
+ const won=v=>{paint(v);if(!full(v))act(v,1);else delete S[v],save()};
+ // steps that are one big activity: sorting trays and quick checks
+ let ready=false;const zero=v=>{if(S[v])S[v].h=0;if(ready)paint(v)};const one=(v,n)=>{ONE[v]=n;if(ready)paint(v)},set=(v,h)=>{if(full(v))return;const o=of(v),b=o.h;o.h=Math.max(0,Math.min(N(v),h));if(o.h>b)miss=0;save();paint(v);if(o.h>b)act(v,1);else if(o.h<b)act(v,0,true)},add=(v,k)=>set(v,H(v)+k);
+ const next=(L,v,i,n)=>{if(full(v))return (i+1)%n;if(of(v).d>0){if(n<2)return 0;let j=(i+1+Math.floor(Math.random()*(n-1)))%n;return j}for(let k=1;k<=n;k++){const j=(i+k)%n;if(!wasDone(L,v,j))return j}return (i+1)%n};
+ const init=()=>{ready=true;for(const L in STEPS)for(const s of STEPS[L]){if(!s.t||/-boss$/.test(s.v))continue;const sec=document.querySelector(`section[data-view="${s.v}"]`);if(!sec)continue;const w=document.createElement('div');w.className='clwrap';w.innerHTML=`<div class="climb" id="cl-${s.v}" hidden></div>`;const at=sec.querySelector(':scope>.lrwait')||sec.querySelector(':scope>.learn')||sec.querySelector(':scope>.say')||sec.querySelector(':scope>h2');if(at)at.after(w);paint(s.v)}};
+ addEventListener('hashchange',()=>{miss=0;setTimeout(()=>paint(here()),0)});
+ return {zero,slip,pay,won,one,set,add,next,init,paint,H,N,full,of,get S(){return S}}})();
+
+const mission=(list,lbl,fb,isRight,okMsg,noMsg,nextBtn,checkBtn,onShow,key)=>{let i=0;const done=new Set();const paint=()=>{lbl.textContent=list[i].t;fb.textContent='';fb.className='fb';onShow&&onShow(list[i])};checkBtn.onclick=e=>{if(isRight(list[i])){good(e.target,fb,okMsg(list[i]),!done.has(i)&&!(key&&wasDone('d',key,i)));done.add(i);if(key)prog(key,i)}else bad(fb,noMsg(list[i]))};nextBtn.onclick=()=>{i=key?CL.next('d',key,i,list.length):(i+1)%list.length;paint()};paint()};
 
 /* step 1: tenths */
 let tc=0;const bar=$('#bar'),nl=$('#nl');
@@ -4027,7 +4087,7 @@ const paintPV=()=>{[0,1,2].forEach(i=>{$('#c'+i).innerHTML='<i></i>'.repeat(pv[i
 $('#pv').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;const c=+b.dataset.c,d=+b.dataset.d;let msg='';if(d>0){if(pv[c]<9)pv[c]++;else if(c>0&&pv[c-1]<9){pv[c]=0;pv[c-1]++;msg=`Swap! 10 ${PN[c]} make 1 ${PS[c-1]}, so Sprinkles moved them into the ${PN[c-1]} column.`}else msg='That is as big as our chart goes today!'}else if(pv[c]>0)pv[c]--;$('#pvMsg').textContent=msg;paintPV()};
 mission([{v:[1,3,6],t:'Build 1.36',ok:'Yes! 1.36 is 1 one, 3 tenths and 6 hundredths.'},{v:[0,0,5],t:'Build 0.05',ok:'Yes! The 0 in the tenths place keeps the 5 in the hundredths place.'},{v:[2,4,0],t:'Build 2.4',ok:'Yes! The chart shows 2.40, which is the same amount as 2.4.'},{v:[1,0,0],t:'Build 0.9, then press + on the tenths one more time.',ok:'Yes! 9 tenths + 1 tenth = 10 tenths = 1 whole. So 0.9 + 0.1 = 1.0'}],$('#pMis'),$('#pFbM'),m=>m.v.every((x,i)=>x===pv[i]),m=>m.ok,
  ()=>`You built ${pv[0]}.${pv[1]}${pv[2]}. Check each column: ones, tenths, then hundredths.`,$('#pNextM'),$('#pCheckM'),null,'place-value');
-const mcq=(box,{q,opts,a,ex})=>{box.innerHTML=`<p class="q f">${q}</p><div class="opts">${shuf(opts).map(o=>`<button class="opt" data-v="${o}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;let tried=false,done=false;box.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||done)return;const fb=box.querySelector('.fb');if(b.dataset.v===a){b.classList.add('right');done=true;good(b,fb,ex,!tried)}else{b.classList.add('wrong');tried=true;bad(fb,'Not quite. Try another one!')}}};
+const mcq=(box,{q,opts,a,ex})=>{box.innerHTML=`<p class="q f">${q}</p><div class="opts">${shuf(opts).map(o=>`<button class="opt" data-v="${o}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;let tried=false,done=false;box.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||done)return;const fb=box.querySelector('.fb');if(b.dataset.v===a){b.classList.add('right');done=true;good(b,fb,ex,!tried)}else{b.classList.add('wrong');tried=true;badT(fb,'Not quite. Try another one!')}}};
 mcq($('#pvQ1'),{q:'What is the value of the 4 in 2.48?',opts:['4','0.4','0.04','40'],a:'0.4',ex:'Yes! The 4 is in the tenths column, so it is worth 4 tenths, which is 0.4.'});
 mcq($('#pvQ2'),{q:'Which number is the same as 0.5?',opts:['0.05','0.50','5.0','0.55'],a:'0.50',ex:'Yes! 0.50 is 5 tenths and 0 hundredths, the same as 0.5.'});
 
@@ -4036,7 +4096,7 @@ const why=(a,b,dp=2)=>{const A=pad(a,dp),B=pad(b,dp),names=['tenths','hundredths
 const cR=[['0.6','0.45'],['0.3','0.30'],['0.07','0.7'],['1.2','0.98'],['2.05','2.5'],['0.81','0.18']];let cr=0;const cDone=new Set();let cLock=false;
 const paintC=()=>{const [a,b]=cR[cr];$('#cRound').textContent=`Round ${cr+1} of ${cR.length}`;$('#cA').textContent=a+' kg';$('#cB').textContent=b+' kg';$('#cBars').hidden=true;$('#cFb').textContent='';$('#cFb').className='fb';$('#cWhy').textContent='';$$('#cBtns .opt').forEach(x=>x.className='opt');cLock=false};
 $('#cBtns').onclick=e=>{const btn=e.target.closest('.opt');if(!btn||cLock)return;const [a,b]=cR[cr],A=toK(a),B=toK(b),right=A>B?'A':A<B?'B':'=';if(btn.dataset.v===right){btn.classList.add('right');cLock=true;good(btn,$('#cFb'),pick(['Yes, well done!','Purr-fect!','Spot on!']),!cDone.has(cr)&&!wasDone('d','compare',cr));cDone.add(cr);prog('compare',cr);$('#cWhy').textContent=why(a,b);const mx=Math.max(A,B);$('#cBars').innerHTML=[['A',a,A],['B',b,B]].map(([n,s,v])=>`<div class="brow"><span class="f">Cake ${n}</span><div class="track"><div style="width:${v/mx*100}%"></div></div><small>${s} kg = ${v/10} hundredths of a kilogram</small></div>`).join('');$('#cBars').hidden=false}else{btn.classList.add('wrong');bad($('#cFb'),`Not that one. Tip: make them the same length, ${pad(a,2)} and ${pad(b,2)}, then look again.`)}};
-$('#cNext').onclick=()=>{cr=(cr+1)%cR.length;paintC()};
+$('#cNext').onclick=()=>{cr=CL.next('d','compare',cr,cR.length);paintC()};
 
 /* step 5: add and subtract */
 const aP=[{a:'0.45',b:'0.35',op:'+',u:'kg',story:'Sprinkles mixes 0.45 kg of flour with 0.35 kg of sugar. How much is that altogether?',est:'Estimate: 0.45 and 0.35 are both a bit less than a half, so the answer is a bit less than 1.'},
@@ -4060,9 +4120,9 @@ const renderCols=(p,show)=>{const w=work(p),cols=1+w.wd+1+w.dp;const cells=s=>{c
  box.innerHTML=rows.map((r,ri)=>r===null?'<span class="rule"></span>':r.map(c=>`<span class="${ri===0?'cr':c==='.'?'dt':c==='?'?'qm':''}">${c===' '?'':c}</span>`).join('')).join('');return w};
 const paintA=()=>{const p=aP[ap];$('#aRound').textContent=`Problem ${ap+1} of ${aP.length}`;$('#aStory').textContent=p.story;$('#aEst').textContent=p.est;$('#aIn').value='';$('#aFb').textContent='';$('#aFb').className='fb';$('#aSteps').innerHTML='';renderCols(p,false)};
 const showA=()=>{const w=renderCols(aP[ap],true);$('#aSteps').innerHTML=w.steps.map(s=>`<li>${s}</li>`).join('')};
-$('#aCheck').onclick=e=>{const p=aP[ap],v=$('#aIn').value,w=work(p),r=check(v,w.res);if(r===null){bad($('#aFb'),'Type your answer first, for example 0.5');return}if(r){good(e.target,$('#aFb'),`Yes! ${p.a} ${p.op} ${p.b} = ${w.res} ${p.u}.`+(trim(w.res)!==w.res?` You can also write ${trim(w.res)}.`:''),!aDone.has(ap)&&!wasDone('d','add-subtract',ap));aDone.add(ap);prog('add-subtract',ap);showA()}else bad($('#aFb'),noDot(v,w.res)?'Your digits are right, but where does the decimal point go? Line up the dots!':'Not quite. Line up the dots and try again, or press Show me how.')};
+$('#aCheck').onclick=e=>{const p=aP[ap],v=$('#aIn').value,w=work(p),r=check(v,w.res);if(r===null){badT($('#aFb'),'Type your answer first, for example 0.5');return}if(r){good(e.target,$('#aFb'),`Yes! ${p.a} ${p.op} ${p.b} = ${w.res} ${p.u}.`+(trim(w.res)!==w.res?` You can also write ${trim(w.res)}.`:''),!aDone.has(ap)&&!wasDone('d','add-subtract',ap));aDone.add(ap);prog('add-subtract',ap);showA()}else bad($('#aFb'),noDot(v,w.res)?'Your digits are right, but where does the decimal point go? Line up the dots!':'Not quite. Line up the dots and try again, or press Show me how.')};
 $('#aIn').onkeydown=e=>{if(e.key==='Enter')$('#aCheck').click()};
-$('#aShow').onclick=showA;$('#aNext').onclick=()=>{ap=(ap+1)%aP.length;paintA()};
+$('#aShow').onclick=showA;$('#aNext').onclick=()=>{ap=CL.next('d','add-subtract',ap,aP.length);paintA()};
 
 /* step 6: quick check */
 const QC=[{q:'Write seven tenths as a decimal.',a:'0.7'},{q:'Which is bigger?',o:['0.38','0.4'],a:'0.4'},{q:'1.25 + 0.50 = ?',a:'1.75'},{q:'What is the value of the 6 in 4.06?',o:['6','0.6','0.06'],a:'0.06'}];
@@ -4562,9 +4622,9 @@ Object.assign(NQB,{
 window.__NQ={NQX,NQB,BTCB};
 
 nqOv('quick-check',QC).forEach((x,j)=>QC[j]=x);const qcSel={},qcStar=new Set();
-QC.forEach(mixO);$('#qc').innerHTML=QC.map((x,i)=>`<li class="card" style="display:grid;gap:10px"><p class="q f">${i+1}. ${x.q}</p>${x.t?`<div class="nqhost"></div>`:x.o?`<div class="opts sm" data-i="${i}">${x.o.map(o=>`<button class="opt" data-v="${o}">${o}</button>`).join('')}</div>`:`<input class="qin" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Answer to question ${i+1}">`}<p class="fb" id="qf${i}" aria-live="polite"></p></li>`).join('');const qcNQ=QC.map((x,i)=>x.t?NQ($('#qc').children[i].querySelector('.nqhost'),x,{deferred:1}):null);
+const qcGo=()=>{const key='quick-check';for(const k in qcSel)delete qcSel[k];CL.one(key,QC.length);delete $('#qc').dataset.ck;QC.forEach(mixO);$('#qc').innerHTML=QC.map((x,i)=>`<li class="card" style="display:grid;gap:10px"><p class="q f">${i+1}. ${x.q}</p>${x.t?`<div class="nqhost"></div>`:x.o?`<div class="opts sm" data-i="${i}">${x.o.map(o=>`<button class="opt" data-v="${o}">${o}</button>`).join('')}</div>`:`<input class="qin" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Answer to question ${i+1}">`}<p class="fb" id="qf${i}" aria-live="polite"></p></li>`).join('');const qcNQ=QC.map((x,i)=>x.t?NQ($('#qc').children[i].querySelector('.nqhost'),x,{deferred:1}):null);
 $('#qc').onclick=e=>{const b=e.target.closest('.opt');if(!b||$('#qc').dataset.ck)return;const box=b.parentElement;box.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));qcSel[box.dataset.i]=b.dataset.v};
-$('#qcCheck').onclick=e=>{let n=0;QC.forEach((x,i)=>{const v=x.t?null:x.o?qcSel[i]:$(`.qin[data-i="${i}"]`).value,ok=x.t?qcNQ[i].ok():x.o?v===x.a:check(v||'',x.a)===true,f=$('#qf'+i);if(x.t&&!ok)qcNQ[i].reveal();f.className='fb '+(ok?'ok':'no');f.textContent=ok?'Correct!':`Not this time. The answer is ${x.show||x.a}.`;if(x.o&&!x.t)$$(`#qc .opts[data-i="${i}"] .opt`).forEach(y=>{y.classList.toggle('right',y.dataset.v===x.a);y.classList.toggle('wrong',!ok&&y.dataset.v===v)});if(ok){n++;if(!qcStar.has(i)){qcStar.add(i);addStar()}}});$('#qc').dataset.ck=1;$('#qcRes').textContent=`You got ${n} out of ${QC.length}! `+(n===QC.length?'Super star! Tell Dad your score.':'Tell Dad your score, and look at the tricky ones together.');tone(n>=3);if(n===QC.length)burst(e.target);prog('quick-check',0)};
+$('#qcCheck').textContent='Check my answers';$('#qcCheck').onclick=e=>{if(!CL.full(key)&&QC.some((x,i)=>!x.t&&(x.o?qcSel[i]===undefined:!$(`.qin[data-i="${i}"]`).value.trim()))){$('#qcRes').textContent='Answer every question first, then check.';return}let n=0;QC.forEach((x,i)=>{const v=x.t?null:x.o?qcSel[i]:$(`.qin[data-i="${i}"]`).value,ok=x.t?qcNQ[i].ok():x.o?v===x.a:check(v||'',x.a)===true,f=$('#qf'+i);if(x.t&&!ok)qcNQ[i].reveal();f.className='fb '+(ok?'ok':'no');f.textContent=ok?'Correct!':`Not this time. The answer is ${x.show||x.a}.`;if(x.o&&!x.t)$$(`#qc .opts[data-i="${i}"] .opt`).forEach(y=>{y.classList.toggle('right',y.dataset.v===x.a);y.classList.toggle('wrong',!ok&&y.dataset.v===v)});if(ok){n++;if(!qcStar.has(i)){qcStar.add(i);addStar()}}});$('#qc').dataset.ck=1;$('#qcRes').textContent=`You got ${n} out of ${QC.length}! `+(n===QC.length?'Super star! Tell Dad your score.':'Tell Dad your score, and look at the tricky ones together.');tone(n>=3);if(n===QC.length)burst(e.target);if(!CL.full(key)){CL.add(key,n-(QC.length-n));if(CL.H(key)<QC.length){$('#qcRes').textContent=`You got ${n} right and ${QC.length-n} wrong. You are at ${CL.H(key)} of ${QC.length}. Look at the answers, then have another go!`;$('#qcCheck').textContent='Have another go';$('#qcCheck').onclick=()=>{$('#qcRes').textContent='';qcGo()};return}}prog('quick-check',0)}};qcGo();
 
 /* practice zone */
 const frac=(n,d)=>`<span class="frac"><b>${n}</b><i>${d}</i></span>`;
@@ -4620,7 +4680,7 @@ const paintG=()=>{const q=G.qs[G.i];G.tries=0;G.locked=false;$('#pLvName').textC
  h+=`<p class="fb" id="pFb" aria-live="polite"></p><p class="ex" id="pEx" hidden></p><div><button class="btn p" id="pNext" hidden>${G.i<9?'Next question':'See my cake'}</button></div>`;
  $('#pQ').innerHTML=h;
  if(q.type==='mc')$('#pQ .opts').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.classList.contains('wrong'))answer(q.opts[+b.dataset.i]===q.ans,b)};
- else{const go=()=>{const v=$('#pIn').value,r=check(v,q.ans);if(r===null){bad($('#pFb'),'Type a number first.');return}answer(r,$('#pCheck'),v)};$('#pCheck').onclick=go;$('#pIn').onkeydown=e=>{if(e.key==='Enter'&&!G.locked)go()};$('#pIn').focus({preventScroll:true})}
+ else{const go=()=>{const v=$('#pIn').value,r=check(v,q.ans);if(r===null){badT($('#pFb'),'Type a number first.');return}answer(r,$('#pCheck'),v)};$('#pCheck').onclick=go;$('#pIn').onkeydown=e=>{if(e.key==='Enter'&&!G.locked)go()};$('#pIn').focus({preventScroll:true})}
  $('#pNext').onclick=()=>{G.i++;G.i<10?paintG():endG()};paintCake()};
 const startG=k=>{const gens=LV[k].g,order=[];while(order.length<10)order.push(...shuf(gens));G={k,qs:order.slice(0,10).map(f=>f()),i:0,score:0,res:[],end:false};$('#pLevels').hidden=true;$('#pIntro').hidden=true;$('#pGame').hidden=false;paintG()};
 const endG=()=>{G.end=true;const n=G.score;try{if(n>best(G.k))KV.setItem('sdb-best-'+G.k,n)}catch(e){}paintDots();$('#pCount').textContent='All done!';$('#pT6').hidden=true;
@@ -4672,16 +4732,16 @@ const paintKS=()=>{const t=kSL[ks],P=vx(t),n=P.length,cx=P.reduce((a,p)=>a+p[0],
  $('#kSideMsg').textContent=kc.length===n?`${cap(art(t))} ${t} has ${n} sides and ${n} corners!`:kc.length?'Keep going! Tap the next side.':'Tap a side to start counting.'};
 $('#kSide').onclick=e=>{const h=e.target.closest('.hit');if(!h)return;const i=+h.dataset.i,t=kSL[ks],n=vx(t).length;if(kc.includes(i)||kc.length===n)return;kc.push(i);paintKS();
  if(kc.length<n){if(sound)speak(String(kc.length))}else{tone(true);burst($('#kSideN'));if(!kSDone.has(ks)&&!wasDone('k','dino-sides',ks)){kSDone.add(ks);addStar()}prog('dino-sides',ks);if(sound)setTimeout(()=>speak(`${n}! ${cap(art(t))} ${t} has ${n} sides and ${n} corners.`),350)}};
-$('#kSideReset').onclick=()=>{kc=[];paintKS()};$('#kSideNext').onclick=()=>{ks=(ks+1)%kSL.length;kc=[];paintKS()};
+$('#kSideReset').onclick=()=>{kc=[];paintKS()};$('#kSideNext').onclick=()=>{ks=CL.next('k','dino-sides',ks,kSL.length);kc=[];paintKS()};
 
 /* step 3: straight or curved */
-const kSS=['circle','triangle','oval','square','rectangle','hexagon'];let kSel=null,kLeft=[],kSortStar=false;
+const kSS=['circle','triangle','oval','square','rectangle','hexagon'];let kSel=null,kLeft=[],kSortStar=false,kPut=[];CL.one('dino-sort',kSS.length);
 const paintSort=()=>{$('#kTray').innerHTML=kLeft.length?kLeft.map(t=>`<button class="shbtn${kSel===t?' sel':''}" data-t="${t}" aria-label="${t}">${shp(t,KC[kSS.indexOf(t)])}</button>`).join(''):'<p class="fact">All sorted. Great job!</p>'};
-const resetSort=()=>{kLeft=shuf(kSS);kSel=null;$('#nS').innerHTML='';$('#nC').innerHTML='';const fb=$('#kSortFb');fb.textContent='';fb.className='fb';paintSort()};
+const resetSort=()=>{kPut=[];CL.zero('dino-sort');kLeft=shuf(kSS);kSel=null;$('#nS').innerHTML='';$('#nC').innerHTML='';const fb=$('#kSortFb');fb.textContent='';fb.className='fb';paintSort()};
 $('#kTray').onclick=e=>{const b=e.target.closest('.shbtn');if(!b)return;kSel=b.dataset.t;paintSort();if(sound)speak(kSel)};
-$$('.nest').forEach(n=>n.onclick=()=>{const fb=$('#kSortFb');if(!kSel){bad(fb,'First tap a shape, then tap a nest.');return}const t=kSel,curved=SIDES[t]===0,want=n.dataset.n==='curved';
- if(curved!==want){bad(fb,`Look again! Run your finger around the ${t}. Is any part curved?`);return}
- $(want?'#nC':'#nS').insertAdjacentHTML('beforeend',shp(t,KC[kSS.indexOf(t)],0,0,'mini'));kLeft=kLeft.filter(x=>x!==t);kSel=null;paintSort();
+$$('.nest').forEach(n=>n.onclick=()=>{const fb=$('#kSortFb');if(!kSel){badT(fb,'First tap a shape, then tap a nest.');return}const t=kSel,curved=SIDES[t]===0,want=n.dataset.n==='curved';
+ if(curved!==want){if(bad(fb,`Look again! Run your finger around the ${t}. Is any part curved?`)&&kPut.length){const z=kPut.pop();z.b.lastElementChild&&z.b.lastElementChild.remove();kLeft.push(z.id);kSel=null;paintSort()}return}
+ $(want?'#nC':'#nS').insertAdjacentHTML('beforeend',shp(t,KC[kSS.indexOf(t)],0,0,'mini'));kPut.push({id:t,b:$(want?'#nC':'#nS')});CL.add('dino-sort',1);kLeft=kLeft.filter(x=>x!==t);kSel=null;paintSort();
  if(!kLeft.length){good(n,fb,'Super sorting! Every shape is in the right nest.',!kSortStar);kSortStar=true;prog('dino-sort',0)}else{fb.className='fb ok';fb.textContent=`Yes! The ${t} has ${curved?'a curved side':'only straight sides'}.`;tone(true)}});
 $('#kSortReset').onclick=resetSort;
 
@@ -4693,15 +4753,15 @@ const huntTap=o=>{const m=kHunt[kh],i=kObjs.indexOf(o),fb=$('#kHuntFb');if(kFoun
  else{const msg=`That ${o.getAttribute('aria-label').toLowerCase()} is ${art(o.dataset.s)} ${o.dataset.s}. Find ${art(m.s)} ${m.s}!`;bad(fb,msg);if(sound)speak(msg);o.classList.remove('oops');void o.getBBox();o.classList.add('oops')}};
 $('#scene').onclick=e=>{const o=e.target.closest('.obj');if(o)huntTap(o)};
 $('#scene').onkeydown=e=>{const o=e.target.closest('.obj');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();huntTap(o)}};
-$('#kHuntNext').onclick=()=>{kh=(kh+1)%kHunt.length;kFound.clear();const fb=$('#kHuntFb');fb.textContent='';fb.className='fb';paintHunt();if(sound)speak($('#kHuntRead').dataset.read)};
+$('#kHuntNext').onclick=()=>{kh=CL.next('k','dino-hunt',kh,kHunt.length);kFound.clear();const fb=$('#kHuntFb');fb.textContent='';fb.className='fb';paintHunt();if(sound)speak($('#kHuntRead').dataset.read)};
 
 /* step 5: quick check */
 const KQ=[{q:'Which shape has 3 sides?',o:['triangle','square','circle'],a:'triangle',pic:1},{q:'How many sides does a square have?',o:['3','4','5'],a:'4',vis:'square'},{q:'Which shape has a curved side?',o:['rectangle','circle','triangle'],a:'circle',pic:1},{q:'Which one is a rectangle?',o:['square','rectangle','hexagon'],a:'rectangle',pic:1}];
-const kqState=KQ.map(()=>({tries:0,done:false,first:false}));
+const kqGo=()=>{const key='dino-check';CL.one(key,KQ.length);const kqState=KQ.map(()=>({tries:0,done:false,first:false}));
 KQ.forEach(mixO);$('#kChk').innerHTML=KQ.map((x,i)=>`<li class="card" style="display:grid;gap:10px" data-i="${i}"><p class="q f kq">${i+1}. ${x.q}</p>${RB(x.q)}${x.vis?`<div class="qvis">${shp(x.vis,'#38d9a9',0)}</div>`:''}<div class="kopts">${x.o.map((o,j)=>`<button class="opt kopt" data-v="${o}"${x.pic?` aria-label="${o}"`:''}>${x.pic?shp(o,KC[(i*3+j+2)%KC.length],0,0):o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></li>`).join('');
 $('#kChk').onclick=e=>{const b=e.target.closest('.kopt');if(!b)return;const li=b.closest('li'),i=+li.dataset.i,s=kqState[i],x=KQ[i],fb=li.querySelector('.fb');if(s.done||b.classList.contains('wrong'))return;s.tries++;
- if(b.dataset.v===x.a){b.classList.add('right');s.done=true;s.first=s.tries===1;good(b,fb,`Yes! ${x.pic?`That's the ${x.a}.`:`A square has 4 sides.`}`,s.first)}else{b.classList.add('wrong');s.done=true;s.first=false;li.querySelectorAll('.kopt').forEach(y=>{if(y.dataset.v===x.a)y.classList.add('right')});bad(fb,'Not quite. Here is the right answer.')}
- if(kqState.every(z=>z.done)){const n=kqState.filter(z=>z.first).length;$('#kChkRes').textContent=`All done! You got ${n} out of 4 right on the first try. Tell Dad!`;prog('dino-check',0)}};
+ if(b.dataset.v===x.a){b.classList.add('right');s.done=true;s.first=s.tries===1;CL.add(key,1);good(b,fb,`Yes! ${x.pic?`That's the ${x.a}.`:`A square has 4 sides.`}`,s.first)}else{b.classList.add('wrong');s.done=true;s.first=false;li.querySelectorAll('.kopt').forEach(y=>{if(y.dataset.v===x.a)y.classList.add('right')});bad(fb,'Not quite. Here is the right answer.')}
+ if(kqState.every(z=>z.done)){if(!CL.full(key)&&CL.H(key)<KQ.length){const o=$('#kChkRes');o.innerHTML='<button type="button" class="btn p">Have another go</button> <span>You are at '+CL.H(key)+' of '+CL.N(key)+'. Keep climbing!</span>';o.querySelector('button').onclick=()=>{o.textContent='';kqGo();const c=document.getElementById('cl-'+key);c&&c.scrollIntoView({block:'center',behavior:'smooth'})};return}const n=kqState.filter(z=>z.first).length;$('#kChkRes').textContent=`All done! You got ${n} out of 4 right on the first try. Tell Dad!`;prog('dino-check',0)}};};kqGo();
 
 /* egg game */
 const KT=['circle','triangle','square','rectangle','oval','hexagon','pentagon'];
@@ -4739,11 +4799,12 @@ const signOf=(x,y)=>Math.abs(x-y)<1e-9?'=':x<y?'<':'>';
 const SGN={'<':'&lt;','=':'=','>':'&gt;'};
 
 /* quick check with a score, for Sprinkles' lessons */
-const dCheck=(listSel,goSel,resSel,Qs,key)=>{Qs=nqOv(key,Qs).map(mixO);const list=$(listSel),sel={},got=new Set();let before=null;let dNQ=[];
+const dCheck=(listSel,goSel,resSel,Qs,key)=>{Qs=nqOv(key,Qs).map(mixO);CL.one(key,Qs.length);const list=$(listSel),sel={},got=new Set();let before=null;let dNQ=[];
  list.innerHTML=Qs.map((x,i)=>`<li class="card" style="display:grid;gap:10px"><p class="q f">${i+1}. ${x.q}</p>${x.vis||''}${x.t?`<div class="nqhost"></div>`:x.o?`<div class="opts sm" data-i="${i}">${x.o.map(ov).map(o=>`<button class="opt" data-v="${esc(o.v)}">${o.h}</button>`).join('')}</div>`:`<div class="row"><input class="qin" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Answer to question ${i+1}">${x.u?`<span class="unit">${x.u}</span>`:''}</div>`}<p class="fb" aria-live="polite"></p></li>`).join('');dNQ=Qs.map((x,i)=>x.t?NQ(list.children[i].querySelector('.nqhost'),x,{deferred:1}):null);
+ delete list.dataset.ck;$(goSel).textContent='Check my answers';
  list.onclick=e=>{const b=e.target.closest('.opt');if(!b||list.dataset.ck)return;const box=b.parentElement;box.querySelectorAll('.opt').forEach(y=>y.classList.toggle('sel',y===b));sel[box.dataset.i]=b.dataset.v};
- $(goSel).onclick=e=>{if(before===null)before=wasDone('d',key,0);let n=0;Qs.forEach((x,i)=>{const li=list.children[i],v=x.t?null:x.o?sel[i]:li.querySelector('.qin').value,ok=x.t?dNQ[i].ok():x.o?v===x.a:check(v||'',x.a)===true,_r=x.t&&!ok&&dNQ[i].reveal(),f=li.querySelector('.fb');f.className='fb '+(ok?'ok':'no');f.textContent=ok?'Correct!':`Not this time. The answer is ${x.show||x.a}.`;if(x.o&&!x.t)li.querySelectorAll('.opt').forEach(y=>{y.classList.toggle('right',y.dataset.v===x.a);y.classList.toggle('wrong',!ok&&y.dataset.v===v)});if(ok){n++;if(!got.has(i)&&!before){got.add(i);addStar()}}});list.dataset.ck=1;
-  $(resSel).textContent=`You got ${n} out of ${Qs.length}! `+(n===Qs.length?'Super star! Tell Dad your score.':'Tell Dad your score, and look at the tricky ones together.');tone(n>=3);if(n===Qs.length)burst(e.target);prog(key,0)}};
+ $(goSel).onclick=e=>{if(!CL.full(key)&&Qs.some((x,i)=>!x.t&&(x.o?sel[i]===undefined:!list.children[i].querySelector('.qin').value.trim()))){$(resSel).textContent='Answer every question first, then check.';return}if(before===null)before=wasDone('d',key,0);let n=0;Qs.forEach((x,i)=>{const li=list.children[i],v=x.t?null:x.o?sel[i]:li.querySelector('.qin').value,ok=x.t?dNQ[i].ok():x.o?v===x.a:check(v||'',x.a)===true,_r=x.t&&!ok&&dNQ[i].reveal(),f=li.querySelector('.fb');f.className='fb '+(ok?'ok':'no');f.textContent=ok?'Correct!':`Not this time. The answer is ${x.show||x.a}.`;if(x.o&&!x.t)li.querySelectorAll('.opt').forEach(y=>{y.classList.toggle('right',y.dataset.v===x.a);y.classList.toggle('wrong',!ok&&y.dataset.v===v)});if(ok){n++;if(!got.has(i)&&!before){got.add(i);addStar()}}});list.dataset.ck=1;
+  $(resSel).textContent=`You got ${n} out of ${Qs.length}! `+(n===Qs.length?'Super star! Tell Dad your score.':'Tell Dad your score, and look at the tricky ones together.');tone(n>=3);if(n===Qs.length)burst(e.target);if(!CL.full(key)){CL.add(key,n-(Qs.length-n));if(CL.H(key)<Qs.length){$(resSel).textContent=`You got ${n} right and ${Qs.length-n} wrong. You are at ${CL.H(key)} of ${Qs.length}. Look at the answers, then have another go!`;$(goSel).textContent='Have another go';$(goSel).onclick=()=>{$(resSel).textContent='';dCheck(listSel,goSel,resSel,Qs,key)};return}}prog(key,0)}};
 
 /* practice zone with levels and a growing cake, for Sprinkles' lessons */
 const PZ=(rootSel,introSel,LVS,pref)=>{const root=$(rootSel),intro=$(introSel);let G=null;
@@ -4764,7 +4825,7 @@ const PZ=(rootSel,introSel,LVS,pref)=>{const root=$(rootSel),intro=$(introSel);l
   h+=`<p class="fb" data-fb aria-live="polite"></p><p class="ex zex" hidden></p><div><button class="btn p znext" hidden>${G.i<9?'Next question':'See my cake'}</button></div>`;
   q$('.zq').innerHTML=h;
   if(q.type==='mc')q$('.zq .opts').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.classList.contains('wrong'))answer(q.opts[+b.dataset.i]===q.ans,b)};
-  else{const go=()=>{const r=check(q$('.zin').value,q.ans);if(r===null){bad(q$('[data-fb]'),'Type a number first.');return}answer(r,q$('.zcheck'))};q$('.zcheck').onclick=go;q$('.zin').onkeydown=e=>{if(e.key==='Enter'&&!G.locked)go()};q$('.zin').focus({preventScroll:true})}
+  else{const go=()=>{const r=check(q$('.zin').value,q.ans);if(r===null){badT(q$('[data-fb]'),'Type a number first.');return}answer(r,q$('.zcheck'))};q$('.zcheck').onclick=go;q$('.zin').onkeydown=e=>{if(e.key==='Enter'&&!G.locked)go()};q$('.zin').focus({preventScroll:true})}
   q$('.znext').onclick=()=>{G.i++;G.i<10?paint():end()};paintCake()};
  const start=k=>{const gens=LVS[k].g,order=[];while(order.length<10)order.push(...shuf(gens));G={k,qs:order.slice(0,10).map(f=>f()),i:0,score:0,res:[],end:false};lv.hidden=true;intro.hidden=true;game.hidden=false;paint()};
  const end=()=>{G.end=true;const n=G.score;try{if(n>best(G.k))KV.setItem('sdb-best-'+pref+G.k,n)}catch(e){}paintDots();q$('.zcount').textContent='All done!';
@@ -4774,13 +4835,13 @@ const PZ=(rootSel,introSel,LVS,pref)=>{const root=$(rootSel),intro=$(introSel);l
  lv.onclick=e=>{const b=e.target.closest('.lvl');if(b)start(b.dataset.k)};q$('.zquit').onclick=back;paintBest()};
 
 /* quick check with retries, for Rory's lessons */
-const kCheck=(listSel,resSel,Qs,key)=>{Qs=nqOv(key,Qs).map(mixO);const list=$(listSel),S=Qs.map(()=>({tries:0,done:false,first:false}));
+const kCheck=(listSel,resSel,Qs,key)=>{Qs=nqOv(key,Qs).map(mixO);CL.one(key,Qs.length);const again=()=>{if(CL.full(key)||CL.H(key)>=Qs.length)return false;const o=$(resSel);o.innerHTML='<button type="button" class="btn p">Have another go</button> <span>You are at '+CL.H(key)+' of '+CL.N(key)+'. Keep climbing!</span>';o.querySelector('button').onclick=()=>{o.textContent='';kCheck(listSel,resSel,Qs,key);const c=document.getElementById('cl-'+key);c&&c.scrollIntoView({block:'center',behavior:'smooth'})};return true};const list=$(listSel),S=Qs.map(()=>({tries:0,done:false,first:false}));
  list.innerHTML=Qs.map((x,i)=>`<li class="card" style="display:grid;gap:10px" data-i="${i}"><p class="q f kq">${i+1}. ${x.q}</p><div>${RB(x.say||x.q)}</div>${x.vis?`<div class="qvis">${x.vis}</div>`:''}${x.t?'<div class="nqhost"></div>':`<div class="kopts">${x.o.map((o,j)=>`<button class="opt kopt" data-j="${j}"${o.pic?` aria-label="${esc(o.v)}"`:''}>${o.h}</button>`).join('')}</div>`}<p class="fb" aria-live="polite"></p></li>`).join('');
- const ok=(i,b)=>{const s=S[i],x=Qs[i],fb=list.children[i].querySelector('.fb');s.done=true;s.first=s.tries===0;good(b,fb,x.yes||'Yes! Well done!',s.first&&!wasDone(lesson,key,0));
-  if(S.every(z=>z.done)){const n=S.filter(z=>z.first).length;$(resSel).textContent=`All done! You got ${n} out of ${Qs.length} right on the first try. Tell Dad!`;prog(key,0)}};
+ const ok=(i,b)=>{const s=S[i],x=Qs[i],fb=list.children[i].querySelector('.fb');s.done=true;s.first=s.tries===0;good(b,fb,x.yes||'Yes! Well done!',s.first&&!wasDone(lesson,key,0)&&CL.H(key)>=i);CL.add(key,1);
+  if(S.every(z=>z.done)&&!again()){const n=S.filter(z=>z.first).length;$(resSel).textContent=`All done! You got ${n} out of ${Qs.length} right on the first try. Tell Dad!`;prog(key,0)}};
  Qs.forEach((x,i)=>{if(!x.t)return;const li=list.children[i],fb=li.querySelector('.fb');NQ(li.querySelector('.nqhost'),x,{right:el=>ok(i,el),wrong:m=>{S[i].tries++;bad(fb,m)},tip:m=>nqTip(fb,m)})});
  list.onclick=e=>{if(e.target.closest('.nqhost'))return;const b=e.target.closest('.kopt');if(!b)return;const li=b.closest('li'),i=+li.dataset.i,s=S[i],x=Qs[i],fb=li.querySelector('.fb');if(s.done||b.classList.contains('wrong'))return;
-  if(x.o[+b.dataset.j].v===x.a){b.classList.add('right');ok(i,b)}else{s.tries++;b.classList.add('wrong');li.querySelectorAll('.kopt').forEach(y=>{if(x.o[+y.dataset.j].v===x.a)y.classList.add('right')});s.done=true;s.first=false;bad(fb,'Not quite. Here is the right answer.'+(x.ex?' '+untag(x.ex):''));if(S.every(z=>z.done)){const n=S.filter(z=>z.first).length;$(resSel).textContent=`All done! You got ${n} out of ${Qs.length} right on the first try. Tell Dad!`;prog(key,0)}}}};
+  if(x.o[+b.dataset.j].v===x.a){b.classList.add('right');ok(i,b)}else{s.tries++;b.classList.add('wrong');li.querySelectorAll('.kopt').forEach(y=>{if(x.o[+y.dataset.j].v===x.a)y.classList.add('right')});s.done=true;s.first=false;bad(fb,'Not quite. Here is the right answer.'+(x.ex?' '+untag(x.ex):''));if(S.every(z=>z.done)&&!again()){const n=S.filter(z=>z.first).length;$(resSel).textContent=`All done! You got ${n} out of ${Qs.length} right on the first try. Tell Dad!`;prog(key,0)}}}};
 
 /* egg game: dino eggs in Rory's lessons, mystery crates in Ella's lessons */
 const POOLA=['🦘','🐧','🦜','🐶','🦋','🐪','🦈','🦉','🐨','🐢','🦥','🐱','🐞','🦒','🦑','🦅','🦓','🦊','🐸','🐰','🐌','🦎','🐡','🦔','🦌','🦧','🐹','🐘','🦙','🐬'];
@@ -4835,7 +4896,7 @@ $('#fmRows').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const row
   if(Object.keys(fmGot).length===3){good(b,fb,'All three match! This party cake is done.',!fmStar.has(fmi)&&!wasDone('d','fdp-match',fmi));fmStar.add(fmi);prog('fdp-match',fmi);const ex=$('#fmEx');ex.innerHTML=s.ex;ex.hidden=false}
   else{fb.className='fb ok';fb.textContent=`Yes! ${b.dataset.v} matches. Now finish the other rows.`;tone(true)}}
  else{b.classList.add('wrong');bad(fb,'Not that one. '+FMH[row.dataset.k])}};
-$('#fmNext').onclick=()=>{fmi=(fmi+1)%FM.length;paintFM()};
+$('#fmNext').onclick=()=>{fmi=CL.next('d','fdp-match',fmi,FM.length);paintFM()};
 
 /* step 3: ice the cake */
 const FS=[{on:i=>i<40,n:40,ex:'4 full rows of 10 = 40 squares. 40% = 40/100.'},
@@ -4846,12 +4907,12 @@ const FS=[{on:i=>i<40,n:40,ex:'4 full rows of 10 = 40 squares. 40% = 40/100.'},
 let fsi=0;const fsStar=new Set();
 const paintFS=()=>{const s=FS[fsi];$('#fsGrid').outerHTML=cake100(s.on).replace('<div class="cgrid"','<div class="cgrid" id="fsGrid" role="img" aria-label="Cake top of 100 squares"');$('#fsRound').textContent=`Cake ${fsi+1} of ${FS.length}`;$('#fsPct').value='';$('#fsNum').value='';const fb=$('#fsFb');fb.textContent='';fb.className='fb';$('#fsEx').hidden=true};
 $('#fsHelp').onclick=()=>{const s=FS[fsi],rows=Array.from({length:10},(_,r)=>Array.from({length:10},(_,c)=>s.on(r*10+c)?1:0).reduce((a,b)=>a+b,0)),ex=$('#fsEx');ex.textContent=`Iced squares in each row, from the top: ${rows.join(', ')}. Now add them up!`;ex.hidden=false};
-const fsGo=e=>{const s=FS[fsi],a=check($('#fsPct').value,String(s.n)),b=check($('#fsNum').value,String(s.n)),fb=$('#fsFb');if(a===null||b===null){bad(fb,'Fill in both boxes first.');return}
+const fsGo=e=>{const s=FS[fsi],a=check($('#fsPct').value,String(s.n)),b=check($('#fsNum').value,String(s.n)),fb=$('#fsFb');if(a===null||b===null){badT(fb,'Fill in both boxes first.');return}
  if(a&&b){good($('#fsCheck'),fb,`Yes! ${s.n}% of the cake is iced, and ${s.n}% = ${s.n}/100.`,!fsStar.has(fsi)&&!wasDone('d','fdp-shapes',fsi));fsStar.add(fsi);prog('fdp-shapes',fsi);const ex=$('#fsEx');ex.textContent=s.ex;ex.hidden=false}
  else if(a)bad(fb,'Your percentage is right! The top number of the fraction is the same number.');
  else bad(fb,'Not quite. Count the full rows of 10 first, then the extra squares.')};
 $('#fsCheck').onclick=fsGo;['#fsPct','#fsNum'].forEach(s=>$(s).onkeydown=e=>{if(e.key==='Enter')fsGo()});
-$('#fsNext').onclick=()=>{fsi=(fsi+1)%FS.length;paintFS()};
+$('#fsNext').onclick=()=>{fsi=CL.next('d','fdp-shapes',fsi,FS.length);paintFS()};
 
 /* step 4: comparing */
 const FQ=[{a:'0.4',b:'0.7',av:40,bv:70,why:'4 tenths is less than 7 tenths, so 0.4 &lt; 0.7.'},
@@ -4867,7 +4928,7 @@ $('#fqBtns').onclick=e=>{const b=e.target.closest('.opt');if(!b||$('#fqGap').cla
  if(b.dataset.v===ans){b.classList.add('right');const g=$('#fqGap');g.textContent=ans;g.classList.add('set');good(b,fb,'Yes!',!fqStar.has(fqi)&&!wasDone('d','fdp-compare',fqi));fb.innerHTML='Yes! '+r.why;fqStar.add(fqi);prog('fdp-compare',fqi);
   const bars=$('#fqBars');bars.innerHTML=[[r.a,r.av],[r.b,r.bv]].map(([h,v])=>`<div><span class="lbl">${h}</span><div class="track"><div style="width:${v}%"></div></div></div>`).join('')+'<span class="note">Each bar is one whole cake.</span>';bars.hidden=false}
  else{b.classList.add('wrong');bad(fb,'Not quite. Try changing both into percentages, then compare.')}};
-$('#fqNext').onclick=()=>{fqi=(fqi+1)%FQ.length;paintFQ()};
+$('#fqNext').onclick=()=>{fqi=CL.next('d','fdp-compare',fqi,FQ.length);paintFQ()};
 
 /* step 5: quick check */
 dCheck('#fcList','#fcGo','#fcRes',[{q:'Write 0.3 as a percentage.',a:'30',u:'%',show:'30%'},{q:`Which is equal to ${frac(1,2)}?`,o:['0.2','0.5','12%'],a:'0.5'},{q:'Which fraction is the same as 45%?',o:[{v:'45/100',h:frac(45,100)},{v:'4/5',h:frac(4,5)},{v:'45/10',h:frac(45,10)}],a:'45/100'},{q:`Which sign goes in the gap? <span class="cmpq">${frac(3,5)} &nbsp;?&nbsp; ${frac(4,5)}</span>`,o:['<','=','>'],a:'<'}],'fdp-check');
@@ -4946,7 +5007,7 @@ const paintGS=()=>{const s=GS[gsi];$('#gsFig').innerHTML=angSvg(s.d,s.r);$('#gsR
 $('#gsBtns').onclick=e=>{const b=e.target.closest('.opt');if(!b||$('#gsBtns .right'))return;const s=GS[gsi],t=aType(s.d),fb=$('#gsFb');
  if(b.dataset.v===t){b.classList.add('right');good(b,fb,`Yes! It's ${art(t)} ${t} angle.`,!gsStar.has(gsi)&&!wasDone('d','ang-sort',gsi));gsStar.add(gsi);prog('ang-sort',gsi);const ex=$('#gsEx');ex.textContent=`It measures ${s.d}°. ${AWHY[t]}`;ex.hidden=false}
  else{b.classList.add('wrong');bad(fb,'Not quite. Compare it with a right angle (the corner of a square) and with a straight line.')}};
-$('#gsNext').onclick=()=>{gsi=(gsi+1)%GS.length;paintGS()};
+$('#gsNext').onclick=()=>{gsi=CL.next('d','ang-sort',gsi,GS.length);paintGS()};
 
 /* step 3: estimate */
 const GE=[{d:45,r:0},{d:120,r:20},{d:30,r:100},{d:160,r:10},{d:210,r:0},{d:75,r:250}];
@@ -4954,12 +5015,12 @@ let gei=0,geHelp=false;const geStar=new Set();
 const hintGE=d=>d<90?'It is smaller than a right angle (90°).':d<180?'It is between 90° and 180°.':'It is bigger than a straight line (180°).';
 const paintGE=reveal=>{const s=GE[gei];let g=angSvg(s.d,s.r,{lab:reveal?s.d+'°':''});if(geHelp)g=[90,180,270].map(a=>{const T=P2(s.r+a,94);return `<path d="M0 0L${P2(s.r+a,82)}" stroke="#2b8a3e" stroke-width="2.5" stroke-dasharray="6 6"/><text x="${T[0]}" y="${T[1]+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#2b8a3e">${a}°</text>`}).join('')+g;$('#geFig').innerHTML=g;$('#geRound').textContent=`Angle ${gei+1} of ${GE.length}`};
 const geReset=()=>{$('#geIn').value='';const fb=$('#geFb');fb.textContent='';fb.className='fb';paintGE(false)};
-const geGo=()=>{const s=GE[gei],v=parseFloat(String($('#geIn').value).replace(/[^\d.]/g,'')),fb=$('#geFb');if(isNaN(v)){bad(fb,'Type your estimate first, for example 100.');return}const diff=Math.abs(v-s.d);
+const geGo=()=>{const s=GE[gei],v=parseFloat(String($('#geIn').value).replace(/[^\d.]/g,'')),fb=$('#geFb');if(isNaN(v)){badT(fb,'Type your estimate first, for example 100.');return}const diff=Math.abs(v-s.d);
  if(diff<=15){good($('#geCheck'),fb,`${diff===0?'Exactly right!':'Great estimate!'} The angle is ${s.d}°. You were ${diff===0?'spot on':diff+'° away'}.`,!geStar.has(gei)&&!wasDone('d','ang-estimate',gei));geStar.add(gei);prog('ang-estimate',gei);paintGE(true)}
  else bad(fb,`${v<s.d?'Too small':'Too big'}. ${hintGE(s.d)}`)};
 $('#geCheck').onclick=geGo;$('#geIn').onkeydown=e=>{if(e.key==='Enter')geGo()};
 $('#geHelp').onclick=()=>{geHelp=!geHelp;$('#geHelp').textContent=geHelp?'Hide helper lines':'Show helper lines';paintGE(false)};
-$('#geNext').onclick=()=>{gei=(gei+1)%GE.length;geReset()};
+$('#geNext').onclick=()=>{gei=CL.next('d','ang-estimate',gei,GE.length);geReset()};
 
 /* step 4: angles on a straight line */
 const lineSvg=(angs,show)=>{const all=[...angs,180-angs.reduce((a,b)=>a+b,0)];let g=`<rect x="-124" y="2" width="248" height="28" rx="14" fill="#f6c99a" stroke="#7a3b2e" stroke-width="3"/><path d="M-108 16h216" stroke="#ff8cba" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round"/>`,acc=0;const rays=[];
@@ -4972,11 +5033,11 @@ let gli=0;const glStar=new Set();
 const paintGL=show=>{$('#glFig').innerHTML=lineSvg(GL[gli],show);$('#glRound').textContent=`Cut ${gli+1} of ${GL.length}`};
 const glReset=()=>{$('#glIn').value='';const fb=$('#glFb');fb.textContent='';fb.className='fb';$('#glEx').hidden=true;paintGL(false)};
 const showGL=()=>{const s=GL[gli],ans=180-s.reduce((a,b)=>a+b,0),ex=$('#glEx');ex.textContent=`180° − ${s.map(a=>a+'°').join(' − ')} = ${ans}°. Check: ${[...s,ans].map(a=>a+'°').join(' + ')} = 180°.`;ex.hidden=false};
-const glGo=()=>{const s=GL[gli],ans=180-s.reduce((a,b)=>a+b,0),r=check($('#glIn').value,String(ans)),fb=$('#glFb');if(r===null){bad(fb,'Type the missing angle first.');return}
+const glGo=()=>{const s=GL[gli],ans=180-s.reduce((a,b)=>a+b,0),r=check($('#glIn').value,String(ans)),fb=$('#glFb');if(r===null){badT(fb,'Type the missing angle first.');return}
  if(r){good($('#glCheck'),fb,`Yes! The missing angle is ${ans}°.`,!glStar.has(gli)&&!wasDone('d','ang-line',gli));glStar.add(gli);prog('ang-line',gli);paintGL(true);showGL()}
  else bad(fb,`Not quite. The angles must add up to 180°. Work out 180 − ${s.join(' − ')}.`)};
 $('#glCheck').onclick=glGo;$('#glIn').onkeydown=e=>{if(e.key==='Enter')glGo()};
-$('#glShow').onclick=()=>{showGL();paintGL(true)};$('#glNext').onclick=()=>{gli=(gli+1)%GL.length;glReset()};
+$('#glShow').onclick=()=>{showGL();paintGL(true)};$('#glNext').onclick=()=>{gli=CL.next('d','ang-line',gli,GL.length);glReset()};
 
 /* step 5: quick check */
 dCheck('#gcList','#gcGo','#gcRes',[{q:'An angle of 120° is…',o:['acute','obtuse','reflex'],a:'obtuse'},{q:'What type of angle is marked?',vis:angVis(250,30,{},'150px'),o:['acute','obtuse','reflex'],a:'reflex'},{q:'Angles on a straight line add up to…',o:['90°','180°','360°'],a:'180°'},{q:'One angle on a straight line is 65°. What is the other angle?',a:'115',u:'°',show:'115°'}],'ang-check');
@@ -5047,13 +5108,13 @@ $('#xMeet').onclick=e=>{const b=e.target.closest('.shbtn');if(!b)return;const t=
  const fb=$('#xMeetFb');if(xSeen.size===K3.length&&!fb.dataset.done){fb.dataset.done='1';good(b,fb,'You met all 6 shapes! Roar!',true)}else if(!fb.dataset.done){fb.className='fb';fb.textContent=`Shapes met: ${xSeen.size} of 6`}};
 
 /* steps 2 and 3: sorting into two boxes */
-const sorter=(cfg)=>{let sel=null,left=[],star=false;const fb=$(cfg.fb),pic=(t,cls)=>K3.includes(t)?s3(t,K3C[t],'',cls):shp(t,KCOL[t]||'#ff6b9a',0,0,cls||'s3');
+const sorter=(cfg)=>{let put=[];CL.one(cfg.key,cfg.items.length);let sel=null,left=[],star=false;const fb=$(cfg.fb),pic=(t,cls)=>K3.includes(t)?s3(t,K3C[t],'',cls):shp(t,KCOL[t]||'#ff6b9a',0,0,cls||'s3');
  const paint=()=>{$(cfg.tray).innerHTML=left.length?left.map(t=>`<button class="shbtn${sel===t?' sel':''}" data-t="${t}" aria-label="${t}">${pic(t,'s3')}</button>`).join(''):'<p class="fact">All sorted. Great job!</p>'};
- const reset=()=>{left=shuf(cfg.items);sel=null;cfg.bins.forEach(b=>$(b).innerHTML='');fb.textContent='';fb.className='fb';paint()};
+ const reset=()=>{put=[];CL.zero(cfg.key);left=shuf(cfg.items);sel=null;cfg.bins.forEach(b=>$(b).innerHTML='');fb.textContent='';fb.className='fb';paint()};
  $(cfg.tray).onclick=e=>{const b=e.target.closest('.shbtn');if(!b)return;sel=b.dataset.t;paint();if(sound)speak(sel)};
- $$(cfg.sec+' .bin').forEach(n=>n.onclick=()=>{if(!sel){bad(fb,'First tap a shape, then tap where it goes.');return}const t=sel,ok=cfg.test(t)===n.dataset.b;
-  if(!ok){const m=cfg.no(t);bad(fb,m);if(sound)speak(m);return}
-  n.querySelector('.binin').insertAdjacentHTML('beforeend',pic(t,cfg.anim&&cfg.anim(t)?'rolling':'x'));left=left.filter(x=>x!==t);sel=null;paint();
+ $$(cfg.sec+' .bin').forEach(n=>n.onclick=()=>{if(!sel){badT(fb,'First tap a shape, then tap where it goes.');return}const t=sel,ok=cfg.test(t)===n.dataset.b;
+  if(!ok){const m=cfg.no(t);if(bad(fb,m)&&put.length){const z=put.pop();z.b.lastElementChild&&z.b.lastElementChild.remove();left.push(z.id);sel=null;paint()}if(sound)speak(m);return}
+  n.querySelector('.binin').insertAdjacentHTML('beforeend',pic(t,cfg.anim&&cfg.anim(t)?'rolling':'x'));put.push({id:t,b:n.querySelector('.binin')});CL.add(cfg.key,1);left=left.filter(x=>x!==t);sel=null;paint();
   if(!left.length){good(n,fb,cfg.done,!star&&!wasDone('k',cfg.key,0));star=true;prog(cfg.key,0)}else{const m=cfg.yes(t);fb.className='fb ok';fb.textContent=m;tone(true);if(sound)speak(m)}});
  $(cfg.reset).onclick=reset;return reset};
 const resetXF=sorter({sec:'section[data-view="k3d-flat"]',tray:'#xfTray',fb:'#xfFb',reset:'#xfReset',bins:['#xf2','#xf3'],items:['circle','square','triangle','sphere','cube','cone'],key:'k3d-flat',
@@ -5074,7 +5135,7 @@ const xdTap=o=>{const m=XD[xdi],i=+o.dataset.i,fb=$('#xdFb'),nm=o.getAttribute('
  else{const msg=`${nm===o.dataset.s?"That's":`That ${nm} is`} ${art(o.dataset.s)} ${o.dataset.s}. Find ${art(m.s)} ${m.s}!`;bad(fb,msg);if(sound)speak(msg);o.classList.remove('oops');void o.getBBox();o.classList.add('oops')}};
 $('#dig').onclick=e=>{const o=e.target.closest('.obj');if(o)xdTap(o)};
 $('#dig').onkeydown=e=>{const o=e.target.closest('.obj');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();xdTap(o)}};
-$('#xdNext').onclick=()=>{xdi=(xdi+1)%XD.length;xdFound.clear();const fb=$('#xdFb');fb.textContent='';fb.className='fb';paintXD();if(sound)speak($('#xdRead').dataset.read)};
+$('#xdNext').onclick=()=>{xdi=CL.next('k','k3d-dig',xdi,XD.length);xdFound.clear();const fb=$('#xdFb');fb.textContent='';fb.className='fb';paintXD();if(sound)speak($('#xdRead').dataset.read)};
 
 /* step 5: quick check */
 const picO=ts=>ts.map(t=>({v:t,h:s3(t,K3C[t]),pic:1}));
@@ -5113,7 +5174,7 @@ $('#adPad').onclick=e=>{const b=e.target.closest('.opt');if(!b||adDone||b.classL
  if(+b.dataset.v===x+y){adDone=true;b.classList.add('right');good(b,fb,`Yes! ${x} and ${y} make ${x+y}.`,!adStar.has(adi)&&!wasDone('k','kadd-combine',adi));adStar.add(adi);prog('kadd-combine',adi);const s=$('#adSum');s.textContent=`${x} + ${y} = ${x+y}`;s.hidden=false;
   $('#adNests').innerHTML=`<div class="enest joined">${Array.from({length:x+y},(_,i)=>`<span class="eg pop">${E1}<b>${i+1}</b></span>`).join('')}</div>`;if(sound)speak(`${x} plus ${y} equals ${x+y}!`)}
  else{b.classList.add('wrong');const m='Not quite. Tap each egg to count them all.';bad(fb,m);if(sound)speak(m)}};
-$('#adNext').onclick=()=>{adi=(adi+1)%AD.length;paintAD()};
+$('#adNext').onclick=()=>{adi=CL.next('k','kadd-combine',adi,AD.length);paintAD()};
 
 /* step 2: count on */
 const AH=[[5,3],[4,2],[6,4],[7,2],[3,5]];let ahi=0,ahPos=0,ahHops=0,ahDone=false;const ahStar=new Set();
@@ -5124,7 +5185,7 @@ $('#ahTrack').onclick=e=>{const s=e.target.closest('.stone');if(!s||ahDone)retur
   else{ahDone=true;good($('#ahTrack .stone.on'),fb,`Rory landed on ${n}!`,!ahStar.has(ahi)&&!wasDone('k','kadd-count',ahi));ahStar.add(ahi);prog('kadd-count',ahi);const sm=$('#ahSum');sm.textContent=`${a} + ${b} = ${n}`;sm.hidden=false;if(sound)speak(`${n}! ${a} plus ${b} equals ${n}.`)}}
  else if(n===ahPos){fb.className='fb';fb.textContent='Rory is already here. Tap the next stone!'}
  else{const m=`Hop to the very next stone: ${ahPos+1}.`;bad(fb,m);if(sound)speak(m)}};
-$('#ahReset').onclick=resetAH;$('#ahNext').onclick=()=>{ahi=(ahi+1)%AH.length;resetAH()};
+$('#ahReset').onclick=resetAH;$('#ahNext').onclick=()=>{ahi=CL.next('k','kadd-count',ahi,AH.length);resetAH()};
 
 /* step 3: make 10 */
 const AT=[7,4,8,5,1];let ati=0,atCnt=0,atDone=false;const atStar=new Set();npad('#atPad',9,1);
@@ -5135,7 +5196,7 @@ $('#atPad').onclick=e=>{const b=e.target.closest('.opt');if(!b||atDone||b.classL
  if(+b.dataset.v===10-n){atDone=true;b.classList.add('right');good(b,fb,`Yes! ${n} and ${10-n} make 10.`,!atStar.has(ati)&&!wasDone('k','kadd-ten',ati));atStar.add(ati);prog('kadd-ten',ati);
   $$('#atFrame button[data-e]').forEach((x,i)=>setTimeout(()=>{x.removeAttribute('data-e');x.className='has new';x.innerHTML=E1},i*140));const s=$('#atSum');s.textContent=`${n} + ${10-n} = 10`;s.hidden=false;if(sound)speak(`${n} and ${10-n} make 10!`)}
  else{b.classList.add('wrong');const m='Not quite. Tap the empty spaces to count them.';bad(fb,m);if(sound)speak(m)}};
-$('#atNext').onclick=()=>{ati=(ati+1)%AT.length;paintAT()};
+$('#atNext').onclick=()=>{ati=CL.next('k','kadd-ten',ati,AT.length);paintAT()};
 
 /* step 4: doubles */
 const AQ=[1,2,3,4,5];let aqi=0,aqDone=false;const aqStar=new Set();npad('#aqPad',10,1);
@@ -5145,7 +5206,7 @@ $('#aqMagic').onclick=()=>{const n=AQ[aqi],r=$('#aqR');r.innerHTML=eggs(n);r.cla
 $('#aqPad').onclick=e=>{const b=e.target.closest('.opt');if(!b||aqDone||b.classList.contains('wrong'))return;const n=AQ[aqi],fb=$('#aqFb');
  if(+b.dataset.v===2*n){aqDone=true;b.classList.add('right');good(b,fb,`Yes! Double ${n} is ${2*n}.`,!aqStar.has(aqi)&&!wasDone('k','kadd-double',aqi));aqStar.add(aqi);prog('kadd-double',aqi);const s=$('#aqSum');s.textContent=`${n} + ${n} = ${2*n}`;s.hidden=false;if(sound)speak(`Double ${n} is ${2*n}!`)}
  else{b.classList.add('wrong');const m='Not quite. Count all the eggs on both sides.';bad(fb,m);if(sound)speak(m)}};
-$('#aqNext').onclick=()=>{aqi=(aqi+1)%AQ.length;paintAQ()};
+$('#aqNext').onclick=()=>{aqi=CL.next('k','kadd-double',aqi,AQ.length);paintAQ()};
 
 /* step 5: quick check */
 const addPic=(a,b)=>`<div class="kpic"><div class="grp">${eggs(a)}</div><span class="pl">+</span><div class="grp">${eggs(b)}</div></div>`;
@@ -5208,7 +5269,7 @@ $('#rfPad').onclick=e=>{const b=e.target.closest('.opt');if(!b||rfDone||b.classL
  if(+b.dataset.v===ans){rfDone=true;b.classList.add('right');if(m.m==='arrive'){while(rfIn<m.b)rfLetIn();$('#rfGate').innerHTML='<span class="lbl">Everyone is in!</span>'}
   good(b,fb,`Yes! ${m.a} and ${m.b} make ${ans}.`,!rfStar.has(rfi)&&!wasDone('a','res-farm',rfi));rfStar.add(rfi);prog('res-farm',rfi);const s=$('#rfSum');s.textContent=`${m.a} + ${m.b} = ${ans}`;s.hidden=false;const t=rescue('farm',rfi);if(sound)speak(`${m.a} plus ${m.b} equals ${ans}! ${t}`)}
  else{b.classList.add('wrong');const msg=m.m==='join'?'Not quite. The first pen is full, so that is 10. Count on from 10.':`Not quite. Start at ${m.a} and count on as the ${m.n} come in.`;bad(fb,msg);if(sound)speak(msg)}};
-$('#rfNext').onclick=()=>{rfi=(rfi+1)%RF.length;paintRF()};
+$('#rfNext').onclick=()=>{rfi=CL.next('a','res-farm',rfi,RF.length);paintRF()};
 
 /* step 2: ocean, take away */
 const RO=[{a:15,b:4,e:'🐟'},{a:18,b:6,e:'🐠'},{a:12,b:5,e:'🐡'},{a:20,b:7,e:'🐟'},{a:14,b:6,e:'🐠'}];
@@ -5220,7 +5281,7 @@ $('#roPad').onclick=e=>{const b=e.target.closest('.opt');if(!b||roDone||b.classL
  if(+b.dataset.v===ans){roDone=true;b.classList.add('right');const left=$$('#roSea button:not(.gone)');for(let k=0;k<m.b-roGone;k++)left[left.length-1-k].classList.add('gone');
   good(b,fb,`Yes! ${m.a} take away ${m.b} leaves ${ans}.`,!roStar.has(roi)&&!wasDone('a','res-ocean',roi));roStar.add(roi);prog('res-ocean',roi);const s=$('#roSum');s.textContent=`${m.a} − ${m.b} = ${ans}`;s.hidden=false;const t=rescue('ocean',roi);if(sound)speak(`${m.a} take away ${m.b} leaves ${ans}! ${t}`)}
  else{b.classList.add('wrong');const msg=roGone<m.b?`First tap ${m.b} fish to send them home.`:'Not quite. Count the fish that are still in the water.';bad(fb,msg);if(sound)speak(msg)}};
-$('#roNext').onclick=()=>{roi=(roi+1)%RO.length;paintRO()};
+$('#roNext').onclick=()=>{roi=CL.next('a','res-ocean',roi,RO.length);paintRO()};
 
 /* step 3: safari, count back */
 const RSF=[[17,3],[15,4],[12,5],[20,6],[11,3]];let rsi=0,rsPos=0,rsHops=0,rsDone=false;const rsStar=new Set();
@@ -5231,7 +5292,7 @@ $('#rsTrack').onclick=e=>{const s=e.target.closest('.stone');if(!s||rsDone)retur
   else{rsDone=true;paintRS();good($('#rsTrack .stone.on'),fb,`Ella landed on ${n}!`,!rsStar.has(rsi)&&!wasDone('a','res-safari',rsi));rsStar.add(rsi);prog('res-safari',rsi);const sm=$('#rsSum');sm.textContent=`${a} − ${b} = ${n}`;sm.hidden=false;const t=rescue('safari',rsi);if(sound)speak(`${n}! ${a} take away ${b} equals ${n}. ${t}`)}}
  else if(n===rsPos){fb.className='fb';fb.textContent='Ella is already here. Tap the stone just behind her!'}
  else{const m=n>rsPos?`Ella needs to go back, not forward! Hop to ${rsPos-1}.`:`Hop back to the very next stone: ${rsPos-1}.`;bad(fb,m);if(sound)speak(m)}};
-$('#rsReset').onclick=resetRS;$('#rsNext').onclick=()=>{rsi=(rsi+1)%RSF.length;resetRS()};
+$('#rsReset').onclick=resetRS;$('#rsNext').onclick=()=>{rsi=CL.next('a','res-safari',rsi,RSF.length);resetRS()};
 
 /* step 4: Sri Lanka, how many more */
 const RJ=[{a:12,ea:'🐘',na:'elephants',b:8,eb:'🪣',nb:'buckets of water'},{a:11,ea:'🐆',na:'leopards',b:6,eb:'🌳',nb:'trees'},{a:15,ea:'🦚',na:'peacocks',b:12,eb:'🌺',nb:'flowers'},{a:17,ea:'🐝',na:'bees',b:10,eb:'🐻',nb:'sloth bears'},{a:16,ea:'🐟',na:'fish',b:8,eb:'🐊',nb:'crocodiles'}];
@@ -5248,7 +5309,7 @@ $('#rjRows').onclick=e=>{const b=e.target.closest('button');if(!b||rjDone)return
 $('#rjPad').onclick=e=>{const b=e.target.closest('.opt');if(!b||rjDone||b.classList.contains('wrong'))return;const m=RJ[rji],ans=m.a-m.b,fb=$('#rjFb');
  if(+b.dataset.v===ans){rjDone=true;b.classList.add('right');rjMatchUp();good(b,fb,`Yes! There are ${ans} more ${m.na} than ${m.nb}.`,!rjStar.has(rji)&&!wasDone('a','res-jungle',rji));rjStar.add(rji);prog('res-jungle',rji);const s=$('#rjSum');s.textContent=`${m.a} − ${m.b} = ${ans}`;s.hidden=false;const t=rescue('lanka',rji);if(sound)speak(`${ans} more ${m.na}! ${t}`)}
  else{b.classList.add('wrong');const msg=rjMatched?'Not quite. Count only the ones with no partner.':'Not quite. Tap "Match them up", then count the extra ones.';bad(fb,msg);if(sound)speak(msg)}};
-$('#rjNext').onclick=()=>{rji=(rji+1)%RJ.length;paintRJ()};
+$('#rjNext').onclick=()=>{rji=CL.next('a','res-jungle',rji,RJ.length);paintRJ()};
 
 /* step 5: storm boss, Stage 2 */
 const BQ=[()=>{const a=ri(11,19);return {q:`${a} + ? = 20`,say:`${a} plus what makes 20?`,ans:20-a,ex:`${a} + ${20-a} = 20. Count on from ${a} to 20.`}},
@@ -5283,7 +5344,7 @@ $('#rbQ').onclick=e=>{const go=e.target.closest('[data-go]');if(go){go.dataset.a
  if(+b.dataset.v===q.ans){RBS.locked=true;b.classList.add('right');RBS.hp--;bossHP();bossAnim('hit');good(b,fb,pick(['Zap! Right in the storm!','Kaboom! Great maths!','Zap! The storm is shrinking!']),RBS.tries===1&&!wasDone('a','res-boss',0));ex.textContent=q.ex;ex.hidden=false;
   if(RBS.hp<=0)setTimeout(bossWin,1100);else{const n=$('#rbQ [data-go]');n.hidden=false;n.focus({preventScroll:true})}}
  else if(RBS.tries<1){b.classList.add('wrong');bossAnim('grow');bad(fb,'The storm blocked it! Try again.')}
- else{RBS.locked=true;b.classList.add('wrong');bossAnim('grow');$$('#rbQ .opt').forEach(x=>{if(+x.dataset.v===q.ans)x.classList.add('right')});bad(fb,'The storm blocked that one. Here is the right answer.');ex.textContent=q.ex;ex.hidden=false;const n=$('#rbQ [data-go]');n.hidden=false}};
+ else{RBS.locked=true;b.classList.add('wrong');bossAnim('grow');$$('#rbQ .opt').forEach(x=>{if(+x.dataset.v===q.ans)x.classList.add('right')});const up=RBS.hp<6;if(up){RBS.hp++;bossHP()}bad(fb,up?'The storm blocked that one and got stronger! Here is the right answer.':'The storm blocked that one. Here is the right answer.');ex.textContent=q.ex;ex.hidden=false;const n=$('#rbQ [data-go]');n.hidden=false}};
 
 /* egg game */
 const rowsPic=(a,b,ea,eb)=>`<div class="rows" style="grid-template-columns:repeat(${a},minmax(0,1fr));max-width:${a*44}px;margin:0 auto">${Array.from({length:a},()=>`<span>${EM(ea)}</span>`).join('')}${Array.from({length:a},(_,k)=>`<span>${k<b?EM(eb):''}</span>`).join('')}</div>`;
@@ -5326,7 +5387,7 @@ const MSTEP=(key,items)=>{items=nqOv(key,items);const root=$('#ms-'+key);let i=0
  const mWin=b=>{const it=items[i],fb=root.querySelector('[data-fb]'),ex=root.querySelector('[data-ex]');done=true;good(b,fb,it.yes||pick(['Yes! Well done!','Brilliant!','Wild!','You got it!']),!star.has(i)&&!wasDone('a',key,i));star.add(i);prog(key,i);if(it.ex){ex.innerHTML=it.ex;ex.hidden=false}};
  const paint=sp=>{const it=mixO(items[i]);done=false;root.innerHTML=`<span class="note">Question ${i+1} of ${items.length}</span><p class="q f kq">${it.q}</p><div>${RB(it.say||untag(it.q))}</div>${it.vis?`<div class="qvis">${it.vis}</div>`:''}${it.t?'<div class="nqhost"></div>':`<div class="kopts${it.wide?' wide':''}">${it.o.map((o,j)=>`<button class="opt kopt" data-j="${j}">${o.h}</button>`).join('')}</div>`}<p class="fb" data-fb aria-live="polite"></p><p class="ex" data-ex hidden></p><div><button class="btn p" data-nx>Next question</button></div>`;
   if(it.t)NQ(root.querySelector('.nqhost'),it,{right:mWin,wrong:m=>{bad(root.querySelector('[data-fb]'),m);if(sound)speak(m)},tip:m=>nqTip(root.querySelector('[data-fb]'),m)});if(sp&&sound)speak(it.say||untag(it.q))};
- root.onclick=e=>{if(e.target.closest('[data-nx]')){i=(i+1)%items.length;paint(true);return}if(e.target.closest('.nqhost'))return;const b=e.target.closest('.kopt');if(!b||done||b.classList.contains('wrong'))return;const it=items[i],fb=root.querySelector('[data-fb]');
+ root.onclick=e=>{if(e.target.closest('[data-nx]')){i=CL.next('a',key,i,items.length);paint(true);return}if(e.target.closest('.nqhost'))return;const b=e.target.closest('.kopt');if(!b||done||b.classList.contains('wrong'))return;const it=items[i],fb=root.querySelector('[data-fb]');
   if(it.o[+b.dataset.j].v===it.a){b.classList.add('right');mWin(b)}
   else{b.classList.add('wrong');const m=it.hint||'Not quite. Try again!';bad(fb,m);if(sound)speak(m)}};
  paint();RESUME.push(()=>{i=firstUndone('a',key,items.length);paint()})};
@@ -5335,7 +5396,7 @@ const MSTEP=(key,items)=>{items=nqOv(key,items);const root=$('#ms-'+key);let i=0
 const TAPC=(cid,key,c)=>{const root=$('#'+cid);let i=0,cnt=0,done=false;const star=new Set();
  const paint=sp=>{const n=c.items[i],tot=n*c.step,q=`${n} ${c.np}. How many ${c.unit} altogether?`;cnt=0;done=false;const os=shuf([...new Set([tot,tot-c.step,tot+c.step,n].filter(x=>x>0))].slice(0,3));if(!os.includes(tot))os[0]=tot;
   root.innerHTML=`<span class="note">Mission ${i+1} of ${c.items.length}</span><p class="q f kq">${q}</p><div>${RB(`${q} Tap each ${c.n1} and count in ${c.step}s.`)}</div><div class="tapz">${Array.from({length:n},(_,k)=>`<button data-k="${k}" aria-label="${c.n1}">${EM(c.e)}</button>`).join('')}</div><p class="tcount" aria-live="polite">Tap each ${c.n1} to count in ${c.step}s!</p><div class="kopts">${shuf(os).map(x=>`<button class="opt kopt" data-v="${x}">${x}</button>`).join('')}</div><p class="fb" data-fb aria-live="polite"></p><p class="sentence" data-sum hidden></p><div><button class="btn p" data-nx>Next mission</button></div>`;if(sp&&sound)speak(q)};
- root.onclick=e=>{if(e.target.closest('[data-nx]')){i=(i+1)%c.items.length;paint(true);return}const n=c.items[i],tot=n*c.step,fb=root.querySelector('[data-fb]');
+ root.onclick=e=>{if(e.target.closest('[data-nx]')){i=CL.next('a',key,i,c.items.length);paint(true);return}const n=c.items[i],tot=n*c.step,fb=root.querySelector('[data-fb]');
   const a=e.target.closest('.tapz button');if(a){if(a.classList.contains('on')||done)return;cnt+=c.step;a.classList.add('on');a.insertAdjacentHTML('beforeend',`<b>${cnt}</b>`);root.querySelector('.tcount').textContent=Array.from({length:cnt/c.step},(_,k)=>(k+1)*c.step).join(', ');if(sound)speak(String(cnt));return}
   const b=e.target.closest('.kopt');if(!b||done||b.classList.contains('wrong'))return;
   if(+b.dataset.v===tot){done=true;b.classList.add('right');root.querySelectorAll('.tapz button').forEach((x,k)=>{if(!x.classList.contains('on')){x.classList.add('on')}x.querySelector('b')?.remove();x.insertAdjacentHTML('beforeend',`<b>${(k+1)*c.step}</b>`)});root.querySelector('.tcount').textContent=Array.from({length:n},(_,k)=>(k+1)*c.step).join(', ');
@@ -5344,15 +5405,15 @@ const TAPC=(cid,key,c)=>{const root=$('#'+cid);let i=0,cnt=0,done=false;const st
  paint();RESUME.push(()=>{i=firstUndone('a',key,c.items.length);paint()})};
 
 /* sort emoji things into boxes */
-const SORTE=(cid,key,c)=>{const root=$('#'+cid);let sel=null,left=[],star=false;
+const SORTE=(cid,key,c)=>{const root=$('#'+cid);let sel=null,left=[],star=false,put=[];CL.one(key,c.items.length);
  root.innerHTML=`<div class="tray2" data-tray></div><div class="sbins">${c.bins.map(b=>`<button class="bin" data-b="${b.id}">${EM(b.e)}${b.n}<span class="binin"></span></button>`).join('')}</div><p class="fb" data-fb aria-live="polite"></p><div><button class="btn" data-reset>Start again</button></div>`;
  const fb=root.querySelector('[data-fb]'),it=id=>c.items.find(x=>x.id===id);
  const paint=()=>{root.querySelector('[data-tray]').innerHTML=left.length?left.map(id=>{const x=it(id);return `<button data-id="${id}" class="${sel===id?'sel':''}">${EM(x.e)}${x.n}</button>`}).join(''):'<p class="fact">All sorted. Great job!</p>'};
- const reset=()=>{left=shuf(c.items.map(x=>x.id));sel=null;root.querySelectorAll('.binin').forEach(b=>b.innerHTML='');fb.textContent='';fb.className='fb';paint()};
+ const reset=()=>{put=[];CL.zero(key);left=shuf(c.items.map(x=>x.id));sel=null;root.querySelectorAll('.binin').forEach(b=>b.innerHTML='');fb.textContent='';fb.className='fb';paint()};
  root.onclick=e=>{if(e.target.closest('[data-reset]')){reset();return}const t=e.target.closest('[data-tray] button');if(t){sel=t.dataset.id;paint();if(sound)speak(it(sel).n);return}
-  const bin=e.target.closest('.bin');if(!bin)return;if(!sel){bad(fb,'First tap a picture, then tap where it goes.');return}const x=it(sel);
-  if(x.b!==bin.dataset.b){const m=x.no||'Not quite. Think again!';bad(fb,m);if(sound)speak(m);return}
-  bin.querySelector('.binin').insertAdjacentHTML('beforeend',EM(x.e));left=left.filter(y=>y!==sel);sel=null;paint();
+  const bin=e.target.closest('.bin');if(!bin)return;if(!sel){badT(fb,'First tap a picture, then tap where it goes.');return}const x=it(sel);
+  if(x.b!==bin.dataset.b){const m=x.no||'Not quite. Think again!';if(bad(fb,m)&&put.length){const z=put.pop();z.b.lastElementChild&&z.b.lastElementChild.remove();left.push(z.id);sel=null;paint()}if(sound)speak(m);return}
+  bin.querySelector('.binin').insertAdjacentHTML('beforeend',EM(x.e));put.push({id:x.id,b:bin.querySelector('.binin')});CL.add(key,1);left=left.filter(y=>y!==sel);sel=null;paint();
   if(!left.length){good(bin,fb,c.done,!star&&!wasDone('a',key,0));star=true;prog(key,0)}else{const m=x.yes||`Yes! The ${x.n} goes there.`;fb.className='fb ok';fb.textContent=m;tone(true);if(sound)speak(m)}};
  reset()};
 
@@ -5367,7 +5428,7 @@ const BOSS=(cid,key,gens,prize,col)=>{const root=$('#'+cid);let S={};const NG=(N
   q$('.barea').innerHTML=`<p class="bq" style="font-size:clamp(28px,5vw,42px)">You beat the storm!</p><div class="rcard">${EM(e)}<div><b>You rescued ${art(n)} ${n}!</b><span>${f}</span><div style="margin-top:6px">${RB(t)}</div></div></div><div class="row"><button class="btn p" data-go data-act="again">Battle again</button><a class="btn" href="#sanctuary">Visit my animals</a></div>`;burst(q$('.storm'));tone(true);if(sound)speak(t)};
  const bHit=(b,first)=>{S.locked=true;if(b&&b.matches&&b.matches('.opt'))b.classList.add('right');S.hp--;hp();anim('hit');good(b,q$('[data-fb]'),pick(['Zap! Right in the storm!','Kaboom! Great thinking!','Zap! The storm is shrinking!']),first&&!wasDone('a',key,0));const ex=q$('[data-ex]');ex.innerHTML=S.q.ex||'';ex.hidden=!S.q.ex;if(S.hp<=0)setTimeout(win,1100);else q$('[data-go]').hidden=false};
  const bMiss=(b,m)=>{const q=S.q,fb=q$('[data-fb]'),ex=q$('[data-ex]');S.tries++;if(b)b.classList.add('wrong');anim('grow');if(S.tries<2&&q.t){bad(fb,(q.t&&m?m+' ':'')+'The storm blocked it! Try again.');return}
-  S.locked=true;if(q.t){if(S.nq){S.nq.reveal();S.nq.lock()}}else root.querySelectorAll('.barea .opt').forEach(x=>{if(x.dataset.v===String(q.ans))x.classList.add('right')});bad(fb,'The storm blocked that one. Here is the right answer.');ex.innerHTML=q.ex||'';ex.hidden=!q.ex;q$('[data-go]').hidden=false};
+  S.locked=true;const up=S.hp<6;if(up){S.hp++;hp()}if(q.t){if(S.nq){S.nq.reveal();S.nq.lock()}}else root.querySelectorAll('.barea .opt').forEach(x=>{if(x.dataset.v===String(q.ans))x.classList.add('right')});bad(fb,up?'The storm blocked that one and got stronger! Here is the right answer.':'The storm blocked that one. Here is the right answer.');ex.innerHTML=q.ex||'';ex.hidden=!q.ex;q$('[data-go]').hidden=false};
  root.onclick=e=>{const go=e.target.closest('[data-go]');if(go){go.dataset.act==='again'?start():next();return}
   if(e.target.closest('.nqhost'))return;const b=e.target.closest('.opt');if(!b||S.locked||b.classList.contains('wrong'))return;if(b.dataset.v===String(S.q.ans))bHit(b,S.tries===0);else bMiss(b)};
  start(true)};
@@ -5400,7 +5461,7 @@ const HB=[17,34,50,62,85];let hbi=0,hbT=0,hbO=0,hbDone=false;const hbStar=new Se
 const paintHB=sp=>{const N=HB[hbi],root=$('#hbBox');const txt=`Build the number ${N}.`;
  root.innerHTML=`<span class="note">Mission ${hbi+1} of ${HB.length}</span><div class="row"><span class="hbsign">${N}</span><div>${RB(`Build the number ${N}. How many tens? How many ones?`)}</div></div><div class="pzone">${tensPic(hbT,hbO,16)||''}</div><p class="hbread" aria-live="polite">${hbT} ten${hbT===1?'':'s'} and ${hbO} one${hbO===1?'':'s'} = ${hbT*10+hbO}</p><div class="ctl"><button class="btn" data-d="10">+ 10 (a huddle)</button><button class="btn" data-d="1">+ 1 penguin</button><button class="btn" data-d="-10">− 10</button><button class="btn" data-d="-1">− 1</button><button class="btn" data-d="0">Clear</button></div><div class="row"><button class="btn p" data-chk>Check</button><button class="btn" data-nx>Next number</button></div><p class="fb" data-fb aria-live="polite"></p><p class="sentence" data-sum hidden></p>`;if(sp&&sound)speak(txt)};
 const hbReset=sp=>{hbT=0;hbO=0;hbDone=false;paintHB(sp)};
-$('#hbBox').onclick=e=>{const root=$('#hbBox');if(e.target.closest('[data-nx]')){hbi=(hbi+1)%HB.length;hbReset(true);return}const fb=()=>root.querySelector('[data-fb]');
+$('#hbBox').onclick=e=>{const root=$('#hbBox');if(e.target.closest('[data-nx]')){hbi=CL.next('a','hun-build',hbi,HB.length);hbReset(true);return}const fb=()=>root.querySelector('[data-fb]');
  const d=e.target.closest('[data-d]');if(d&&!hbDone){const v=+d.dataset.d;let msg='';if(v===0){hbT=0;hbO=0}else if(v===10){if(hbT*10+hbO+10<=100)hbT++}else if(v===-10){if(hbT>0)hbT--}else if(v===1){if(hbT*10+hbO<100){hbO++;if(hbO===10){hbO=0;hbT++;msg='10 penguins make a new huddle of 10!'}}}else if(v===-1){if(hbO>0)hbO--;else if(hbT>0){hbT--;hbO=9}}
   const keep=hbDone;paintHB();if(msg){const f=fb();f.className='fb ok';f.textContent=msg;if(sound)speak(msg)}else if(sound&&v)speak(String(hbT*10+hbO));return}
  if(e.target.closest('[data-chk]')&&!hbDone){const N=HB[hbi],v=hbT*10+hbO;if(v===N){hbDone=true;good(e.target,fb(),`Yes! ${N} is ${hbT} ten${hbT===1?'':'s'} and ${hbO} one${hbO===1?'':'s'}.`,!hbStar.has(hbi)&&!wasDone('a','hun-build',hbi));hbStar.add(hbi);prog('hun-build',hbi);const s=root.querySelector('[data-sum]');s.textContent=`${hbT*10} + ${hbO} = ${N}`;s.hidden=false;if(sound)speak(`${N} is ${hbT} tens and ${hbO} ones.`)}
@@ -5410,7 +5471,7 @@ MSTEP('hun-read',HR);
 const HS=[{q:'Find 47 on the hundred square.',a:47},{q:'Find the number that is 10 more than 47.',a:57,b:47,h:'Start on 47. Go straight down one row.'},{q:'Find the number that is 1 less than 60.',a:59,b:60,h:'Start on 60. Go back one square.'},{q:'Find the number that is 10 less than 83.',a:73,b:83,h:'Start on 83. Go straight up one row.'},{q:'Find the number that comes after 99.',a:100,b:99,h:'Start on 99. What comes next?'}];
 let hsi=0,hsDone=false;const hsStar=new Set();
 const paintHS=sp=>{const m=HS[hsi];hsDone=false;$('#hsBox').innerHTML=`<span class="note">Mission ${hsi+1} of ${HS.length}</span><p class="q f kq">${m.q}</p><div>${RB(m.q)}</div><div class="hsq">${Array.from({length:100},(_,k)=>`<button data-n="${k+1}" class="${m.b===k+1?'base':''}">${k+1}</button>`).join('')}</div><p class="fb" data-fb aria-live="polite"></p><div><button class="btn p" data-nx>Next mission</button></div>`;if(sp&&sound)speak(m.q)};
-$('#hsBox').onclick=e=>{if(e.target.closest('[data-nx]')){hsi=(hsi+1)%HS.length;paintHS(true);return}const c=e.target.closest('.hsq button');if(!c||hsDone)return;const m=HS[hsi],n=+c.dataset.n,fb=$('#hsBox [data-fb]');
+$('#hsBox').onclick=e=>{if(e.target.closest('[data-nx]')){hsi=CL.next('a','hun-square',hsi,HS.length);paintHS(true);return}const c=e.target.closest('.hsq button');if(!c||hsDone)return;const m=HS[hsi],n=+c.dataset.n,fb=$('#hsBox [data-fb]');
  if(n===m.a){hsDone=true;c.classList.add('hit');good(c,fb,`Yes! That's ${n}.`,!hsStar.has(hsi)&&!wasDone('a','hun-square',hsi));hsStar.add(hsi);prog('hun-square',hsi);if(sound)speak(`Yes! ${n}!`)}
  else{c.classList.remove('miss');void c.offsetWidth;c.classList.add('miss');const msg=`That's ${n}. ${m.h||'Look along the rows: each row is 10 numbers.'}`;bad(fb,msg);if(sound)speak(msg)}};
 MSTEP('hun-compare',[{q:'Which number is bigger?',o:O(41,14),a:'41',ex:'41 has 4 tens. 14 has only 1 ten.'},{q:'Which number is bigger?',o:O(67,76),a:'76',ex:'76 has 7 tens. 67 has 6 tens.'},{q:'Which number is smaller?',o:O(38,83),a:'38',ex:'38 has 3 tens. 83 has 8 tens.'},{q:'Which number is bigger?',o:O(59,90),a:'90',hint:'Look at the tens first, not the ones!',ex:'9 tens is more than 5 tens, even though 59 has 9 ones.'},{q:'Which list goes from smallest to biggest?',o:O('25, 50, 52','52, 50, 25','50, 25, 52'),a:'25, 50, 52',wide:1,ex:'25 has 2 tens. 50 and 52 both have 5 tens, and 50 has fewer ones.'}]);
@@ -5514,9 +5575,9 @@ const LABELA=(cid,key,c)=>{const root=$('#'+cid),W=150,H=44,got=new Set(),order=
  const paint=()=>{root.querySelector('[data-boxes]').innerHTML=c.parts.map(box).join('');const left=order.filter(i=>!got.has(i));root.querySelector('[data-words]').innerHTML=left.length?left.map(i=>`<button class="lbw${sel===i?' sel':''}" data-w="${i}">${c.parts[i].n}</button>`).join(''):'<p class="fact">All labelled. Brilliant!</p>'};
  root.onclick=e=>{if(e.target.closest('[data-reset]')){got.clear();sel=null;fb.textContent='';fb.className='fb';paint();return}
   const w=e.target.closest('[data-w]');if(w){sel=+w.dataset.w;paint();if(sound)speak(c.parts[sel].n);return}
-  const g=e.target.closest('.lbx');if(!g||g.classList.contains('ok'))return;if(sel==null){bad(fb,'First tap a word, then tap its box.');return}
+  const g=e.target.closest('.lbx');if(!g||g.classList.contains('ok'))return;if(sel==null){badT(fb,'First tap a word, then tap its box.');return}
   const i=+g.dataset.i;if(i!==sel){const m=`That box is not for the ${c.parts[sel].n}. ${c.parts[sel].hint}`;bad(fb,m);if(sound)speak(m);return}
-  got.add(i);sel=null;paint();const all=got.size===c.parts.length,m=all?c.done:`Yes! That is the ${c.parts[i].n}.`;good(root.querySelector(`.lbx[data-i="${i}"]`),fb,m,!wasDone('a',key,i));prog(key,i);if(sound)speak(m)};
+  got.add(i);sel=null;paint();const all=got.size===c.parts.length,m=all?c.done:`Yes! That is the ${c.parts[i].n}.`;good(root.querySelector(`.lbx[data-i="${i}"]`),fb,m,!wasDone('a',key,i)&&!CL.of(key).d);prog(key,i);if(!wasDone('a',key,i)&&!CL.full(key))setTimeout(()=>{got.delete(i);paint()},1500);if(sound)speak(m)};
  root.onkeydown=e=>{const g=e.target.closest('.lbx');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
  paint()};
 /* sort pictures into boxes, every right one counts */
@@ -5526,10 +5587,10 @@ const SORTP=(cid,key,c)=>{const root=$('#'+cid);let sel=null,left=[];
  const paint=()=>{root.querySelector('[data-tray]').innerHTML=left.length?left.map(id=>{const x=it(id);return `<button data-id="${id}" class="${sel===id?'sel':''}">${EM(x.e)}${x.n}</button>`}).join(''):'<p class="fact">All sorted. Great job!</p>'};
  const reset=()=>{left=shuf(c.items.map(x=>x.id));sel=null;root.querySelectorAll('.binin').forEach(b=>b.innerHTML='');fb.textContent='';fb.className='fb';paint()};
  root.onclick=e=>{if(e.target.closest('[data-reset]')){reset();return}const t=e.target.closest('[data-tray] button');if(t){sel=t.dataset.id;paint();if(sound)speak(it(sel).n);return}
-  const bin=e.target.closest('.bin');if(!bin)return;if(!sel){bad(fb,'First tap a picture, then tap where it goes.');return}const x=it(sel),ix=c.items.indexOf(x);
+  const bin=e.target.closest('.bin');if(!bin)return;if(!sel){badT(fb,'First tap a picture, then tap where it goes.');return}const x=it(sel),ix=c.items.indexOf(x);
   if(x.b!==bin.dataset.b){const m=x.no||'Not quite. Think again!';bad(fb,m);if(sound)speak(m);return}
   bin.querySelector('.binin').insertAdjacentHTML('beforeend',EM(x.e));left=left.filter(y=>y!==sel);sel=null;paint();
-  const m=left.length?(x.yes||(/^(a|an|the) /i.test(x.n)?`Yes! ${x.n.charAt(0).toUpperCase()+x.n.slice(1)} goes there.`:`Yes! The ${x.n} goes there.`)):c.done;good(bin,fb,m,!wasDone('a',key,ix));prog(key,ix);if(sound)speak(m)};
+  const m=left.length?(x.yes||(/^(a|an|the) /i.test(x.n)?`Yes! ${x.n.charAt(0).toUpperCase()+x.n.slice(1)} goes there.`:`Yes! The ${x.n} goes there.`)):c.done;good(bin,fb,m,!wasDone('a',key,ix)&&!CL.of(key).d);prog(key,ix);if(!wasDone('a',key,ix)&&!CL.full(key)){const last=bin.querySelector('.binin').lastElementChild;setTimeout(()=>{if(last&&last.isConnected&&!left.includes(x.id)){last.remove();left.push(x.id);paint()}},1500)}if(sound)speak(m)};
  reset()};
 /* brick game: every right answer snaps a brick onto the build */
 const BUILDS={flower:{n:'flower',b:[[4,11,4,'#e8590c'],[3,10,6,'#e8590c'],[5,9,2,'#2f9e44'],[5,8,2,'#2f9e44'],[3,8,2,'#69db7c'],[7,7,2,'#69db7c'],[5,7,2,'#2f9e44'],[3,6,6,'#f06595'],[4,5,4,'#fcc419'],[3,4,6,'#f06595']]},
@@ -7020,6 +7081,7 @@ const pzParty=(o,box,N)=>{const btnRow=x=>`<div class="row" id="pbtns" style="ju
 const renderNav=()=>{for(const L of ['d','k','a','s']){const cl=lastLs[L],list=STEPS[L].filter(s=>s.ls===cl||s.fam);$({d:'#steps',k:'#dsteps',a:'#asteps',s:'#ssteps'}[L]).innerHTML=`<a href="#${(LSN[cl]&&LSN[cl].menu)||{d:'bakery',k:'dino',a:'animals',s:'science'}[L]}" class="st"><span class="dot">${ICON.grid}</span><span class="lb">All lessons</span></a>`+list.map((s,i)=>{const dn=stepDone(L,s);return `<a href="#${s.v}" class="st${dn?' done':''}"><span class="dot">${dn?ICON.check:s.fam?(L==='a'?ICON.paw:L==='s'?ICON.rocket:ICON.home):s.sanct?ICON.paw:s.prac?ICON.star:i===0?ICON.flag:i}</span><span class="lb">${s.n}</span></a>`}).join('')+pzStation(cl)}};
 for(const L in STEPS)for(const s of STEPS[L])if(s.t){const h=$(`section[data-view="${s.v}"] > h2`);if(h)h.insertAdjacentHTML('afterend',`<div class="sprog" id="sp-${s.v}"><div class="tr"><i></i></div><span></span><svg class="sgift pzsg" viewBox="0 0 24 24" aria-hidden="true"><path d="${PZPATH}"/></svg></div>`)}
 const paintSP=()=>{for(const L in STEPS)for(const s of STEPS[L])if(s.t){const el=$('#sp-'+s.v);if(!el)continue;const n=Math.min((P[L][s.v]||[]).length,s.t),full=n>=s.t;el.classList.toggle('full',full);el.querySelector('i').style.width=(n/s.t*100)+'%';el.querySelector('span').textContent=full?'Step complete! All its puzzle pieces are yours.':s.t===1?'Finish this step to win puzzle pieces!':`${n} of ${s.t} ${s.u}. Each one wins a puzzle piece!`}};
+CL.init();
 let KB=LS.get('hl-kbonus',0),BAB=LS.get('hl-babies',[]);
 const famCore=()=>OWN.k.length+BAB.length,famN=()=>famCore()+KGAME;let KLEFT=LS.get('hl-kleft',null);if(typeof KLEFT!=='number'){KLEFT=Math.max(0,Math.floor((st.k||0)/2)+KB-famCore());LS.set('hl-kleft',KLEFT)}const pendingK=()=>Math.max(0,KLEFT);
 const hatchK=shiny=>{const have=OWN.k.map(o=>o.id),nx=STK.k.find(([id])=>!have.includes(id));if(nx){OWN.k.push({id:nx[0],shiny:!!shiny});LS.set('hl-stk',OWN);return {id:nx[0],n:nx[1],shiny:!!shiny,core:true}}const sp=pick(STK.k.filter(([id])=>id!=='baby'));BAB.push(sp[0]);LS.set('hl-babies',BAB);return {id:sp[0],n:'Baby '+sp[1],sp:sp[1],shiny:!!shiny,baby:true}};
@@ -7028,7 +7090,7 @@ const aniN=()=>OWN.a.length+BABA.length;let ALEFT=LS.get('hl-aleft',null);if(typ
 const hatchA=shiny=>{const have=OWN.a.map(o=>o.id),nx=STK.a.find(([id])=>!have.includes(id));if(nx){OWN.a.push({id:nx[0],shiny:!!shiny});LS.set('hl-stk',OWN);return {id:nx[0],n:nx[1],shiny:!!shiny,core:true}}const sp=pick(STK.a);BABA.push(sp[0]);LS.set('hl-ababies',BABA);return {id:sp[0],n:'Baby '+sp[1],sp:sp[1],shiny:!!shiny,baby:true}};
 const hatchNow=(L=lesson==='a'?'a':'k')=>party({kind:'stk',L,title:L==='a'?(pendingA()>1?'Another mystery crate!':'A mystery crate!'):(pendingK()>1?'Another egg is ready!':'Your egg is ready!'),next:null});
 const award=(L,shiny)=>{if(L==='k')return hatchK(shiny);if(L==='a')return hatchA(shiny);const have=OWN[L].map(o=>o.id),nx=STK[L].find(([id])=>!have.includes(id));if(!nx){if(L==='s'){const ns=OWN.s.filter(o=>!o.shiny);if(ns.length){const t=pick(ns);t.shiny=true;LS.set('hl-stk',OWN);paintBook();return {id:t.id,n:SPX[t.id][1],shiny:true,up:true}}return null}if(L==='d'){const ns=OWN.d.filter(o=>!o.shiny);if(ns.length){const t=pick(ns);t.shiny=true;LS.set('hl-stk',OWN);paintBook();return {id:t.id,n:STK.d.find(x=>x[0]===t.id)[1],shiny:true,up:true}}addCoins(25);return {id:'bag',n:'Coin bag',bag:25}}return null}OWN[L].push({id:nx[0],shiny:!!shiny});LS.set('hl-stk',OWN);paintBook();return {id:nx[0],n:nx[1],shiny:!!shiny}};
-const prog=(v,item)=>{const L=lesson;if(!STEPS[L])return;const s=STEPS[L].find(x=>x.v===v);if(!s||!s.t)return;const a=P[L][v]||(P[L][v]=[]);if(a.includes(item))return;const was=a.length>=s.t,pid=pzFor(s),e0=pid?pzEarnedN(pid):0;a.push(item);LS.set('hl-prog',P);paintSP();if(pid&&pzEarnedN(pid)>e0)pzPop(pid);
+const prog=(v,item)=>{const L=lesson;if(!STEPS[L])return;const s=STEPS[L].find(x=>x.v===v);if(!s||!s.t)return;const a=P[L][v]||(P[L][v]=[]);if(!CL.pay(v))return;if(a.includes(item))return;const was=a.length>=s.t,pid=pzFor(s),e0=pid?pzEarnedN(pid):0;a.push(item);LS.set('hl-prog',P);paintSP();CL.won(v);if(pid&&pzEarnedN(pid)>e0)pzPop(pid);
  if(!was&&a.length>=s.t){if(L==='d')addCoins(10);renderNav();setNav();const ll=STEPS[L].filter(x=>x.ls===s.ls),i=ll.indexOf(s);setTimeout(()=>party(pid?{kind:'puz',L,ls:pid,title:`${s.n}: complete!`,next:ll[i+1],coins:L==='d'?10:0}:{kind:'win',L,title:`${s.n}: complete!`,coins:L==='d'?10:0}),900)}};
 const practiceWin=(L,key,shiny)=>{const id=key||('g'+Date.now());if(WINS[L].includes(id)&&!shiny)return;if(!WINS[L].includes(id))WINS[L].push(id);LS.set('hl-wins',WINS);if(L==='d')addCoins(shiny?20:10);renderNav();setNav();setTimeout(()=>party({kind:'win',L,prac:true,title:shiny?'Perfect score!':'Amazing practice!',shiny,coins:L==='d'?(shiny?20:10):0}),1100)};
 /* sounds */
@@ -7349,9 +7411,9 @@ const SOPT=(o,a)=>shuf(o);
 const SQ=(key,items,word='Question')=>{items=nqOv(key,items);const root=$('#sq-'+key);if(!root)return;let i=firstUndone('s',key,items.length),done=false;const star=new Set();items.forEach(it=>{if(!it.t)it.os=it.keep?it.o:shuf(it.o)});
  const sWin=b=>{const it=items[i],fb=root.querySelector('[data-fb]'),ex=root.querySelector('[data-ex]');done=true;good(b,fb,pick(PRAISE.s),!star.has(i)&&!wasDone('s',key,i));star.add(i);prog(key,i);if(it.ex){ex.innerHTML=it.ex;ex.hidden=false}};
  const ck=/-check$/.test(key),nextUndone=()=>{for(let k=1;k<=items.length;k++){const j=(i+k)%items.length;if(!wasDone('s',key,j))return j}return (i+1)%items.length};
- const paint=()=>{const it=items[i];if(ck&&it._miss&&!it.t&&!it.keep){it.os=shuf(it.o);it._miss=0}done=false;root.innerHTML=`<span class="note">${word} ${i+1} of ${items.length}</span><p class="q sq">${it.q}</p>${it.vis?`<div class="qvis">${it.vis}</div>`:''}${it.t?'<div class="nqhost"></div>':`<div class="sopts">${it.os.map((x,j)=>`<button class="opt" data-j="${j}">${x}</button>`).join('')}</div>`}<p class="fb" data-fb aria-live="polite"></p><p class="ex" data-ex hidden></p><div><button class="btn p" data-nx>${ck||i<items.length-1?'Next question':'Back to question 1'}</button></div>`;
+ const paint=()=>{const it=items[i];if(ck&&it._miss&&!it.t&&!it.keep){it.os=shuf(it.o);it._miss=0}done=false;root.innerHTML=`<span class="note">${word} ${i+1} of ${items.length}</span><p class="q sq">${it.q}</p>${it.vis?`<div class="qvis">${it.vis}</div>`:''}${it.t?'<div class="nqhost"></div>':`<div class="sopts">${it.os.map((x,j)=>`<button class="opt" data-j="${j}">${x}</button>`).join('')}</div>`}<p class="fb" data-fb aria-live="polite"></p><p class="ex" data-ex hidden></p><div><button class="btn p" data-nx>${ck||i<items.length-1||!CL.full(key)?'Next question':'Back to question 1'}</button></div>`;
   if(it.t)NQ(root.querySelector('.nqhost'),it,{right:sWin,wrong:m=>bad(root.querySelector('[data-fb]'),m),tip:m=>nqTip(root.querySelector('[data-fb]'),m)})};
- root.onclick=e=>{if(e.target.closest('[data-nx]')){i=ck?nextUndone():(i+1)%items.length;paint();return}if(e.target.closest('.nqhost'))return;const b=e.target.closest('.opt');if(!b||done||b.classList.contains('wrong'))return;const it=items[i],fb=root.querySelector('[data-fb]');
+ root.onclick=e=>{if(e.target.closest('[data-nx]')){i=CL.next('s',key,i,items.length);if(!items[i].t&&!items[i].keep)items[i].os=shuf(items[i].o);paint();return}if(e.target.closest('.nqhost'))return;const b=e.target.closest('.opt');if(!b||done||b.classList.contains('wrong'))return;const it=items[i],fb=root.querySelector('[data-fb]');
   if(it.os[+b.dataset.j]===it.a){b.classList.add('right');sWin(b)}
   else if(ck){b.classList.add('wrong');done=true;it._miss=1;root.querySelectorAll('.sopts .opt').forEach((y,j)=>{if(it.os[j]===it.a)y.classList.add('right')});bad(fb,'Not quite. Here is the right answer. This question will come back later.');const ex=root.querySelector('[data-ex]');if(it.ex){ex.innerHTML=it.ex;ex.hidden=false}}
   else{b.classList.add('wrong');bad(fb,it.hint||pick(OOPS.s))}};
@@ -7359,28 +7421,28 @@ const SQ=(key,items,word='Question')=>{items=nqOv(key,items);const root=$('#sq-'
 /* label a diagram */
 const SLABEL=(key,c)=>{const root=$('#sl-'+key);if(!root)return;let sel=null;const placed=new Set(c.labels.map((l,i)=>wasDone('s',key,i)?i:-1).filter(x=>x>=0));
  const paint=()=>{root.innerHTML=`<div class="lab"><svg class="labsvg" viewBox="${c.vb}" role="img" aria-label="${c.alt}">${c.art}${c.labels.map((l,i)=>{const p=placed.has(i);return `<g class="mk${p?' done':''}" data-k="${i}" tabindex="0" role="button" aria-label="${p?l.n:'Spot '+(i+1)}"><circle cx="${l.x}" cy="${l.y}" r="15"/><text x="${l.x}" y="${l.y+6}" text-anchor="middle">${p?'✓':i+1}</text>${p?`<text class="mlab" x="${l.x+(l.dx||0)}" y="${l.y+(l.dy||-24)}" text-anchor="middle">${l.n}</text>`:''}</g>`}).join('')}</svg><div class="chips">${c.labels.map((l,i)=>placed.has(i)?'':`<button class="chip${sel===i?' on':''}" data-c="${i}">${l.n}</button>`).join('')||'<p class="fact">All labelled. Brilliant!</p>'}</div></div><p class="fb" data-fb aria-live="polite"></p><p class="ex" data-ex hidden></p>`};
- const tryMk=k=>{const fb=root.querySelector('[data-fb]');if(placed.has(k))return;if(sel===null){bad(fb,'First tap a label, then tap a number on the picture.');return}if(sel!==k){bad(fb,c.labels[sel].no||`That's not where the ${c.labels[sel].n.toLowerCase()} goes. Look again!`);return}
-  const L=c.labels[k];placed.add(k);sel=null;paint();const f2=root.querySelector('[data-fb]'),ex=root.querySelector('[data-ex]');good(root.querySelector(`.mk[data-k="${k}"]`),f2,`Yes! That's the ${L.n.toLowerCase()}.`,!wasDone('s',key,k));prog(key,k);if(L.ex){ex.textContent=L.ex;ex.hidden=false}};
+ const tryMk=k=>{const fb=root.querySelector('[data-fb]');if(placed.has(k))return;if(sel===null){badT(fb,'First tap a label, then tap a number on the picture.');return}if(sel!==k){bad(fb,c.labels[sel].no||`That's not where the ${c.labels[sel].n.toLowerCase()} goes. Look again!`);return}
+  const L=c.labels[k];placed.add(k);sel=null;paint();const f2=root.querySelector('[data-fb]'),ex=root.querySelector('[data-ex]');good(root.querySelector(`.mk[data-k="${k}"]`),f2,`Yes! That's the ${L.n.toLowerCase()}.`,!wasDone('s',key,k)&&!CL.of(key).d);prog(key,k);if(!wasDone('s',key,k)&&!CL.full(key)){setTimeout(()=>{placed.delete(k);paint()},1500)}if(L.ex){ex.textContent=L.ex;ex.hidden=false}};
  root.onclick=e=>{const ch=e.target.closest('[data-c]');if(ch){sel=+ch.dataset.c;paint();return}const m=e.target.closest('.mk');if(m)tryMk(+m.dataset.k)};
  root.onkeydown=e=>{const m=e.target.closest('.mk');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tryMk(+m.dataset.k)}};
  paint()};
 /* match pairs */
 const SMATCH=(key,pairs,lh='',rh='')=>{const root=$('#sm-'+key);if(!root)return;let sel=null;const R=shuf(pairs.map((p,i)=>i));const done=new Set(pairs.map((p,i)=>wasDone('s',key,i)?i:-1).filter(x=>x>=0));
  const paint=()=>{root.innerHTML=`<div class="mcols"><div class="mcol">${lh?`<span class="note">${lh}</span>`:''}${pairs.map((p,i)=>`<button class="mbtn${done.has(i)?' ok':''}${sel===i?' on':''}" data-l="${i}"${done.has(i)?' disabled':''}>${p[0]}</button>`).join('')}</div><div class="mcol">${rh?`<span class="note">${rh}</span>`:''}${R.map(i=>`<button class="mbtn r${done.has(i)?' ok':''}" data-r="${i}"${done.has(i)?' disabled':''}>${pairs[i][1]}</button>`).join('')}</div></div><p class="fb" data-fb aria-live="polite"></p><p class="ex" data-ex hidden></p>`};
- root.onclick=e=>{const l=e.target.closest('[data-l]');if(l){sel=+l.dataset.l;paint();return}const r=e.target.closest('[data-r]');if(!r)return;const fb=root.querySelector('[data-fb]');if(sel===null){bad(fb,'First tap something in the left column.');return}const k=+r.dataset.r;
-  if(k!==sel){bad(fb,pairs[sel][3]||'Not a match. Try another one!');return}done.add(k);sel=null;paint();const f2=root.querySelector('[data-fb]');good(root.querySelector(`[data-r="${k}"]`),f2,done.size===pairs.length?'All matched. Amazing!':'A perfect match!',!wasDone('s',key,k));prog(key,k);if(pairs[k][2]){const ex=root.querySelector('[data-ex]');ex.textContent=pairs[k][2];ex.hidden=false}};
+ root.onclick=e=>{const l=e.target.closest('[data-l]');if(l){sel=+l.dataset.l;paint();return}const r=e.target.closest('[data-r]');if(!r)return;const fb=root.querySelector('[data-fb]');if(sel===null){badT(fb,'First tap something in the left column.');return}const k=+r.dataset.r;
+  if(k!==sel){bad(fb,pairs[sel][3]||'Not a match. Try another one!');return}done.add(k);sel=null;paint();const f2=root.querySelector('[data-fb]');good(root.querySelector(`[data-r="${k}"]`),f2,done.size===pairs.length?'All matched. Amazing!':'A perfect match!',!wasDone('s',key,k)&&!CL.of(key).d);prog(key,k);if(!wasDone('s',key,k)&&!CL.full(key)){setTimeout(()=>{done.delete(k);paint()},1500)}if(pairs[k][2]){const ex=root.querySelector('[data-ex]');ex.textContent=pairs[k][2];ex.hidden=false}};
  paint()};
 /* put in order */
 const SORDER=(key,c)=>{const root=$('#so-'+key);if(!root)return;const n=c.items.length;let got=0;while(got<n&&wasDone('s',key,got))got++;const mix=shuf(c.items.map((x,i)=>i));
  const paint=()=>{root.innerHTML=`<div class="ordgot">${Array.from({length:n},(_,k)=>k<got?`<div class="ocardx ok"><b>${k+1}</b>${c.items[k].h}</div>`:`<div class="ocardx empty"><b>${k+1}</b>${k===got?(c.next||'Tap the next one'):''}</div>`).join('')}</div><span class="note">${got<n?(c.pool||'Tap the card that comes next:'):''}</span><div class="ordpool">${mix.filter(i=>i>=got).map(i=>`<button class="opt ocard2" data-o="${i}">${c.items[i].h}</button>`).join('')}</div><p class="fb" data-fb aria-live="polite"></p>${got>=n&&c.done?`<p class="ex">${c.done}</p>`:''}`};
  root.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=+b.dataset.o,fb=root.querySelector('[data-fb]');if(c.onTap)c.onTap(k);
-  if(k!==got){bad(fb,c.items[got].hint||c.wrong||'Not that one yet. Think about what happens next!');return}const st0=!wasDone('s',key,got);prog(key,got);got++;paint();good(root.querySelector('.ordgot .ok:last-child')||root,root.querySelector('[data-fb]'),got>=n?'In the right order. Fantastic!':'Yes, that comes next!',st0)};
+  if(k!==got){bad(fb,c.items[got].hint||c.wrong||'Not that one yet. Think about what happens next!');return}const st0=!wasDone('s',key,got)&&!CL.of(key).d,k0=got;prog(key,got);got++;paint();if(!wasDone('s',key,k0)&&!CL.full(key))setTimeout(()=>{got=Math.min(got,k0);paint()},1500);else if(got<n&&wasDone('s',key,got)){while(got<n&&wasDone('s',key,got))got++;setTimeout(paint,900)}good(root.querySelector('.ordgot .ok:last-child')||root,root.querySelector('[data-fb]'),got>=n?'In the right order. Fantastic!':'Yes, that comes next!',st0)};
  paint()};
 /* sort into bins */
 const SSORT=(key,c)=>{const root=$('#ss-'+key);if(!root)return;let sel=null;const done=new Set(c.items.map((x,i)=>wasDone('s',key,i)?i:-1).filter(x=>x>=0));
  const paint=()=>{root.innerHTML=`<div class="stray">${c.items.map((x,i)=>done.has(i)?'':`<button class="schip${sel===i?' on':''}" data-i="${i}">${x.e?EM(x.e):''}${x.n}</button>`).join('')||'<p class="fact">All sorted. Super scientist!</p>'}</div><div class="sbins2">${c.bins.map(b=>`<button class="sbin" data-b="${b.id}"><span class="sbh">${b.e?EM(b.e):''}${b.n}</span><span class="sbin-in">${c.items.map((x,i)=>done.has(i)&&x.b===b.id?`<span class="sdone">${x.e?EM(x.e):''}${x.n}</span>`:'').join('')}</span></button>`).join('')}</div><p class="fb" data-fb aria-live="polite"></p><p class="ex" data-ex hidden></p>`};
- root.onclick=e=>{const ch=e.target.closest('[data-i]');if(ch){sel=+ch.dataset.i;paint();return}const bin=e.target.closest('[data-b]');if(!bin)return;const fb=root.querySelector('[data-fb]');if(sel===null){bad(fb,'First tap a card, then tap the box where it belongs.');return}const x=c.items[sel];
-  if(x.b!==bin.dataset.b){bad(fb,x.no||'Not that box. Think again!');return}const k=sel;done.add(k);sel=null;paint();good(root.querySelector(`[data-b="${x.b}"]`),root.querySelector('[data-fb]'),done.size===c.items.length?(c.end||'All sorted. Super scientist!'):'Yes!',!wasDone('s',key,k));prog(key,k);if(x.ex){const ex=root.querySelector('[data-ex]');ex.textContent=x.ex;ex.hidden=false}};
+ root.onclick=e=>{const ch=e.target.closest('[data-i]');if(ch){sel=+ch.dataset.i;paint();return}const bin=e.target.closest('[data-b]');if(!bin)return;const fb=root.querySelector('[data-fb]');if(sel===null){badT(fb,'First tap a card, then tap the box where it belongs.');return}const x=c.items[sel];
+  if(x.b!==bin.dataset.b){bad(fb,x.no||'Not that box. Think again!');return}const k=sel;done.add(k);sel=null;paint();good(root.querySelector(`[data-b="${x.b}"]`),root.querySelector('[data-fb]'),done.size===c.items.length?(c.end||'All sorted. Super scientist!'):'Yes!',!wasDone('s',key,k)&&!CL.of(key).d);prog(key,k);if(!wasDone('s',key,k)&&!CL.full(key)){setTimeout(()=>{done.delete(k);paint()},1500)}if(x.ex){const ex=root.querySelector('[data-ex]');ex.textContent=x.ex;ex.hidden=false}};
  paint()};
 /* force arrows */
 const SARROW=(key,scenes)=>{const root=$('#sa-'+key);if(!root)return;let i=firstUndone('s',key,scenes.length),on=new Set();const AR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
@@ -7388,7 +7450,7 @@ const SARROW=(key,scenes)=>{const root=$('#sa-'+key);if(!root)return;let i=first
   const cols=[...new Set(sc.chips.map(c=>c.col))];return `<svg class="arsvg" viewBox="0 0 400 300" role="img" aria-label="${sc.alt}"><defs>${cols.map(c=>`<marker id="ah-${c.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>${g}</svg>`};
  const paint=()=>{const sc=scenes[i];root.innerHTML=`<span class="note">Diagram ${i+1} of ${scenes.length}</span><p class="q sq">${sc.q}</p><div class="arwrap"><div class="arfig">${draw(sc)}</div><div class="archips"><span class="note">Tap the force arrows to add or remove them:</span>${sc.chips.map(c=>`<button class="chip${on.has(c.id)?' on':''}" data-a="${c.id}" aria-pressed="${on.has(c.id)}">${c.n} ${{up:'↑',down:'↓',left:'←',right:'→'}[c.dir]}</button>`).join('')}<div class="row"><button class="btn p" data-chk>Check my diagram</button><button class="btn" data-nx hidden>Next diagram</button></div></div></div><p class="fb" data-fb aria-live="polite"></p><p class="ex" data-ex hidden></p>`};
  root.onclick=e=>{const a=e.target.closest('[data-a]');if(a){const id=a.dataset.a;on.has(id)?on.delete(id):on.add(id);const fbt=root.querySelector('[data-fb]').textContent;paint();return}
-  if(e.target.closest('[data-nx]')){i=(i+1)%scenes.length;on=new Set();paint();return}
+  if(e.target.closest('[data-nx]')){i=CL.next('s',key,i,scenes.length);on=new Set();paint();return}
   if(e.target.closest('[data-chk]')){const sc=scenes[i],fb=root.querySelector('[data-fb]'),want=new Set(sc.ok);const ok=on.size===want.size&&[...on].every(x=>want.has(x));
    if(!ok){const miss=[...want].filter(x=>!on.has(x)).length,extra=[...on].filter(x=>!want.has(x)).length;bad(fb,extra?'One of your arrows is not right. Check its direction or name.':miss?`Not finished: there ${miss>1?'are':'is'} ${miss} more force${miss>1?'s':''} to show.`:'Try again!');return}
    good(root.querySelector('[data-chk]'),fb,'A perfect force diagram!',!wasDone('s',key,i));prog(key,i);const ex=root.querySelector('[data-ex]');ex.textContent=sc.ex;ex.hidden=false;root.querySelector('[data-nx]').hidden=false;root.querySelector('[data-chk]').hidden=true}};
