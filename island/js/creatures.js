@@ -37,6 +37,32 @@ vec3 q=vRest;float pm=0.;float ax=abs(q.x);
   float sk=1.-step(.01,gloss);far*=sk;float mid=clamp(1.6-D*wps*.0019,0.,1.)*sk;if(mid>0.){float brk=smoothstep(.38,.72,vn(q*uPS*.07+11.));vec2 e=cell8(q*uPS*.3+4.);float big=smoothstep(.26,.14,e.x)*smoothstep(.3,.9,vCol.a);float f1=brk*(1.-smoothstep(0.,.3,abs(2.*vn(w*vec3(3.,9.,5.)*(uPS*.045))-1.))),f2=(1.-.6*brk)*(1.-smoothstep(0.,.45,abs(2.*vn(w*vec3(13.,17.,15.)*(uPS*.045)+7.)-1.)));
    col.rgb*=1.-(f1*.17+f2*.1)*mid;col.rgb*=1.+big*.14*mid;hgt+=(big*.9-f1*.7-f2*.28)*mid*(17./wps)*vCol.a;}
   if(far>0.){vec2 c=cell8(q*uPS*vec3(1.,1.,.8));float d=c.y-c.x;col.rgb*=1.-(1.-smoothstep(0.,.22,d))*.26*far;col.rgb*=.93+.14*smoothstep(.1,.5,c.x)*far;hgt+=smoothstep(0.,.4,d)*.34*far*(17./wps);}}
+#elif PAT==13 /* cartoon: crisp painted markings, soft velvet skin. TP adds a fine coat pattern where the paint value is about .65; 1 is a solid marking */
+ {float w=fwidth(vCol.a)*.9+.04;
+  #if TP==0
+  float mk=smoothstep(.5-w,.5+w,vCol.a);
+  #elif TP==6 /* octopus: spots that spread until the whole skin has a new colour */
+  float th=mix(1.1,.07,uPV.x);float mk=smoothstep(th-w-.03,th+w+.03,vCol.a);
+  #elif TP==7 /* clownfish: white bands with a thin black edge */
+  float mk=smoothstep(.5-w,.5+w,vCol.a);col.rgb=mix(col.rgb,vec3(.03,.022,.02),smoothstep(.37-w,.37+w,vCol.a)*step(gloss,.01));
+  #elif TP==8 /* whales: soft spots, and long grooves under the chin */
+  float mk=smoothstep(.5-w,.5+w,vCol.a)*.75;{float an=atan(ax,uPV.x+.15-q.y)/.150,g=abs(fract(an)-.5),e=fwidth(an);float gr=smoothstep(.13+e,.05,g)*smoothstep(uPV.x,uPV.x-.07,q.y)*smoothstep(uPV.y-.1,uPV.y+.15,q.z)*smoothstep(uPV.z+.06,uPV.z-.10,q.z)*smoothstep(.56,.48,ax)*clamp(1.5-e*2.6,0.,1.)*step(gloss,.01);col.rgb*=1.-.34*gr;hgt-=gr*.05;}
+  #else
+  float so=smoothstep(.86-w,.86+w,vCol.a),rg=smoothstep(.38,.5,vCol.a),mk=0.;
+   #if TP==1 /* leopard: broken rings on the body, spots on the legs and head */
+   float big=smoothstep(.62,.74,q.y+.25*smoothstep(.45,.2,abs(q.z+.1)))*step(q.z,.42);vec2 c=cell(q*vec3(10.6,10.6,9.2)+.35*vn(q*13.));float e=fwidth(c.x)+.03;float ring=(1.-smoothstep(.125-e,.125+e,abs(c.x-.315)))*smoothstep(.30,.40,vn(q*21.));vec2 c2=cell(q*14.5);float e2=fwidth(c2.x)+.03;float sp=1.-smoothstep(.31-e2,.31+e2,c2.x);mk=mix(sp,ring,step(.5,big));col.rgb*=mix(1.,.86,(1.-smoothstep(.16,.24,c.x))*step(.5,big)*rg);
+   #elif TP==2 /* giraffe: patches with pale lines between them */
+   vec2 c=cell(q*uPS+.35*vn(q*7.));float d=c.y-c.x,e=fwidth(d)+.02;mk=smoothstep(.115-e,.115+e,d);
+   #elif TP==3 /* zebra: bands round the body, neck, legs and face */
+   float n=(vn(q*5.)-.5)*.6;float sb=(q.z-max(0.,-q.z-.22)*(q.y-uPV.x)*1.5)/.128;float sn=(q.y*.90+q.z*.42)/.108-6.6;float sh=(q.z*.95-q.y*.42)/.088+7.03;float sl=q.y/.092-(q.z>0.?4.4:9.8);float s=mix(sb,mix(sn,sh,smoothstep(uPV.z-.10,uPV.z+.08,q.y)),smoothstep(uPV.y-.13,uPV.y+.11,q.z+.12*(q.y-.95)));s=mix(sl,s,smoothstep(uPV.x-.10,uPV.x+.13,q.y))+n;float f=abs(fract(s)-.5)*2.;float e=fwidth(s)*1.6+.05;mk=smoothstep(.52-e,.52+e,f);
+   #elif TP==4 /* tiger: tapering stripes */
+   float n=vn(vec3(ax*4.,q.y*3.6,q.z*4.2));float s=q.y<.36?q.y/.088+n*.8:q.z/.135+sin(q.y*6.5)*.30+n*1.05;float f=abs(fract(s)-.5)*2.;float th=.66+.16*vn(vec3(ax*5.,q.y*7.,floor(s)*3.1));if(q.y>=.36)th+=.34*smoothstep(.62,.40,q.y);float e=fwidth(s)*1.6+.05;mk=smoothstep(th-e,th+e,f);
+   #elif TP==5 /* spotted deer: small pale spots */
+   vec2 c=cell(q*vec3(8.6,8.6,7.6));float e=fwidth(c.x)+.03;mk=1.-smoothstep(.27-e,.27+e,c.x);
+   #endif
+  mk=max(mk*rg,so);
+  #endif
+  col.rgb=mix(col.rgb,uPC*(.55+.45*clamp(dot(vCol.rgb,vec3(.33))*1.3,0.,1.)),mk*step(gloss,.01));float n0=vn(vRest*vec3(120.,70.,95.)),n1=vn(vRest*vec3(48.,30.,40.)+7.);float nf=clamp(1.5-length(vViewPosition)*.16,0.,1.)*step(gloss,.01);hgt+=(n0*.6+n1*.4)*.035*nf;col.rgb*=1.+(n0-.5)*.09*nf+(n1-.5)*.05*nf;}
 #elif PAT==9 /* tabby */
  {float n=vn(vec3(ax*4.,q.y*4.,q.z*4.));float s=q.z*34.+sin(q.y*14.)*1.+n*4.;if(q.y<uH*.6)s=q.y*52.+n*2.;pm=smoothstep(-.2,.5,sin(s*1.5)-.1)*(.45+.5*vn(q*11.));}
 #endif
@@ -45,8 +71,8 @@ const U0 = {};
 function material(meta, shell) {
   const m = new THREE.MeshStandardMaterial({roughness: .85, metalness: 0, side: shell ? THREE.FrontSide : THREE.DoubleSide});
   const u = m.userData.u = {uH: {value: (meta.H || 1)}, uSc: {value: 1 / meta.sc}, uPC: {value: new THREE.Color(meta.pcol || 0)}, uPS: {value: meta.ps || 9}, uPV: {value: new THREE.Vector3(...(meta.pv || [1, 0, 0]))}, uFur: {value: meta.fur ?? 1}, uL: {value: 0}, uLen: {value: 0}, uTint: {value: new THREE.Color(1, 1, 1)}};
-  if (shell) {m.alphaToCoverage = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor} m.defines = {PAT: meta.pat || 0}; const din = meta.plan === 'dino' || meta.plan === 'flyer'; if (din) m.defines.DINO = 1; if (shell) m.defines.SHELL = 1;
-  m.customProgramCacheKey = () => 'cr' + (meta.pat || 0) + (shell ? 's' : '') + (din ? 'd' : '');
+  if (shell) {m.alphaToCoverage = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor} m.defines = {PAT: meta.pat || 0, TP: meta.tp || 0}; const din = meta.plan === 'dino' || meta.plan === 'flyer'; if (din) m.defines.DINO = 1; if (meta.plan === 'toon') {m.defines.TOON = 1; m.defines.DINO = 1} if (shell) m.defines.SHELL = 1;
+  m.customProgramCacheKey = () => 'cr' + (meta.pat || 0) + (shell ? 's' : '') + (din ? 'd' : '') + (meta.tp || '');
   m.onBeforeCompile = s => {Object.assign(s.uniforms, u);
     s.vertexShader = `attribute vec4 aCol;attribute float aFur;varying vec4 vCol;varying vec3 vRest;varying float vFur;varying vec3 vRN;uniform float uSc,uL,uLen;\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vCol=aCol;vFur=aFur*2.-1.;vRest=position*uSc;vRN=normal;
@@ -69,14 +95,25 @@ function material(meta, shell) {
  #include <aomap_fragment>`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.62,.95,fur),.12,gloss);')
       .replace('#include <normal_fragment_maps>', `{vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp);col.rgb*=1.;float hx=dFdx(hgt)*.028,hy=dFdy(hgt)*.028;float w=clamp(1.6-length(vp)*.045,0.,1.);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);normal=normalize(abs(det)*normal-g*w);}`)
-      .replace('#include <opaque_fragment>', `outgoingLight+=col.rgb*uTint*fur*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*.35;\n#include <opaque_fragment>`)};
+      .replace('#include <opaque_fragment>', `
+#ifdef TOON
+ {float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);outgoingLight+=diffuseColor.rgb*fr*.42*(1.-gloss);if(gloss>.97)outgoingLight=vec3(1.15);}
+#endif
+outgoingLight+=col.rgb*uTint*fur*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*.35;\n#include <opaque_fragment>`)};
   return m;
 }
 const CACHE = new Map(), PACK = new Map(); let packs = null;
 export const usePacks = p => {packs = p};   // the preview keeps several animals in one file
 const file = id => {const n = packs && packs[id]; if (!n) return fetch(`models/${id}.json`).then(r => {if (!r.ok) throw new Error(id + ' ' + r.status); return r.json()}); if (!PACK.has(n)) PACK.set(n, fetch(`packs/${n}.json`).then(r => {if (!r.ok) throw new Error(n + ' ' + r.status); return r.json()})); return PACK.get(n).then(p => p[id])};
+// the small files: points stored as differences and squeezed. The light one has a middle and a far version; the detailed one is fetched when Bolt is near
+async function open2(m, q) {const raw = new Uint8Array(await new Response(new Blob([bin(m.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = m.n, [x, y, z, k] = q; let at = 0; const take = i => raw.subarray(at, at += m.lens[i]), un = v => (v >> 1) ^ -(v & 1);
+  const hi = take(0), lo = take(1), P = new Float32Array(n * 3), O = [x, y, z]; for (let a = 0; a < 3; a++) {let v = 0; for (let i = 0; i < n; i++) {v = v + un(hi[a * n + i] << 8 | lo[a * n + i]) & 65535; P[i * 3 + a] = v * k + O[a]}}
+  const plane = (i, st, T) => {const s = take(i), r = new T(n * st); for (let a = 0; a < st; a++) {let v = 0; for (let j = 0; j < n; j++) {v = v + un(s[a * n + j]) & 255; r[j * st + a] = v}} return r}, N = plane(2, 3, Int8Array), C = plane(3, 4, Uint8Array), S = plane(4, 4, Uint8Array), W = plane(5, 4, Uint8Array), fur = new Uint8Array(n); for (let i = 0; i < n; i++) {fur[i] = S[i * 4 + 3]; S[i * 4 + 3] = 0}
+  const A = {position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(N, 3, true), aCol: new THREE.BufferAttribute(C, 4, true), aFur: new THREE.BufferAttribute(fur, 1, true), skinIndex: new THREE.BufferAttribute(S, 4), skinWeight: new THREE.BufferAttribute(W, 4, true)};
+  return m.tris.map((c, i) => {const b = take(6 + i), I = new Uint16Array(c); let p = 0, top = i ? n : 0; for (let j = 0; j < c; j++) {let d = 0, s = 0, v; do {v = b[p++]; d |= (v & 127) << s; s += 7} while (v > 127); I[j] = top - d; if (!d) top++} const g = new THREE.BufferGeometry(); for (const a in A) g.setAttribute(a, A[a]); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.boundingSphere.radius *= 1.3; return g})}
 export function load(id) {
-  if (!CACHE.has(id)) CACHE.set(id, file(id).then(j => {
+  if (!CACHE.has(id)) CACHE.set(id, file(id).then(async j => {
+    if (j.v === 2) {const [mid, far] = await open2(j.m, j.q); j.geo = [null, mid, far]; j.m = null; j.mat = material(j.meta); j.wait = []; j.full = () => j.fullP ||= file(id + '.hi').then(h => open2(h.m, j.q)).then(([g]) => {j.geo[0] = g; for (const f of j.wait) f(g); j.wait = []}).catch(e => {console.warn('detail', id, e.message); setTimeout(() => {j.fullP = null}, 9000)}); return j}
     const [x, y, z, k] = j.q; j.geo = j.lod.map(l => {const g = new THREE.BufferGeometry(), P = new Uint16Array(bin(l.p)), F = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) {F[i] = P[i] * k + x; F[i + 1] = P[i + 1] * k + y; F[i + 2] = P[i + 2] * k + z}
       const S = new Uint8Array(bin(l.s)), fur = new Uint8Array(l.n); for (let i = 0; i < l.n; i++) {fur[i] = S[i * 4 + 3]; S[i * 4 + 3] = 0}
       g.setAttribute('position', new THREE.BufferAttribute(F, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bin(l.nr)), 3, true)); g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(bin(l.c)), 4, true)); g.setAttribute('aFur', new THREE.BufferAttribute(fur, 1, true));
@@ -89,10 +126,10 @@ export function instance(j) {
   const g = new THREE.Group(), bones = j.bones.map(([n]) => {const b = new THREE.Bone(); b.name = n; return b}), B = {}, rest = {};
   j.bones.forEach(([n, p, x, y, z], i) => {const q = p < 0 ? [0, 0, 0, 0, 0] : j.bones[p]; bones[i].position.set(x - q[2], y - q[3], z - q[4]); B[n] = bones[i]; rest[n] = bones[i].position.clone(); (p < 0 ? g : bones[p]).add(bones[i])});
   g.updateMatrixWorld(true); const sk = new THREE.Skeleton(bones), mk = (geo, mat) => {const m = new THREE.SkinnedMesh(geo, mat); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false; g.add(m); return m};
-  const hi = mk(j.geo[0], j.mat), lo = mk(j.geo[1], j.mat); hi.castShadow = lo.castShadow = hi.receiveShadow = lo.receiveShadow = true; lo.visible = false; let sh = null;
-  return {g, B, rest, hi, lo, meta: j.meta, size: new THREE.Vector3(...j.meta.size),
-    // level 0: detailed with a soft fur edge; 1: detailed; 2: light
-    detail(l) {hi.visible = l < 2; lo.visible = l >= 2; const want = l === 0 && (j.meta.fur || 0) > .5 && !j.meta.nofuzz;
+  const hi = mk(j.geo[0] || j.geo[1], j.mat), lo = mk(j.geo[1], j.mat), far = j.geo[2] ? mk(j.geo[2], j.mat) : null; let full = !!j.geo[0]; if (!full && j.wait) j.wait.push(g => {hi.geometry = g; full = true}); hi.castShadow = lo.castShadow = hi.receiveShadow = lo.receiveShadow = true; lo.visible = false; if (far) {far.visible = false; far.castShadow = far.receiveShadow = true} let sh = null;
+  return {g, B, rest, hi, lo, far, meta: j.meta, need: () => {if (!full && j.full) j.full()}, size: new THREE.Vector3(...j.meta.size),
+    // level 0: detailed with a soft fur edge; 1: detailed; 2: light; 3: far away
+    detail(l) {hi.visible = l < 2; lo.visible = far ? l === 2 : l >= 2; if (far) far.visible = l > 2; const want = l === 0 && (j.meta.fur || 0) > .5 && !j.meta.nofuzz;
       if (want && !sh) {j.shells ||= Array.from({length: SHELLS}, (_, i) => {const m = material(j.meta, true); m.userData.u.uL.value = (i + 1) / SHELLS; m.userData.u.uLen.value = (j.meta.furlen || .035) * j.meta.sc; return m}); sh = j.shells.map(m => {const s = mk(j.geo[0], m); s.receiveShadow = true; return s})}
       if (sh) sh.forEach(s => s.visible = want)}};
 }
