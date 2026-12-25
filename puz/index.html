@@ -14,7 +14,7 @@
 <p id="say" role="status" hidden></p>
 <section id="card" hidden aria-live="polite"></section>
 <div id="load"><b>Getting your puzzle ready…</b></div>
-<script>document.getElementById('bBack').onclick=function(){if(parent!==window&&parent.__puz)parent.__puz.go('back')};setTimeout(function(){var l=document.getElementById('load');if(l&&!l.hidden&&parent!==window&&parent.__puz){l.innerHTML='<div><b>This is taking a long time.</b><button id="bFlat" type="button">Use the flat puzzle</button></div>';document.getElementById('bFlat').onclick=function(){parent.__puz.fail()}}},35000)</script>
+<script>document.getElementById('bBack').onclick=function(){if(parent!==window&&parent.__puz)parent.__puz.go('back')};function flat(t){var l=document.getElementById('load');if(l&&!l.hidden&&parent!==window&&parent.__puz){l.innerHTML='<div><b>'+t+'</b><button id="bFlat" type="button">Use the flat puzzle</button></div>';document.getElementById('bFlat').onclick=function(){parent.__puz.fail()}}}addEventListener('error',function(){flat('The 3D table does not open on this computer.')});setTimeout(function(){flat('This is taking a long time.')},35000)</script>
 <noscript>This page needs JavaScript.</noscript>
 <script type="module" src="js/main.js"></script>
 </body>
