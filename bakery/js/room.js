@@ -42,6 +42,7 @@ export function buildRoom(s, L, NAME) {
   for (const x of [.6, 5.4]) {const w = archWindow(2.3, 2.75); w.position.set(x, 2.05, .02); back.add(w); for (const q of [-1, 1]) {const c = curtain(.75, 3, q); c.position.set(x - q * 1.55, 1.95, .08); back.add(c)} const rod = mesh(back, C(.04, .04, 3.5, 10), gold(), x, 4.98, .16); rod.rotation.z = PI / 2}
   // Dec 25: the post room door (it opens with the Time Travellers lesson)
   s.userData.dRoof = innerDoor(left, 3.9, 'Roof stairs', 0xffd98a);
+  s.userData.dKitch = innerDoor(right, -1.05, 'Big kitchen', 0xffb3cf);
   s.userData.dPost = innerDoor(right, -3.6, 'Post room', 0x9fdcf5);
   // the front door, on the left wall
   const dg = G(); dg.position.set(-1.6, 0, .02); left.add(dg); const fr = archWindow(1.9, 3.3, 1); dg.add(fr); const door = G(); door.position.set(-.93, 0, .08); dg.add(door); s.userData.door = door; const ds = archShape(1.86, 3.26), hole = archShape(1.2, 1.55).getPoints(20).map(p => new THREE.Vector2(p.x, p.y + 1.35)); ds.holes.push(new THREE.Path(hole)); const dm = mesh(door, new THREE.ExtrudeGeometry(ds, {depth: .07, bevelSize: .015, bevelThickness: .015, bevelSegments: 2, curveSegments: 20}), PK(), .93, 0, 0); mesh(door, new THREE.ShapeGeometry(new THREE.Shape(hole)), GLS, .93, 0, .04); mesh(door, rbox(1.25, .75, .05, .1), LP(), .93, .72, .08); mesh(door, S(.075, 18, 12), gold(), 1.68, 1.25, .16); const hb = mesh(door, heartGeo(.17, .05), W(), .93, .74, .14);
