@@ -4,6 +4,7 @@ import {THREE, $, clamp, lerp, tone, noise, sfx, confetti, mesh, tex} from './co
 import {G, S, C, V, PI, lathe, surf, rbox, heartGeo, starGeo, paint, gold, glow, weld} from './kit.js';
 import {makeWall, makeFloor, innerDoor, archWindow, curtain, std, W, plant} from './room.js';
 import {okR} from './orders.js';
+import {buildVan} from './van.js';
 // d: minutes ahead of Colombo in December. z: the real time zone, for the clocks on the wall
 const CITY = [['Colombo', 0, 'Asia/Colombo', 0xe64980, 6.9, 79.9], ['London', -330, 'Europe/London', 0x2f9e44, 51.5, -.1], ['New York', -630, 'America/New_York', 0xe8590c, 40.7, -74], ['Tokyo', 210, 'Asia/Tokyo', 0x7048e8, 35.7, 139.7], ['Sydney', 330, 'Australia/Sydney', 0x1c7ed6, -33.9, 151.2]];
 const FR = {London: ['🦊', 'Freya Fox', [['🎡', 'Big wheel'], ['☂️', 'Rainy day'], ['🚌', 'Red bus']]], 'New York': ['🐿️', 'Sam Squirrel', [['🗽', 'Statue'], ['🌉', 'Bridge at night'], ['🍎', 'Big apple']]], Tokyo: ['🐼', 'Pippa Panda', [['🗻', 'Snowy mountain'], ['🌸', 'Blossom'], ['🚄', 'Fast train']]], Sydney: ['🐨', 'Koko Koala', [['🦘', 'Kangaroo'], ['🏖️', 'Beach'], ['🦜', 'Parrot']]]};
@@ -33,7 +34,7 @@ export function buildPost(s, L) {
   // a dotted line from Colombo to each friend
   for (const n in FR) {const a = u.pins.Colombo.position, b = u.pins[n].position, cu = new THREE.QuadraticBezierCurve3(a, V((a.x + b.x) / 2, Math.max(a.y, b.y) + .5, .12), b); for (let i = 1; i < 16; i++) mesh(mp, S(.018, 8, 6), paint(0xffffff, .4), ...cu.getPoint(i / 16).toArray()).castShadow = false}
   u.clocks = CITY.map(([n, , z, c], i) => {const k = wallClock(n, c); k.position.set((i - 2) * 1.36, 4.62, .02); back.add(k); k.z = z; return k});
-  for (const q of [-1, 1]) {const a = archWindow(1.7, 2.5); a.position.set(q * 5.5, 1.95, .02); back.add(a); for (const e of [-1, 1]) {const c = curtain(.55, 2.7, e); c.position.set(q * 5.5 - e * 1.18, 1.9, .08); back.add(c)}}
+  for (const q of [-1, 1]) {const a = archWindow(1.7, 2.5); a.position.set(q * 5.5, 1.95, .02); back.add(a); if (q < 0) (u.winL ||= []).push(a); for (const e of [-1, 1]) {const c = curtain(.55, 2.7, e); c.position.set(q * 5.5 - e * 1.18, 1.9, .08); back.add(c); if (q < 0) u.winL.push(c)}}
   // the packing table: globe, scales, stamps and a phone with a screen
   const tb = G(); tb.position.set(0, 0, -.6); s.add(tb); mesh(tb, rbox(3.9, .12, 1.5, .05), paint(0xffffff, .3), 0, .98, 0); for (let i = 0; i < 6; i++) mesh(tb, rbox(.6, .85, .08, .03), paint(i % 2 ? 0xffc4d8 : 0xc9b3ff, .5), -1.6 + i * .64, .5, .62); mesh(tb, rbox(3.7, .86, 1.2, .05), paint(0xffe9f2, .6), 0, .5, 0); for (let i = 0; i < 6; i++) mesh(tb, heartGeo(.09, .03), gold(), -1.6 + i * .64, .55, .68); weld(tb);
   const gl = G(); gl.position.set(-1.3, 1.04, 0); tb.add(gl); mesh(gl, lathe([[0, 0], [.26, 0], [.26, .05], [.06, .1], [.05, .2], [0, .2]], 26), gold()); const ar = mesh(gl, new THREE.TorusGeometry(.46, .025, 8, 40, PI), gold(), 0, .62, 0); ar.rotation.z = -PI / 2 - .3; const e = u.globe = mesh(gl, S(.4, 40, 28), mt, 0, .62, 0); e.userData.keep = 1; e.rotation.z = -.3;
@@ -45,8 +46,8 @@ export function buildPost(s, L) {
   const rw = G(); s.add(rw); mesh(rw, rbox(6.4, .05, 2.2, .02), paint(0x9fdcff, .7), 4.2, .025, 2.6); for (let i = 0; i < 6; i++) mesh(rw, rbox(.6, .06, .16, .02), paint(0xffffff, .5), 1.7 + i * 1, .03, 2.6); for (const z of [1.45, 3.75]) for (let i = 0; i < 8; i++) mesh(rw, S(.07, 12, 9), new THREE.MeshBasicMaterial({color: [0xffd43b, 0xff8cba][i % 2], toneMapped: false}), 1.2 + i * .85, .09, z); weld(rw); const big = archWindow(3, 3.6, 1); big.position.set(2.6, .05, .02); right.add(big);
   const pn = u.plane = plane(); s.add(pn); pn.position.set(2.6, .62, 2.6); mesh(s, C(.05, .05, .2, 10), W(), 2.6, .15, 2.6);
   const alb = G(); alb.position.set(5.9, 0, -4.9); s.add(alb); mesh(alb, rbox(1.5, 1, .8, .06), paint(0xc9b3ff, .5), 0, .5, 0); const bk = mesh(alb, rbox(1.1, .1, .75, .03), paint(0xe64980, .4), 0, 1.06, .02); bk.rotation.x = .25; mesh(alb, starGeo(.16, .05), gold(), 0, 1.16, .02).rotation.x = -PI / 2 + .25; weld(alb); const p = plant(.9); p.position.set(-6.9, 0, 5); s.add(p); const q = plant(.8); q.position.set(7.1, 0, -2.8); s.add(q);
-  w.forEach(g => weld(g.trim)); u.walls = w}
-export const POST = {n: 'Post room', e: '✈️', X: 8, Z: 6, fixed: [[-2.1, -1.5, 2.1, .25], [-8, -4.8, -7, -1.2], [5, -5.4, 6.8, -4.4], [1, 1.4, 8, 3.8]], keep: [[-8, 2.6, -6.4, 4.6], [-1.6, .25, 1.6, 1.6]], in: [-6.9, 3.6, PI / 2], out: [-7.4, 3.6], door: ['shop', 8.4, -3.6], paper: 'lilac', floor: 'heart', items: []};
+  buildVan(s, u); w.forEach(g => weld(g.trim)); u.walls = w}
+export const POST = {n: 'Post room', e: '✈️', X: 8, Z: 6, fixed: [[-2.1, -1.5, 2.1, .25], [-8, -4.8, -7, -1.2], [5, -5.4, 6.8, -4.4], [1, 1.4, 8, 3.8], [-6.3, -6, -1.85, -2.95]], keep: [[-8, 2.6, -6.4, 4.6], [-1.6, .25, 1.6, 1.6]], in: [-6.9, 3.6, PI / 2], out: [-7.4, 3.6], door: ['shop', 8.4, -3.6], paper: 'lilac', floor: 'heart', items: []};
 /* ---------- sending a cake ---------- */
 export function post(E) {
   const {D, RM, me, OUT, hud, panel, closeP, talk, save, esc} = E; D.stamps ||= []; const P = {st: 0, fly: 0}; E.PO = P; const has = id => D.stamps.includes(id), u = () => RM.post.g.userData;
