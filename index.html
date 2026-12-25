@@ -1039,7 +1039,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div>
       <h1>Hello! I'm Sprinkles, the kitten baker.</h1>
       <p>Bakers need to measure things exactly. Today you'll find out about a tiny dot that helps us do that: the <strong>decimal point</strong>.</p>
-      <div class="row"><a class="btn p" href="#tenths">Start the lesson</a><a class="btn" href="#practice">Go to the practice zone</a></div>
+      <div class="row"><a class="btn p" href="#tenths">Start the lesson</a><a class="btn" href="#dec-lab">Decimal kitchen</a><a class="btn" href="#practice">Go to the practice zone</a></div>
     </div>
   </div>
   <h2 class="f" style="font-size:26px">Today's recipe</h2>
@@ -1049,6 +1049,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <li><a href="#place-value"><b>Step 3 · Place value</b>Build numbers on the cupcake chart</a></li>
     <li><a href="#compare"><b>Step 4 · Comparing</b>Which cake is heavier?</a></li>
     <li><a href="#add-subtract"><b>Step 5 · Add and subtract</b>Recipe maths with the dots lined up</a></li>
+    <li><a href="#dec-lab"><b>Decimal kitchen</b>Cut, weigh and pour tenths in 3D</a></li>
     <li><a href="#quick-check"><b>Step 6 · Quick check</b>Four questions to show what you know</a></li>
   </ol>
 </section>
@@ -1198,7 +1199,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div style="display:grid;gap:12px;justify-items:center"><div class="colsum" id="aCols" aria-label="Column method"></div><button class="btn" id="aNext">Next problem</button></div>
   </div>
   <div class="key"><b>Remember</b><br>Estimate first, so you know about how big the answer should be. Line up the dots. Start from the right. If a column adds up to 10 or more, carry 1 to the next column on the left.</div>
-  <div class="navrow"><a class="btn" href="#compare">Back</a><a class="btn p" href="#quick-check">Next: quick check</a></div>
+  <div class="navrow"><a class="btn" href="#compare">Back</a><a class="btn p" href="#dec-lab">Next: Decimal kitchen</a><a class="btn" href="#quick-check">Quick check</a></div>
 </section>
 
 <style>
@@ -1206,6 +1207,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .qin{font:600 24px Fredoka,sans-serif;width:160px;height:54px;border-radius:14px;border:2px solid var(--line);padding:0 14px;background:var(--card);color:var(--ink)}
 .opts.sm{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
 </style>
+<section class="view" data-view="dec-lab" data-lesson="d" data-ls="d1" hidden aria-label="Decimal kitchen">
+  <h2>Decimal kitchen</h2>
+  <p>This computer cannot show the 3D kitchen. Please try it on another computer.</p>
+  <div class="navrow"><a class="btn" href="#start">Back to the lesson</a><a class="btn p" href="#quick-check">Next: quick check</a></div>
+</section>
 <section class="view" data-view="quick-check" data-lesson="d" data-ls="d1" hidden aria-label="Step 6, quick check">
   <h2>Step 6 · Quick check</h2>
   <div class="say"><svg viewBox="0 0 200 230" aria-hidden="true"><use href="#kitty" width="200" height="230"/></svg><p>Four questions to show what you learned today. Answer them all, then press <strong>Check my answers</strong>.</p></div>
@@ -6137,11 +6143,11 @@ const BW=(()=>{let fr=null,old=false,show=null;
  return {open,stop,drop(){if(fr&&api.paused){fr.remove();fr=null;show=null}}}})();
 window.__BW=BW;
 /* Science labs, Dec 24: labs/index.html opens over the whole window. Stars are saved in hl-labs ("lab-mission" -> 1); 3 stars tick the lab off on the trail. */
-const LABS=(()=>{let fr=null;const V={'sfo-lab':'forces','mg-lab':'magnets','fdp-lab':'cake','hq-lab':'shares','bw-lab':'body','ag-lab':'groups','rk-lab':'rocks','swa-lab':'mix'},get=()=>{const o=LS.get('hl-labs',{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}};
- const stars=id=>Object.keys(get()).filter(k=>k.startsWith(id+'-')).map(k=>k.slice(id.length+1));const NX={'mg-lab':'mg-test','bw-lab':'bw-teeth','ag-lab':'ag-boss','rk-lab':'rk-boss','swa-lab':'swa-check'};let home=()=>'sfo-start';
+const LABS=(()=>{let fr=null;const V={'sfo-lab':'forces','mg-lab':'magnets','fdp-lab':'cake','hq-lab':'shares','bw-lab':'body','ag-lab':'groups','rk-lab':'rocks','swa-lab':'mix','dec-lab':'dec'},get=()=>{const o=LS.get('hl-labs',{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}};
+ const stars=id=>Object.keys(get()).filter(k=>k.startsWith(id+'-')).map(k=>k.slice(id.length+1));const NX={'mg-lab':'mg-test','bw-lab':'bw-teeth','ag-lab':'ag-boss','rk-lab':'rk-boss','swa-lab':'swa-check','dec-lab':'quick-check'};let home=()=>'sfo-start';
  window.__labs={stars,knows:v=>{try{return lrnRule(v)}catch(e){return true}},next:r=>window.__lrnNext(r),go:v=>{location.hash=v},win:(id,m)=>{const o=get();if(o[id+'-'+m])return;o[id+'-'+m]=1;LS.set('hl-labs',o);addStar();renderNav()},sound:()=>sound,setSound:v=>{if(v!==sound){sound=v;paintSnd();try{KV.setItem('hl-sound',v?'on':'off')}catch(e){}}},back:()=>{location.hash=home()}};
  const stop=()=>{if(fr){fr.remove();fr=null;document.body.classList.remove('labon')}};
- const open=v=>{const id=V[v];if(!id){stop();return}let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}if(!ok){stop();return}if(fr&&fr.dataset.id===id)return;stop();home=()=>stars(id).length>=3&&NX[v]||v.replace('-lab','-start');document.body.classList.add('labon');fr=document.createElement('iframe');fr.dataset.id=id;fr.className='labfr';fr.title={forces:'Forces lab',magnets:'Magnet playground',cake:'Cake lab',shares:'Fair shares',body:'Body explorer',groups:'Animal lab',rocks:'Rock and fossil lab',mix:'Separating lab'}[id];fr.allow='autoplay; fullscreen';fr.src='labs/index.html#'+id;document.body.append(fr);fr.onload=()=>{try{fr.focus({preventScroll:true})}catch(e){}}};
+ const open=v=>{const id=V[v];if(!id){stop();return}let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}if(!ok){stop();return}if(fr&&fr.dataset.id===id)return;stop();home=()=>stars(id).length>=3&&NX[v]||(v==='dec-lab'?'start':v.replace('-lab','-start'));document.body.classList.add('labon');fr=document.createElement('iframe');fr.dataset.id=id;fr.className='labfr';fr.title={forces:'Forces lab',magnets:'Magnet playground',cake:'Cake lab',shares:'Fair shares',body:'Body explorer',groups:'Animal lab',rocks:'Rock and fossil lab',mix:'Separating lab',dec:'Decimal kitchen'}[id];fr.allow='autoplay; fullscreen';fr.src='labs/index.html#'+id;document.body.append(fr);fr.onload=()=>{try{fr.focus({preventScroll:true})}catch(e){}}};
  return {open,stop,stars}})();
 window.__B3={B3MOD,b3k};
 
@@ -6896,7 +6902,7 @@ const STEPS={s:[{v:'sfl-start',n:'Start',ls:'s1'},
  {v:'sso-check',n:'Quick check',t:5,u:'questions',ls:'s4'},
  {v:'sso-quiz',n:'Mission quiz',prac:1,pk:'sq-s4',ls:'s4'},
  {v:'space',n:'Mission control',fam:1,ls:'*'}],
- d:[{v:'start',n:'Start',ls:'d1'},{v:'tenths',n:'Tenths',t:4,u:'missions',ls:'d1'},{v:'hundredths',n:'Hundredths',t:4,u:'missions',ls:'d1'},{v:'place-value',n:'Place value',t:4,u:'missions',ls:'d1'},{v:'compare',n:'Comparing',t:6,u:'rounds',ls:'d1'},{v:'add-subtract',n:'Add & subtract',t:6,u:'problems',ls:'d1'},{v:'quick-check',n:'Quick check',t:1,ls:'d1'},{v:'practice',n:'Practice',prac:1,pk:'l',ls:'d1'},
+ d:[{v:'start',n:'Start',ls:'d1'},{v:'tenths',n:'Tenths',t:4,u:'missions',ls:'d1'},{v:'hundredths',n:'Hundredths',t:4,u:'missions',ls:'d1'},{v:'place-value',n:'Place value',t:4,u:'missions',ls:'d1'},{v:'compare',n:'Comparing',t:6,u:'rounds',ls:'d1'},{v:'add-subtract',n:'Add & subtract',t:6,u:'problems',ls:'d1'},{v:'dec-lab',n:'Decimal kitchen',prac:1,lab:'dec',ls:'d1'},{v:'quick-check',n:'Quick check',t:1,ls:'d1'},{v:'practice',n:'Practice',prac:1,pk:'l',ls:'d1'},
  {v:'fdp-start',n:'Start',ls:'d2'},{v:'fdp-percent',n:'Per cent',t:4,u:'missions',ls:'d2'},{v:'fdp-match',n:'Match them',t:5,u:'sets matched',ls:'d2'},{v:'fdp-shapes',n:'Ice the cake',t:5,u:'cakes',ls:'d2'},{v:'fdp-compare',n:'Comparing',t:6,u:'rounds',ls:'d2'},{v:'fdp-check',n:'Quick check',t:1,ls:'d2'},{v:'fdp-lab',n:'Cake lab',prac:1,lab:'cake',ls:'d2'},{v:'fdp-practice',n:'Practice',prac:1,pk:'fdp-',ls:'d2'},
  {v:'ang-start',n:'Start',ls:'d3'},{v:'ang-make',n:'Make angles',t:5,u:'missions',ls:'d3'},{v:'ang-sort',n:'Name them',t:8,u:'angles named',ls:'d3'},{v:'ang-estimate',n:'Estimate',t:6,u:'rounds',ls:'d3'},{v:'ang-line',n:'Straight line',t:6,u:'missing angles',ls:'d3'},{v:'ang-check',n:'Quick check',t:1,ls:'d3'},{v:'ang-practice',n:'Practice',prac:1,pk:'ang-',ls:'d3'}],
  k:[{v:'dino-start',n:'Start',ls:'k1'},{v:'dino-meet',n:'Meet shapes',t:4,u:'shapes met',ls:'k1'},{v:'dino-sides',n:'Count sides',t:5,u:'shapes counted',ls:'k1'},{v:'dino-sort',n:'Sort',t:1,ls:'k1'},{v:'dino-hunt',n:'Shape hunt',t:4,u:'hunts',ls:'k1'},{v:'dino-check',n:'Quick check',t:1,ls:'k1'},{v:'dino-practice',n:'Egg game',prac:1,pk:'g',ls:'k1'},{v:'shape-blocks',n:'Block world',prac:1,pk:'bmshape-',ls:'k1'},
