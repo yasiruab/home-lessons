@@ -82,7 +82,7 @@ function material(meta, shell) {
        transformed+=normal*uL*uLen*clamp(vFur,0.,1.);transformed.y-=uL*uL*uLen*.45*clamp(vFur,0.,1.);
       #endif`);
     s.fragmentShader = `varying vec4 vCol;varying vec3 vRest;varying float vFur;varying vec3 vRN;uniform float uH,uPS,uFur,uL,uSc;uniform vec3 uPV;uniform vec3 uPC,uTint;\n${NOISE}\n` + s.fragmentShader
-      .replace('#include <color_fragment>', `vec4 col=vec4(pow(vCol.rgb,vec3(2.2)),1.);float hgt=0.,shA=1.;float fur=clamp(vFur,0.,1.)*uFur;float gloss=clamp(-vFur,0.,1.);
+      .replace('#include <color_fragment>', `vec4 col=vec4(pow(max(vCol.rgb,vec3(0.)),vec3(2.2)),1.);float hgt=0.,shA=1.;float fur=clamp(vFur,0.,1.)*uFur;float gloss=clamp(-vFur,0.,1.);
        ${PATTERN}
        col.rgb*=mix(1.25,1.,smoothstep(0.,.4,fur+gloss));
        col.rgb+=vec3(.011,.0105,.0115)*fur;vec3 N0=normalize(vRN);vec3 fl=vec3(0.,-.55,-1.);fl=normalize(fl-N0*dot(fl,N0)+1e-4);vec3 cr=cross(N0,fl);float st=0.;

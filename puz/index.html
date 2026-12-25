@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My living puzzle</title>
+<link rel="stylesheet" href="puz.css">
+<script>window.__isle="../island/"</script>
+<script type="importmap">{"imports":{"three":"../island/js/three.module.min.js","three/addons/":"../island/js/addons/","isle/":"../island/js/","bakery/":"../bakery/js/","../bakery/js/common.js":"./js/light.js","../rocket/js/common.js":"./js/light.js","rocket/":"../rocket/js/","../labs/js/common.js":"./js/light.js"}}</script>
+</head>
+<body class="play">
+<canvas id="c" tabindex="0" aria-label="A table with a picture puzzle. Use the arrow keys and Enter to play with the keyboard."></canvas>
+<header id="top"><button id="bBack" type="button">⬅ Back</button><span id="bar" hidden></span><span class="sp"></span><button id="bPeek" type="button" hidden>👀 Hold to peek</button><button id="bHint" type="button" hidden>💡 Help me</button><button id="bSnd" class="ic" type="button" aria-label="Sound on">🔊</button></header>
+<p id="say" role="status" hidden></p>
+<section id="card" hidden aria-live="polite"></section>
+<div id="load"><b>Getting your puzzle ready…</b></div>
+<script>document.getElementById('bBack').onclick=function(){if(parent!==window&&parent.__puz)parent.__puz.go('back')};setTimeout(function(){var l=document.getElementById('load');if(l&&!l.hidden&&parent!==window&&parent.__puz){l.innerHTML='<div><b>This is taking a long time.</b><button id="bFlat" type="button">Use the flat puzzle</button></div>';document.getElementById('bFlat').onclick=function(){parent.__puz.fail()}}},35000)</script>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

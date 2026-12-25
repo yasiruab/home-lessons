@@ -1,0 +1,24 @@
+// The picture for Rivithma's puzzle: Sprinkles at a garden party, with a big cake, balloons and flags.
+import * as THREE from 'three';
+import {sprinkles} from './actor.js';
+import {makeCake, TREATS} from 'bakery/sweets.js';
+import {weld} from 'bakery/kit.js';
+const PI = Math.PI, TAU = PI * 2, C = h => new THREE.Color(h);
+const COLS = [0xff6b9d, 0xffd43b, 0x9775fa, 0x4dabf7, 0x63e6be, 0xff922b];
+export function party(G, y, P, {plant, cloud, balloon, mesh, std}) {
+  plant(G, [['oak', -4.6, -9.5, 1.05, 0, 'pink'], ['oak', 4.9, -8.6, 1.0, 1, 'pink'], ['oak', -9.5, -14, 1.3, 2, 'pink'], ['oak', 9.5, -15, 1.3, 1, 'pink'], ['oak', 1, -18, 1.4, 2, 'pink'], ['bush', -2.6, -4.6, .55, 1], ['bush', 2.95, -4.7, .6, 3]], y);
+  cloud(G, -4, 8.5, -34, 1.3, 0xffe9f4); cloud(G, 7, 10, -40, 1.4, 0xffe9f4);
+  // a white fence
+  const w = std(0xffffff, {roughness: .5}), rail = new THREE.BoxGeometry(14, .09, .05), post = new THREE.BoxGeometry(.13, .78, .05), tip = new THREE.ConeGeometry(.092, .12, 4).rotateY(PI / 4); const f = new THREE.Group(); f.position.set(0, 0, -5.4); G.add(f); for (const h of [.28, .58]) mesh(f, rail, w, 0, h, -.05); for (let i = -20; i <= 20; i++) {mesh(f, post, w, i * .34, .4, 0); const t = mesh(f, tip, w, i * .34, .845, 0); t.scale.z = .5} weld(f);
+  // a round table with a cloth, the cake and small cakes
+  const t = new THREE.Group(); t.position.set(1.12, 0, -2.75); G.add(t); const cl = new THREE.LatheGeometry([[0, .74], [.80, .74], [.83, .72], [.86, .60], [.93, .10], [.94, .08]].map(p => new THREE.Vector2(...p)), 72), q = cl.attributes.position, K = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) {const x = q.getX(i), z = q.getZ(i), h = q.getY(i), a = Math.atan2(z, x), k = 1 + Math.max(0, .72 - h) * .10 * Math.sin(a * 14); q.setX(i, x * k); q.setZ(i, z * k); const c = h < .17 ? C(0xffffff) : C(0xff9cc4); K.set([c.r, c.g, c.b], i * 3)} cl.setAttribute('color', new THREE.BufferAttribute(K, 3)); cl.computeVertexNormals(); mesh(t, cl, std(0xffffff, {vertexColors: true, side: THREE.DoubleSide, roughness: .8}));
+  const top = (r, n, k, h, c0 = 0) => Array.from({length: n}, (_, i) => {const a = i / n * TAU + .2; return [k, Math.cos(a) * r, h, Math.sin(a) * r, 0, 1, 0, i + c0]});
+  const cake = makeCake({fl: 'straw', tiers: 3, icing: 'pink', tops: [...top(.80, 11, 'swirl', .58), ...top(.52, 8, 'berry', 1.08), ...top(.28, 5, 'candle', 1.52)]}, true); cake.scale.setScalar(.52); cake.position.set(-.05, .74, 0); t.add(cake); const flames = []; cake.traverse(o => {if (o.fl) flames.push(o)}); cake.traverse(o => {if (o.isSprite) o.userData.keep = 1}); weld(cake);
+  for (const [id, x, z] of [['cupcake', .56, .30], ['donut', .20, .62], ['cupcake', -.46, .56], ['macarons', .66, -.12]]) {const m = TREATS[id] && (TREATS[id].make || TREATS[id])(); if (m && m.isObject3D) {m.scale.setScalar(.62); m.position.set(x, .74, z); t.add(weld(m))}}
+  // flags on a string between the trees
+  const str = [], fl = []; for (let i = 0; i <= 18; i++) {const k = i / 18, x = -4.4 + 8.8 * k, h = 3.25 - Math.sin(k * PI) * .55 + (k - .5) * .1; str.push(new THREE.Vector3(x, h, -6.2)); if (i % 1 === 0 && i < 18) fl.push([x + .24, 3.25 - Math.sin((k + .027) * PI) * .55, i])} mesh(G, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(str), 60, .012, 5), w); const tri = new THREE.Shape(); tri.moveTo(-.17, 0); tri.lineTo(.17, 0); tri.lineTo(0, -.36); tri.closePath(); const tg = new THREE.ShapeGeometry(tri), flags = fl.map(([x, h, i]) => {const m = mesh(G, tg, std(COLS[i % 6], {side: THREE.DoubleSide}), x, h, -6.2); m.userData.k = i; return m});
+  // party balloons
+  const bl = [[-1.95, 1.75, -3.2, 0], [-2.3, 2.15, -3.6, 3], [-1.62, 2.25, -3.5, 1], [2.35, 2.05, -3.8, 2], [2.68, 1.6, -3.5, 4]].map(([x, h, z, c], i) => {const g = new THREE.Group(), m = mesh(g, new THREE.SphereGeometry(.24, 26, 20), std(COLS[c], {roughness: .16})); m.scale.y = 1.18; mesh(g, new THREE.ConeGeometry(.04, .06, 8), m.material, 0, -.30, 0); mesh(g, new THREE.CylinderGeometry(.005, .005, h - .3, 4), w, 0, -.3 - (h - .3) / 2, 0); g.position.set(x, h, z); g.userData = {k: i, h}; G.add(g); return g});
+  const air = balloon(0x9775fa, 0xffc9dd); air.scale.setScalar(.6); air.position.set(2.1, 4.6, -15); G.add(air);
+  P.tick = (P, T) => {flames.forEach((o, i) => {o.fl.scale.y = 1.6 + Math.sin(T * 13 + i * 2) * .35}); flags.forEach(m => {m.rotation.x = Math.sin(T * 2 + m.userData.k * .8) * .22}); bl.forEach(g => {g.rotation.z = Math.sin(T * 1.1 + g.userData.k) * .05; g.rotation.x = Math.cos(T * .9 + g.userData.k * 2) * .04}); air.position.y = 4.6 + Math.sin(T * .5) * .2};
+  return sprinkles(G, P, {style: 'twirl', c1: 'sky', c2: 'white', pat: 'dots', shoes: 'pump', sc: 'pink', hat: 'chef', hc: 'pink', bow: 'bow', bc: 'pink', face: 'none', fc: 'pink', neck: 'pearls', nc: 'pink', hold: 'none', oc: 'pink', back: 'none', wc: 'lilac'})}

@@ -8,7 +8,7 @@ export const WATER = {top: 0x9ff0f4, hor: 0x3fb2d4, bot: 0x2f98bf};
 // the middle is flat, so nobody stands in a hole; soft dunes and low hills begin further out
 // On the island the real sea floor is used: o.floor gives its height, o.top the surface, o.F the way to the shore, and o.open keeps lanes free
 export function makeDeep(S, o = {}) {
-  const G = new THREE.Group(), R = rng(31), T = {value: 0}; G.visible = false;
+  const G = new THREE.Group(), R = rng(o.seed || 31), T = {value: 0}; G.visible = false;
   const hill = (x, z) => {const u = x - S.x, v = z - S.z, d = Math.hypot(u, v), k = sm(8, 22, d); return k * (.5 * Math.sin(u * .19 + 1) * Math.cos(v * .16) + .22 * Math.sin(u * .43 + v * .31)) + 5.5 * sm(30, 70, d) * (.5 + .5 * Math.sin(Math.atan2(v, u) * 5 + 1))}, floorY = o.floor || hill, Y0 = o.floor ? o.floor(S.x, S.z) : 0, TOP = o.top ?? 1e9, deepAt = (x, z) => TOP - floorY(x, z);
   {const g = new THREE.PlaneGeometry(170, 170, 110, 110); g.rotateX(-PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, floorY(p.getX(i) + S.x, p.getZ(i) + S.z) + (o.floor ? .05 : 0)); g.computeVertexNormals(); const m = new THREE.MeshStandardMaterial({color: 0xf0dcae, roughness: 1}); m.onBeforeCompile = s => {s.uniforms.uT = T; s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;'); s.fragmentShader = 'uniform float uT;varying vec3 vW;\n' + NOISE + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
