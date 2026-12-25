@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bolt's Photo Safari</title>
+<link rel="stylesheet" href="../labs/fonts.css">
+<link rel="stylesheet" href="safari.css">
+<script>window.__isle="../island/"</script>
+<script type="importmap">{"imports":{"three":"../island/js/three.module.min.js","three/addons/":"../island/js/addons/","isle/":"../island/js/"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="A 3D safari park with Bolt the robot and his animal friends"></canvas>
+<header id="top"><button id="bMap" type="button">🖼️ My album</button><b id="title"></b><div id="meter" role="img"></div><span class="sp"></span><button id="bLearn" type="button" hidden>💡 Show me again</button><button id="bSnd" class="ic" type="button" aria-label="Sound on">🔊</button></header>
+<div id="iris" hidden></div><div id="finder" hidden><i></i></div><div id="flash"></div><div id="time" hidden><i></i></div>
+<p id="fb" role="status" hidden></p>
+<section id="dock" hidden aria-live="polite"><div id="q"><button id="read" class="ic" type="button" aria-label="Read to me">🔊</button><p id="qt"></p></div><div id="ctl"></div></section>
+<section id="mapv" hidden aria-label="My photo album"></section>
+<div id="veil"></div>
+<div id="load">Bolt is starting the safari car…</div>
+<noscript>This lesson needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -59,6 +59,8 @@ vec3 q=vRest;float pm=0.;float ax=abs(q.x);
    float n=vn(vec3(ax*4.,q.y*3.6,q.z*4.2));float s=q.y<.36?q.y/.088+n*.8:q.z/.135+sin(q.y*6.5)*.30+n*1.05;float f=abs(fract(s)-.5)*2.;float th=.66+.16*vn(vec3(ax*5.,q.y*7.,floor(s)*3.1));if(q.y>=.36)th+=.34*smoothstep(.62,.40,q.y);float e=fwidth(s)*1.6+.05;mk=smoothstep(th-e,th+e,f);
    #elif TP==5 /* spotted deer: small pale spots */
    vec2 c=cell(q*vec3(8.6,8.6,7.6));float e=fwidth(c.x)+.03;mk=1.-smoothstep(.27-e,.27+e,c.x);
+   #elif TP==9 /* cheetah: round black spots all over */
+   vec2 c=cell(q*vec3(11.5,11.5,10.));float e=fwidth(c.x)+.03;mk=1.-smoothstep(.30-e,.30+e,c.x);
    #endif
   mk=max(mk*rg,so);
   #endif
