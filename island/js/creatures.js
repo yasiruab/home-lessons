@@ -102,9 +102,10 @@ function material(meta, shell) {
 outgoingLight+=col.rgb*uTint*fur*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*.35;\n#include <opaque_fragment>`)};
   return m;
 }
-const CACHE = new Map(), PACK = new Map(); let packs = null;
+const CACHE = new Map(), PACK = new Map(); let packs = null, base = '';
+export const setBase = b => {base = b};   // the learning labs are in another folder
 export const usePacks = p => {packs = p};   // the preview keeps several animals in one file
-const file = id => {const n = packs && packs[id]; if (!n) return fetch(`models/${id}.json`).then(r => {if (!r.ok) throw new Error(id + ' ' + r.status); return r.json()}); if (!PACK.has(n)) PACK.set(n, fetch(`packs/${n}.json`).then(r => {if (!r.ok) throw new Error(n + ' ' + r.status); return r.json()})); return PACK.get(n).then(p => p[id])};
+const file = id => {const n = packs && packs[id]; if (!n) return fetch(`${base}models/${id}.json`).then(r => {if (!r.ok) throw new Error(id + ' ' + r.status); return r.json()}); if (!PACK.has(n)) PACK.set(n, fetch(`packs/${n}.json`).then(r => {if (!r.ok) throw new Error(n + ' ' + r.status); return r.json()})); return PACK.get(n).then(p => p[id])};
 // the small files: points stored as differences and squeezed. The light one has a middle and a far version; the detailed one is fetched when Bolt is near
 async function open2(m, q) {const raw = new Uint8Array(await new Response(new Blob([bin(m.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = m.n, [x, y, z, k] = q; let at = 0; const take = i => raw.subarray(at, at += m.lens[i]), un = v => (v >> 1) ^ -(v & 1);
   const hi = take(0), lo = take(1), P = new Float32Array(n * 3), O = [x, y, z]; for (let a = 0; a < 3; a++) {let v = 0; for (let i = 0; i < n; i++) {v = v + un(hi[a * n + i] << 8 | lo[a * n + i]) & 65535; P[i * 3 + a] = v * k + O[a]}}
