@@ -73,10 +73,12 @@ export function buildStudio(s, L) {
 }
 // every room: its half size, the solid things in it, and floor space to keep free
 import {POST} from './post.js';
+import {ROOF} from './roof.js';
 export const ROOMS = {
-  shop: {n: 'Bakery', X: 9, Z: 6.5, fixed: FIXED, keep: [[-9, .7, -7.2, 2.5], [.7, -2.1, 5.7, -.7], [.2, -5.2, 5.8, -3.4], [-9, -2.3, -7.8, -.7], [-9, 3.8, -7.8, 5.4], [7.8, .7, 9, 2.7], [7.8, 3.9, 9, 5.5], [7.8, -4.5, 9, -2.7]], paper: 'stripe', floor: 'check', items: []},
+  shop: {n: 'Bakery', X: 9, Z: 6.5, fixed: FIXED, keep: [[-9, .7, -7.2, 2.5], [.7, -2.1, 5.7, -.7], [.2, -5.2, 5.8, -3.4], [-9, -2.3, -7.8, -.7], [-9, 3.8, -7.8, 5.4], [7.8, .7, 9, 2.7], [7.8, 3.9, 9, 5.5], [7.8, -4.5, 9, -2.7], [-9, -4.8, -7.8, -3]], paper: 'stripe', floor: 'check', items: []},
   garden: {n: 'Garden café', p: 150, e: '🌷', X: 11, Z: 7, fixed: [[-8.8, -6.45, -3.6, -2.95], [-3.7, -4.5, -2.5, -3.2], [5.4, -6, 9.4, -2.8], [-11, -7, 11, -6.35]], keep: [[-11, .6, -8.8, 2.8], [-8.8, -2.95, -2.6, -1.9]], in: [-9.9, 1.7, PI / 2], out: [-10.4, 1.7], door: ['shop', 8.4, 1.7], items: [['parasol', 1.2, -.6], ['parasol', 5.6, 3.6], ['parasol', -4.4, 4.4]], open: 1},
   party: {n: 'Party room', p: 250, e: '🎈', X: 7.5, Z: 6, fixed: [[-3.9, -6, 3.9, -3.7], [-1.4, -2.1, 1.4, .7]], keep: [[6, 1, 7.5, 3], [-3.4, -3.7, 3.4, 2.2]], in: [6.4, 2, -PI / 2], out: [6.9, 2], door: ['shop', -8.4, -1.5], paper: 'star', floor: 'heart', items: [['balloons', -6.4, 4.4], ['gifts', 5.8, -4.6]]},
   post: POST,
+  roof: ROOF,
   bed: {n: 'Bedroom', p: 300, e: '🛏️', X: 6.5, Z: 5.5, fixed: [[-5.9, -5.5, -3.1, -4.2]], keep: [[5, 1, 6.5, 3], [-5.9, -4.2, -3.1, -3]], in: [5.4, 2, -PI / 2], out: [5.9, 2], door: ['shop', -8.4, 4.6], paper: 'lilac', floor: 'wood', items: [['bed', 1.3, -3.8], ['vanity', 5.3, -4.6], ['rugh', .6, 1.2], ['lamp', -.7, -4.8]]},
   studio: {n: 'Dressing room', free: 1, e: '👗', X: 8, Z: 6.5, fixed: [[-8, -6.5, 8, -5.3], [-4.6, -4.3, -2.9, -2.8], [2.9, -4.3, 4.6, -2.8], [-6.7, -1.8, -5.9, 1.4], [5.9, -1.8, 6.7, 1.4]], keep: [[-2, -5.3, 2, -.7], [-1.1, -.8, 1.1, 5.4], [-8, 3.6, -6.4, 5.6]], in: [-6.9, 4.6, PI / 2], out: [-7.4, 4.6], door: ['shop', 8.4, 4.7], paper: 'lilac', floor: 'heart', items: []}};
