@@ -30,6 +30,7 @@ const FACTS = {
   d6: ['−5 °C is colder than −2 °C.', 'From −3 °C up to 4 °C is 7 degrees.', 'Zero is not positive and not negative.'],
   d7: ['16 is a square number. It makes 4 rows of 4.', '10 is a triangular number: 1 + 2 + 3 + 4.', 'A prime number has just two factors: 1 and itself.'],
   d8: ['To multiply by 14, multiply by 10 and by 4, and add the two answers.', '4 times 250 makes 1000.', 'When something is left over, look at the story to see if you round up or down.'],
+  d9: ['2 + 3 × 4 is 14, because × comes before +.', 'You can multiply in any order. 25 × 17 × 4 is the same as 25 × 4 × 17.', 'From the 1st number to the 10th number there are 9 jumps.'],
   s2: ['The Sun warms water and turns some of it into water vapour. That is evaporation.', 'Clouds are made of tiny drops of water.', 'When water vapour cools, it turns back into water. That is condensation.'],
   s3: ['Gravity pulls everything towards the centre of the Earth.', 'On the Moon, gravity is about 6 times weaker than on the Earth.', 'When two forces are the same size and pull opposite ways, they are balanced.'],
   s4: ['Every sound starts with something that vibrates.', 'A bigger vibration makes a louder sound.', 'A faster vibration makes a higher sound.'],
