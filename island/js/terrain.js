@@ -1,5 +1,6 @@
-// The island's shape. The flat plain in the middle keeps the same grid as the block lessons, so every saved block stays where it is.
-// x runs east, z runs south, y is up. The top of the ground on the plain is y = 0. The sea is at SEA.
+// The animals' island. Dec 26: the blocks have their own land now (town.js), so the middle is a natural meadow with paths and groves.
+// PLAIN and POND are the block grid of Block Town; here PLAIN only says where the meadow is.
+// x runs east, z runs south, y is up. The sea is at SEA.
 import * as THREE from 'three';
 export const SEA = -.55;
 export const PLAIN = {x0: -18, x1: 106, z0: -11, z1: 32};            // the block grid (x1 and z1 are the far edges)
@@ -24,11 +25,14 @@ export const homeD = (h, x, z) => Math.hypot(x - HOMES[h][0], z - HOMES[h][1]) /
 // where the Go to buttons put Bolt; trees keep clear of these spots
 export const VIEWS = [[1.5, -9], [-29, 8], [-20, -26], [13, -32], [46, -36], [74.5, -25], [101, -20], [115, 11], [91, 40], [29, 39.5], [-7, 37], [-17, 66], [61, 94]];
 export const PATHS = [[[-19, 10], [-25, 9], [-33, 8]], [[-14, -12], [-19, -22], [-24, -32]], [[8, -12], [10, -24], [13, -34]], [[40, -12], [43, -26], [46, -38]], [[70, -12], [74, -26]], [[96, -12], [102, -22]], [[107, 12], [118, 11]], [[90, 33], [91, 42]], [[28, 33], [29, 41]], [[-6, 33], [-7, 42], [-14, 58], [-18, 70]]];
+// paths across the meadow, joined to the paths outside it, and the path to the bridge to Block Town
+export const PATHM = [[[-19, 10], [-10, 12.5], [2, 13.5], [16, 13], [30, 15], [46, 12.5], [62, 14.5], [78, 12], [92, 13], [107, 12]], [[-6, 13], [-9, 2], [-14, -12]], [[22, 14], [17, 3], [8, -12]], [[42, 13], [43, 1], [40, -12]], [[70, 13.4], [73, 1], [70, -12]], [[90, 13], [95, 0], [96, -12]], [[85, 12.4], [86, 22], [90, 33]], [[31, 15], [28, 24], [28, 33]], [[-5, 13], [-8, 23], [-6, 33]], [[62, 14.5], [64, 24], [62, 33]], [[-9, 13], [-18, 20], [-32, 23.6], [-46, 24], [-54, 24]]], VILLAGE = {x: 5, z: 3, r: 11.5};
 const segD = (px, pz, a, b) => {const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz)};
 const PATHV = [[62, 33], [64, 50], [61, 68], [60, 84], [61, 98], [59, 110]];
 export const pathV = (x, z) => {let d = 99; for (let i = 1; i < PATHV.length; i++) d = Math.min(d, segD(x, z, PATHV[i - 1], PATHV[i])); return d};
 export const pathA = (x, z) => {let d = 99; for (const p of PATHS) for (let i = 1; i < p.length; i++) d = Math.min(d, segD(x, z, p[i - 1], p[i])); return d};
-export const pathD = (x, z) => x < 90 && x > 30 && z > 30 ? Math.min(pathA(x, z), pathV(x, z)) : pathA(x, z);
+export const pathM = (x, z) => {if (z < -14 || z > 35 || x < -57) return 99; let d = 99; for (const p of PATHM) for (let i = 1; i < p.length; i++) d = Math.min(d, segD(x, z, p[i - 1], p[i])); const v = Math.max(Math.abs(x - 5) - 2.6, Math.abs(z - 9) - 4.2); return Math.min(d, Math.max(0, v) + (v > 0 ? .6 : 0))};   // with the square in front of the bakery
+export const pathD = (x, z) => Math.min(pathM(x, z), x < 90 && x > 30 && z > 30 ? Math.min(pathA(x, z), pathV(x, z)) : pathA(x, z));
 export function groundY(x, z, old) {
   const pd = plainD(x, z), b = old ? shoreA(x, z) : shoreD(x, z); let h = 0; const val = !old && z > 78;
   if (pd > 0) {const k = sm(0, 9, pd);
@@ -41,19 +45,19 @@ export function groundY(x, z, old) {
     const e = lakeE(x, z); if (e < 1.5) h += (-1.7 - h) * (1 - sm(.5, 1.28, e));
     if (b < 9) {const s = SEA + .75 * sm(-1, 9, b); h = Math.min(h, h * sm(3, 9, b) + s * (1 - sm(3, 9, b)))}
     if (b < 0) h = Math.min(h, SEA - Math.min(7, -b * .42))}
-  else {const p = pondD(x, z); if (p < 0) h = -1.1 * sm(0, 1.6, -p) - .02}
+  else {const k = sm(0, 7, -pd) * sm(6, 15, Math.hypot(x - VILLAGE.x, z - VILLAGE.z)) * (.25 + .75 * sm(1, 5, pathM(x, z))); h = k * (.22 + .30 * Math.sin(x * .13 + 1) * Math.cos(z * .17 + .6) + .13 * Math.sin(x * .31 + z * .23))}
   return h}
-export const water = (x, z) => z > 100 && lagE(x, z) < 1.18 && groundY(x, z) < LAG.y ? LAG.y : pondD(x, z) < 0 ? POND.y : lakeE(x, z) < 1.12 && groundY(x, z) < LAKE.y ? LAKE.y : shoreD(x, z) < 2 && groundY(x, z) < SEA ? SEA : null;   // water level here, or null on dry land
-export const dry = (x, z, m = .12, old) => {const h = groundY(x, z, old); return pondD(x, z) > m * 4 && lakeE(x, z) > 1.12 && h > SEA + .28 + m && (old ? shoreA(x, z) : shoreD(x, z)) > 2 && (old || z < 100 || lagE(x, z) > 1.2)};
+export const water = (x, z) => z > 100 && lagE(x, z) < 1.18 && groundY(x, z) < LAG.y ? LAG.y : lakeE(x, z) < 1.12 && groundY(x, z) < LAKE.y ? LAKE.y : shoreD(x, z) < 2 && groundY(x, z) < SEA ? SEA : null;   // water level here, or null on dry land
+export const dry = (x, z, m = .12, old) => {const h = groundY(x, z, old); return lakeE(x, z) > 1.12 && h > SEA + .28 + m && (old ? shoreA(x, z) : shoreD(x, z)) > 2 && (old || z < 100 || lagE(x, z) > 1.2)};
 const C = h => new THREE.Color(h), K = {g: C(0x5f9e3a), g2: C(0x7ab54a), plain: C(0x74b848), rain: C(0x3f7f2e), hill: C(0x8aa860), rock: C(0x8d8a80), snow: C(0xf4f8fc), sav: C(0xc4a95a), sav2: C(0xa89a4a), des: C(0xe3bf82), out: C(0xc9743f), sand: C(0xf0dcaa), wet: C(0xcdb27e), path: C(0xc9a878), farm: C(0x7fb552), sea1: C(0x8fd0bf), sea2: C(0x14607f), mud: C(0x6f7a52), forest: C(0x55803a), val: C(0x5a8a35), val2: C(0x8a8a48), earth: C(0x8a7048), lava: C(0xff6a1a), basalt: C(0x4d4640)};
 export function groundColor(x, z, h, slope) {const c = K.g.clone().lerp(K.g2, .5 + .5 * Math.sin(x * .33 + Math.cos(z * .21) * 2) * Math.sin(z * .29)), m = (k, d, w = 1, a = .72, b = 1.12) => c.lerp(K[k], (1 - sm(a, b, d)) * w), n = Math.sin(x * 1.1) * Math.cos(z * 1.3) * .06;
   m('rain', homeD('rain', x, z) + n, .9); m('forest', homeD('forest', x, z) + n, .9); m('hill', homeD('mount', x, z) + n, .7); m('farm', homeD('farm', x, z) + n, .6); m('sav', homeD('savanna', x, z) + n * 2, .9); m('des', homeD('desert', x, z) + n, 1, .8, 1.2); m('out', homeD('outback', x, z) + n * 2, .85);
   c.lerp(K.plain, 1 - sm(-1, 2, plainD(x, z))); if (h > 3) c.lerp(K.rock, sm(.35, .75, slope) * .9); c.lerp(K.rock, sm(5.5, 7.5, h) * .6);
   c.lerp(K.snow, Math.max((1 - sm(.78, 1.1, homeD('snow', x, z) + n * 2)), sm(6.6, 7.6, h + n * 6)) * (1 - sm(.6, 1, slope) * .4));
-  if (plainD(x, z) > 0) c.lerp(K.path, (1 - sm(.8, 1.7, pathD(x, z) + n * 5)) * .9);
-  const b = shoreD(x, z); if (homeD('snow', x, z) > 1.05) c.lerp(K.sand, 1 - sm(4, 8, b)); if (h < SEA + .35 && plainD(x, z) > 0 && lakeE(x, z) > 1.5) c.lerp(K.wet, sm(SEA + .35, SEA, h)); if (h < SEA && b < 1) c.lerp(K.sea1, sm(0, -1.2, h - SEA)).lerp(K.sea2, sm(-1, -5, h - SEA));
+  c.lerp(K.path, (1 - sm(.8, 1.7, pathD(x, z) + n * 5)) * .9);
+  const b = shoreD(x, z); if (homeD('snow', x, z) > 1.05) c.lerp(K.sand, 1 - sm(4, 8, b)); if (h < SEA + .35 && lakeE(x, z) > 1.5) c.lerp(K.wet, sm(SEA + .35, SEA, h)); if (h < SEA && b < 1) c.lerp(K.sea1, sm(0, -1.2, h - SEA)).lerp(K.sea2, sm(-1, -5, h - SEA));
   if (z > 78) {const f = sm(80, 96, z) * sm(3, 9, b), g = lagE(x, z), v = volcD(x, z) + n * 14; const q = c.clone(); if (h > SEA + .3) {q.copy(K.val).lerp(K.val2, .35 * (.5 + .5 * Math.sin(x * .19 + Math.sin(z * .23) * 2))).lerp(K.earth, .55 * sm(.35, .8, .5 + .5 * Math.sin(x * .31 + 2) * Math.sin(z * .27 + x * .08))).lerp(K.path, (1 - sm(.8, 1.7, pathV(x, z) + n * 5)) * .9).lerp(K.mud, sm(1.55, 1.15, g) * .8).lerp(K.basalt, sm(25, 14, v)).lerp(K.lava, sm(3.4, 1.6, v))} c.lerp(q, f)}
-  const e = lakeE(x, z); if (e < 1.25) c.lerp(K.mud, sm(1.22, .98, e)); if (pondD(x, z) < .2) c.lerp(K.mud, sm(.2, -.3, pondD(x, z)));
+  const e = lakeE(x, z); if (e < 1.25) c.lerp(K.mud, sm(1.22, .98, e));
   return c}
 export const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n2(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\n`;
 export function makeGround(valley = true) {const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 1});

@@ -29,7 +29,7 @@ export function makeSea(valley = true) {
     sh.vertexShader = 'uniform float uT;varying vec2 vP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y+=sin(position.x*.18+uT*1.1)*.07+sin(position.z*.23+uT*.8)*.06;vP=position.xz;');
     sh.fragmentShader = 'uniform float uT;varying vec2 vP;\n' + NOISE + sh.fragmentShader
      .replace('#include <color_fragment>', `#include <color_fragment>
-      vec2 c=(vP-vec2(43.,3.))/vec2(106.,78.);float e=min((length(c)-1.)*84.,(length((vP-vec2(62.,134.))/vec2(62.,53.))-1.)*56.);float d=length(vViewPosition);float nr=1.-smoothstep(30.,130.,d);
+      vec2 c=(vP-vec2(43.,3.))/vec2(106.,78.);float e=min((length(c)-1.)*84.,(length((vP-vec2(62.,134.))/vec2(62.,53.))-1.)*56.);vec2 tw=max(abs(vP-vec2(-156.,29.))-vec2(72.,41.),0.);e=min(e,length(tw)-1.);float d=length(vViewPosition);float nr=1.-smoothstep(30.,130.,d);
       float a=n2(vP*.9+vec2(uT*.35,uT*.2)),b=n2(vP*1.1-vec2(uT*.25,-uT*.3));float cau=smoothstep(.12,0.,abs(a-b));
       diffuseColor.rgb+=vec3(.35,.5,.5)*cau*.32*nr;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.45,.7,.85),smoothstep(6.,45.,e));diffuseColor.a=mix(.34,1.,smoothstep(4.,42.,e));`)
      .replace('#include <normal_fragment_maps>', `{float k=.9;vec2 q=vP;float w=clamp(1.2-length(vViewPosition)*.008,.15,1.);float x1=n2(q*1.7+uT*.6)-n2(q*1.7+vec2(.25,0.)+uT*.6),z1=n2(q*1.7-uT*.5)-n2(q*1.7+vec2(0.,.25)-uT*.5);normal=normalize(normal+(viewMatrix*vec4(x1,0.,z1,0.)).xyz*k*w);}`)};
@@ -43,7 +43,7 @@ export function makeSea(valley = true) {
   const still = new THREE.MeshStandardMaterial({color: 0x4fa3b8, transparent: true, opacity: .62, roughness: .08, metalness: .1, depthWrite: false}); still.onBeforeCompile = sh => {sh.uniforms.uT = T; sh.vertexShader = 'varying vec2 vP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xz;'); sh.fragmentShader = 'uniform float uT;varying vec2 vP;\n' + NOISE + sh.fragmentShader.replace('#include <normal_fragment_maps>', `{float x1=n2(vP*2.+uT*.4)-n2(vP*2.+vec2(.25,0.)+uT*.4),z1=n2(vP*2.-uT*.3)-n2(vP*2.+vec2(0.,.25)-uT*.3);normal=normalize(normal+(viewMatrix*vec4(x1,0.,z1,0.)).xyz*.4);}`)};
   const pond = new THREE.Mesh(new THREE.PlaneGeometry(POND.x1 - POND.x0, POND.z1 - POND.z0).rotateX(-Math.PI / 2), still); pond.position.set((POND.x0 + POND.x1) / 2, POND.y, (POND.z0 + POND.z1) / 2);
   const lake = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), still); lake.scale.set(LAKE.rx * 1.28, 1, LAKE.rz * 1.28); lake.position.set(LAKE.x, LAKE.y, LAKE.z); pond.renderOrder = lake.renderOrder = 2;
-  const lag = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), still); lag.scale.set(LAG.rx * 1.34, 1, LAG.rz * 1.34); lag.position.set(LAG.x, LAG.y, LAG.z); lag.renderOrder = 2; lag.visible = valley; const w = new THREE.Group(); w.add(sea, foam, pond, lake, lag); return {group: w, sea, foam, pond, T};
+  const lag = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), still); lag.scale.set(LAG.rx * 1.34, 1, LAG.rz * 1.34); lag.position.set(LAG.x, LAG.y, LAG.z); lag.renderOrder = 2; lag.visible = valley; const w = new THREE.Group(); w.add(sea, foam, lake, lag); return {group: w, sea, foam, pond, T};   // the pond belongs to Block Town
 }
 
 export function makeClouds() {
