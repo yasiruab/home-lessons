@@ -126,7 +126,13 @@ export const LIST = {
   flyingsquirrel: ['flying squirrel', 'the moonlit forest', 'dim', 'violet', .5, [PINES, ['stump', 0, -2.3, 1, .5], ['trunk', 1.4, -3.1], ['mushrooms', [[-1.45, -2.7, 1.1], [-1.8, -3.0, .8]], 0x4dabf7], 'flies'], {up: .5, s: .74}],
   bowerbird: ['bowerbird', 'the eucalyptus forest', 'olive', 'gold', .55, [GUM, 'bower', T('fern', [[-1.9, -3.2, .9], [-2.7, -4, 1]]), 'clouds'], {s: .82}],
   mongoose: ['mongoose', 'the dry forest', 'olive', 'gold', -.6, [OAKS(0xffe0a0), ['mound', 1.9, -3.7, .85, 0xb98a5a], ['rocks', [[-1.7, -2.9, .4], [-2.2, -3.3, .6]], 0xb0a090], ['butterflies', [[1.5, 1.8, -3.0, 0xffffff]]]]],
-  startortoise: ['star tortoise', 'the flower plain', 'lush', 'gold', .6, [...ACB, ['cactus', [[-2.4, -4.8, .55]]], ['poppies', [0xffd43b, 0xff922b, 0xffffff]], 'clouds']]
+  startortoise: ['star tortoise', 'the flower plain', 'lush', 'gold', .6, [...ACB, ['cactus', [[-2.4, -4.8, .55]]], ['poppies', [0xffd43b, 0xff922b, 0xffffff]], 'clouds']],
+  puffin: ['puffin', 'the windy cliffs', 'lush', 'left', .5, [['rocks', [[1.7, -3.0, .5], [2.35, -3.5, .75], [-1.9, -3.4, .4]], 0x8a94a4], ['burrow', -1.5, -2.8], ['poppies', [0xff8fab, 0xffffff]], ['boat', 0xf03e3e, 1.6], 'birds', 'clouds'], SEA(0x2a8ad8)],
+  armadillo: ['armadillo', 'the dry land', 'gold', 'morn', .6, [['cactus', [[-2.6, -4.6, .8], [3.0, -5.4, 1.0]]], ['rocks', [[1.75, -2.9, .42], [2.3, -3.3, .6]], 0xb07a55], ['mound', -1.75, -3.6, .7], 'mesas', 'clouds']],
+  boxfish: ['boxfish', 'the coral garden', 'sea', 'light', .55, {up: .16, also: [['coral', 1.5, -2.9, 0, 0, .8, 1], ['clownfish', -1.6, -3.6, 1.2, 1.6, .5], ['starfish', -1.3, -1.6, .2, 0, .42, 1], ['seahorse', 1.7, -4.2, -.4, 1.4, .6]], seed: 17}],
+  chameleon: ['chameleon', 'the green rainforest', 'jungle', 'pink', -.6, [...JUNG, 'vines', ['butterflies', [[-1.5, 1.9, -3.3, 0xffd43b], [1.6, 1.55, -3.0, 0xff8fab]]], ['mushrooms', [[1.45, -2.7, 1.1], [1.8, -3.0, .8]]]], {s: 1.08}],
+  wombat: ['wombat', 'the gum tree forest', 'olive', 'pink', .5, [GUM, ['burrow', 1.6, -2.9], ['log', -1.85, -3.3], T('fern', [[-2.7, -4.2, 1], [2.7, -3.9, .9]]), 'clouds']],
+  narwhal: ['narwhal', 'the cold deep sea', 'sea', 'dusk', -.95, {up: .34, s: 1.42, also: [['seal', 1.9, -4.8, -1.2, 2.0, .7], ['jellyfish', -1.95, -4.6, 0, 1.5, .7, 1], ['starfish', 1.35, -1.6, -.3, 0, .42, 1]], seed: 19}]
 };
 // every animal that has a living picture, and where it lives (the picture blocks take their other animals from different places)
 export const places = () => {const o = {cheetah: 'gold', seahorse: 'sea', redpanda: 'snow', pelican: 'green', chipmunk: 'autumn', fishingcat: 'dim'}; for (const k in LIST) o[k] = LIST[k][2]; return o};
