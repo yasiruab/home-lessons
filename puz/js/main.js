@@ -16,7 +16,7 @@ setBase(window.__isle);
 const $ = s => document.querySelector(s), plain = h => h.replace(/<[^>]+>/g, ''), Q = new URLSearchParams(location.search);
 let BR = null; try {BR = window.parent !== window && window.parent.__puz || null} catch (e) {}
 // without the lesson page (only for trying things): index.html?pic=fox&kind=jig
-BR ||= {job: () => ({pid: 'x', pic: Q.get('pic') || 'fox', kind: Q.get('kind') || 'jig', kid: /^[ds]\d|party/.test(Q.get('pic')) ? 'd' : 'a', cols: +(Q.get('c') || 4), rows: +(Q.get('r') || 3), look: Q.get('look') || 'sea', back: 'Back', fact: ''}), place() {}, board() {}, done: () => ({}), after: () => ({}), go() {}, fail() {}, sound: () => true, setSound() {}};
+BR ||= {job: () => ({pid: 'x', pic: Q.get('pic') || 'fox', kind: Q.get('kind') || 'jig', kid: /^[ds]\d+|party/.test(Q.get('pic')) ? 'd' : 'a', cols: +(Q.get('c') || 4), rows: +(Q.get('r') || 3), look: Q.get('look') || 'sea', back: 'Back', fact: ''}), place() {}, board() {}, done: () => ({}), after: () => ({}), go() {}, fail() {}, sound: () => true, setSound() {}};
 const D = BR.job(), girl = D.kid !== 'a', S = makeStage($('#c')), X = makeShow(S), films = {}, pics = {};
 if (Sound.on !== BR.sound()) Sound.toggle();
 document.body.dataset.k = D.look; $('#bBack').textContent = D.back;
@@ -31,6 +31,7 @@ const FACTS = {
   d7: ['16 is a square number. It makes 4 rows of 4.', '10 is a triangular number: 1 + 2 + 3 + 4.', 'A prime number has just two factors: 1 and itself.'],
   d8: ['To multiply by 14, multiply by 10 and by 4, and add the two answers.', '4 times 250 makes 1000.', 'When something is left over, look at the story to see if you round up or down.'],
   d9: ['2 + 3 × 4 is 14, because × comes before +.', 'You can multiply in any order. 25 × 17 × 4 is the same as 25 × 4 × 17.', 'From the 1st number to the 10th number there are 9 jumps.'],
+  d10: ['3 pies shared by 4 friends is 3/4 of a pie each.', 'To find 3/4 of 20, do 20 ÷ 4 = 5, and then 3 × 5 = 15.', '5 quarters is the same as 1 whole pie and 1 quarter.'],
   s2: ['The Sun warms water and turns some of it into water vapour. That is evaporation.', 'Clouds are made of tiny drops of water.', 'When water vapour cools, it turns back into water. That is condensation.'],
   s3: ['Gravity pulls everything towards the centre of the Earth.', 'On the Moon, gravity is about 6 times weaker than on the Earth.', 'When two forces are the same size and pull opposite ways, they are balanced.'],
   s4: ['Every sound starts with something that vibrates.', 'A bigger vibration makes a louder sound.', 'A faster vibration makes a higher sound.'],
@@ -43,7 +44,7 @@ const film = async k => {pics[k] ||= await makePicture(k); return films[k] ||= S
 // a finished puzzle that is opened again to see the animal
 function makeSee(f) {const G = new THREE.Group(), card = S.card(f.tex), J = {zq: .13, kind: 'see', cards: [card], film: f, frame: .2, step() {J.look = null}, leave() {}, hint() {}, hide() {G.visible = false}}; S.P.add(G); const m = new THREE.Mesh(new THREE.PlaneGeometry(WIN.w, WIN.h), card); m.position.z = .13; m.receiveShadow = true; G.add(m); J.enter = async () => {S.fit = {x0: -1.78, x1: 1.78, y0: -1.3, y1: 1.3}; S.onsize = () => S.shot(); await S.wait(.9); J.solved()}; return J}
 const GO = {jig: 'Drag each piece to its place!', turn: 'Every piece is turned. <b>Tap</b> it for a quarter turn, then drag it.', slide: 'Slide the pieces until the picture is back!', see: ''};
-async function open() {const K = D.kind; S.look(D.look); if (/^([ds]\d|party)$/.test(D.pic)) await needGirl(); const F = []; for (const k of K === 'blocks' ? [D.pic, ...others()] : [D.pic]) F.push(await film(k)); S.films = F; if (D.nm) Object.assign(F[0].pic.D, {n: D.nm, a: 'The ' + D.nm}); for (const f of F) {f.pic.update(.016, {}); f.draw()}
+async function open() {const K = D.kind; S.look(D.look); if (/^([ds]\d+|party)$/.test(D.pic)) await needGirl(); const F = []; for (const k of K === 'blocks' ? [D.pic, ...others()] : [D.pic]) F.push(await film(k)); S.films = F; if (D.nm) Object.assign(F[0].pic.D, {n: D.nm, a: 'The ' + D.nm}); for (const f of F) {f.pic.update(.016, {}); f.draw()}
   J = K === 'see' ? makeSee(F[0]) : K === 'blocks' ? makeBlocks(S, F, {goal: 0}) : K === 'slide' ? makeSlide(S, F[0], {b: D.b, m: D.m, K: girl ? 80 : 12, need: girl ? 7 : 4}) : makeJig(S, F[0], {cols: D.cols, rows: D.rows, seed: 5, tabs: D.tabs, placed: D.placed, have: D.have, turn: K === 'turn'});
   if (K === 'blocks') J.film = F[0]; S.frame(J.frame); J.say = say; J.quiet = quiet; J.placed = (k, n, i) => {bar(); if (i !== undefined) BR.place(i)}; J.moved = m => {bar(); if (!J.board().every((t, i) => t === i)) BR.board([...J.board()], m)}; J.solved = () => finish().catch(e => {if (e !== STOP) throw e}); J.empty = empty;
   J.other = f => {say(`You made the <b>${F[f].pic.D.n}</b>! Now make the <b>${F[0].pic.D.n}</b>.`); for (const x of [-1, 0, 1]) S.puff(S.world(x, 0, 1.1), 8, [0xffffff, 0xffe066], {w: .8, d: .8, v: .8, up: 1.3})};
