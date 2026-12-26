@@ -1,5 +1,5 @@
 // Smooth sculpting: describe a shape by distance, then turn it into a mesh (surface nets).
-import {THREE} from './common.js';
+import * as THREE from 'three';
 const {min, max, abs, sqrt, hypot} = Math;
 export const ell = (x, y, z, cx, cy, cz, a, b, c) => {x -= cx; y -= cy; z -= cz; const k = hypot(x / a, y / b, z / c), q = hypot(x / a / a, y / b / b, z / c / c); return q ? k * (k - 1) / q : -min(a, b, c)};
 export const cap = (x, y, z, a, b, r0, r1 = r0) => {const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2], t = max(0, min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz))); return hypot(px - bx * t, py - by * t, pz - bz * t) - (r0 + (r1 - r0) * t)};
