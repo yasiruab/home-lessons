@@ -40,7 +40,10 @@ export const TREATN = {cupcake: 'a cupcake', donut: 'a sprinkle donut', macarons
 export const WON = {cupcake: 'cupcake', donut: 'donut', macaron: 'macarons', shake: 'shake', croissant: 'croissant', cookie: 'cookie', icecream: 'icecream', lolly: 'lolly', pancake: 'pancake', rainbow: 'rainbow', pie: 'pie', brownie: 'brownie', roll: 'cinna', waffle: 'waffle', eclair: 'eclair', swiss: 'roll', cakepop: 'cakepop', tart: 'tart', star: 'gstar', pop: 'pop'};
 /* ---------- the cake ---------- */
 export const FLAVOUR = {van: ['Vanilla', '#ffe9b0'], straw: ['Strawberry', '#ffb0cb'], choc: ['Chocolate', '#7b4a2e'], lemon: ['Lemon', '#fff07a'], blue: ['Blueberry', '#a9a4f0'], matcha: ['Matcha', '#b0d48e']};
-export const ICING = {white: ['White', 0xffffff], pink: ['Pink', 0xff94bf], choc: ['Chocolate', 0x6b3a20], mint: ['Mint', 0xa7efd2], lilac: ['Lilac', 0xcdb8ff], yellow: ['Lemon', 0xffee8a]};
+export const ICING = {white: ['White', 0xffffff], pink: ['Pink', 0xff94bf], choc: ['Chocolate', 0x6b3a20], mint: ['Mint', 0xa7efd2], lilac: ['Lilac', 0xcdb8ff], yellow: ['Lemon', 0xffee8a],
+  // colours that she makes with the icing mixer: name, colour, and the recipe (part to part)
+  candy: ['Candy pink', 0xf793ae, ['red', 'white', 1, 3]], sunset: ['Sunset orange', 0xff9a2e, ['red', 'yellow', 1, 2]], lime: ['Lime green', 0xbfd130, ['blue', 'yellow', 1, 5]], sky: ['Sky blue', 0xa3c8f7, ['blue', 'white', 1, 4]], grape: ['Grape purple', 0xa8328a, ['red', 'blue', 2, 1]], cocoa: ['Milk chocolate', 0xa9713f, ['choc', 'white', 2, 3]], berry: ['Berry pink', 0xee6c80, ['red', 'white', 2, 3]], leaf: ['Leaf green', 0x74ba3d, ['blue', 'yellow', 1, 2]], ocean: ['Ocean blue', 0x6aa2ee, ['blue', 'white', 2, 3]], mango: ['Mango', 0xfcb122, ['red', 'yellow', 1, 4]], latte: ['Caramel', 0xcfa27c, ['choc', 'white', 1, 4]], violet: ['Violet', 0x6a4cc4, ['red', 'blue', 1, 2]]};
+export const ICE2 = ['candy', 'sunset', 'lime', 'sky', 'grape', 'cocoa', 'berry', 'leaf', 'ocean', 'mango', 'latte', 'violet'];
 export const TOPS = {berry: 'Strawberry', cherry: 'Cherry', heart: 'Heart', star: 'Star', flower: 'Flower', swirl: 'Cream swirl', macaron: 'Macaron', pearl: 'Pearl', candle: 'Candle', sprinkle: 'Sprinkles'};
 export const TIER = [[.95, .56], [.64, .48], [.38, .42]];
 const tierBase = n => TIER.slice(0, n).reduce((a, t) => a + t[1], 0);
