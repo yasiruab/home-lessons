@@ -33,6 +33,7 @@ const FACTS = {
   d9: ['2 + 3 × 4 is 14, because × comes before +.', 'You can multiply in any order. 25 × 17 × 4 is the same as 25 × 4 × 17.', 'From the 1st number to the 10th number there are 9 jumps.'],
   d10: ['3 pies shared by 4 friends is 3/4 of a pie each.', 'To find 3/4 of 20, do 20 ÷ 4 = 5, and then 3 × 5 = 15.', '5 quarters is the same as 1 whole pie and 1 quarter.'],
   d11: ['1 half and 1 quarter make 3 quarters.', 'When you share, the pieces get smaller. Half a jug shared by 3 is 1 sixth each.', 'The ratio 1 : 3 and the ratio 2 : 6 make the same pink.'],
+  d12: ['The net of a cube has 6 squares, and there are 11 different nets.', 'An equilateral triangle has 3 equal sides and 3 lines of symmetry.', 'In a mirror pattern, every part has a partner the same distance from the line.'],
   s2: ['The Sun warms water and turns some of it into water vapour. That is evaporation.', 'Clouds are made of tiny drops of water.', 'When water vapour cools, it turns back into water. That is condensation.'],
   s3: ['Gravity pulls everything towards the centre of the Earth.', 'On the Moon, gravity is about 6 times weaker than on the Earth.', 'When two forces are the same size and pull opposite ways, they are balanced.'],
   s4: ['Every sound starts with something that vibrates.', 'A bigger vibration makes a louder sound.', 'A faster vibration makes a higher sound.'],
