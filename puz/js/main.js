@@ -34,6 +34,7 @@ const FACTS = {
   d10: ['3 pies shared by 4 friends is 3/4 of a pie each.', 'To find 3/4 of 20, do 20 ÷ 4 = 5, and then 3 × 5 = 15.', '5 quarters is the same as 1 whole pie and 1 quarter.'],
   d11: ['1 half and 1 quarter make 3 quarters.', 'When you share, the pieces get smaller. Half a jug shared by 3 is 1 sixth each.', 'The ratio 1 : 3 and the ratio 2 : 6 make the same pink.'],
   d12: ['The net of a cube has 6 squares, and there are 11 different nets.', 'An equilateral triangle has 3 equal sides and 3 lines of symmetry.', 'In a mirror pattern, every part has a partner the same distance from the line.'],
+  d16: ['Equally likely means the same chance.', 'Unlikely things can still happen.', 'Very many tries come near to what we expect.'],
   d15: ['The mode is the answer that comes most often.', 'To find the median, put the numbers in order and take the middle one.', 'If you ask more people, you get a better picture.'],
   d14: ['Coordinates tell you how far to go across, and then how far to go up.', 'A slide moves a shape, but it does not turn it.', 'Your reflection is just as far from the mirror as you are.'],
   d13: ['Perimeter goes all the way round the edge. Area is the space inside.', 'Two rooms can have the same perimeter, but different areas.', 'An L-shaped room is made of 2 rectangles. Add their areas together!'],
