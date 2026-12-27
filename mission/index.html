@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Today's mission</title>
+<link rel="stylesheet" href="../labs/fonts.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#bfe9ff;font-family:Nunito,sans-serif}canvas{display:block;width:100vw;height:100vh;touch-action:none;outline:0}
+#say{position:fixed;left:0;top:0;max-width:min(330px,42vw);background:#fff;color:#2b2233;border-radius:20px;padding:11px 17px;font:700 19px/1.25 Nunito,sans-serif;box-shadow:0 5px 18px rgba(30,20,60,.25);pointer-events:none;transform-origin:20px 100%;animation:p .3s cubic-bezier(.2,1.5,.4,1)}#say[hidden]{display:none}#say:after{content:"";position:absolute;left:26px;bottom:-12px;border:13px solid transparent;border-top-color:#fff;border-bottom:0}@keyframes p{from{scale:.5;opacity:0}}
+#veil{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}</style>
+<script>window.__isle="../island/"</script>
+<script type="importmap">{"imports":{"three":"../island/js/three.module.min.js","three/addons/":"../island/js/addons/","isle/":"../island/js/","bakery/":"../bakery/js/","visit/":"../visit/","../bakery/js/common.js":"../puz/js/light.js"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="A path of stones over a small river to a gate"></canvas>
+<div id="say" role="status" hidden></div><div id="veil"></div>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
