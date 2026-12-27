@@ -1,0 +1,44 @@
+// Twelve animal cupcakes. The customers vote for them in the survey lab, and the winners go on the menu in the bakery's tasting room.
+// Imports only three, so the labs, the bakery and the puzzles can all use it.
+import * as THREE from 'three';
+const {PI, sin, cos, abs} = Math, G = () => new THREE.Group(), S = (r, a = 28, b = 20) => new THREE.SphereGeometry(r, a, b), mats = new Map();
+const m = (c, r = .6, o = {}) => {const k = c + '|' + r + JSON.stringify(o); if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({color: c, roughness: r, ...o})); return mats.get(k)};
+const add = (p, g, t, x = 0, y = 0, z = 0) => {const o = new THREE.Mesh(g, t); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o};
+// id: [name, fur, darker, paper case, how it smiles]
+export const CUPS = {
+  bunny: ['Bunny cupcake', 0xffffff, 0xffa8c8, 0xff7fb0], bear: ['Bear cupcake', 0xc98a4b, 0x9c6430, 0xffd43b], kitty: ['Kitty cupcake', 0xffa6cb, 0xff7eb3, 0xb197fc], panda: ['Panda cupcake', 0xffffff, 0x33303a, 0x69db7c],
+  uni: ['Unicorn cupcake', 0xfdf4ff, 0xc9a7ff, 0x74c0fc], frog: ['Froggy cupcake', 0x7ed957, 0x4fae2f, 0xff8fb8], bee: ['Bee cupcake', 0xffd43b, 0x3b2a1e, 0x4dabf7], chick: ['Chick cupcake', 0xffe45c, 0xff922b, 0xff6fa5],
+  pig: ['Piggy cupcake', 0xffb3c6, 0xff86a6, 0x63e6be], koala: ['Koala cupcake', 0xa9b4c4, 0x7b8798, 0xffa94d], fox: ['Foxy cupcake', 0xff8b3d, 0xffffff, 0x9775fa], peng: ['Penguin cupcake', 0x3b4a78, 0xffffff, 0x66d9e8]};
+export const CKEYS = Object.keys(CUPS);
+const star = (() => {const s = new THREE.Shape(); for (let i = 0; i < 10; i++) {const a = i * PI / 5 + PI / 2, r = i % 2 ? .5 : 1; s[i ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r)} return new THREE.ExtrudeGeometry(s, {depth: .3, bevelSize: .06, bevelThickness: .06, bevelSegments: 2})})();
+// about 1.25 high and 1 wide, standing on y = 0 and looking to +z
+export function makeCup(k) {
+  const [, c, d, p] = CUPS[k], g = G(), F = m(c, .62), D = m(d, .6), W = m(0xffffff, .6), K = m(0x33231c, .2), pink = m(0xff9dbb, .7);
+  {const n = 72, ps = [], ix = [], hs = [0, .5]; hs.forEach((y, j) => {for (let i = 0; i <= n; i++) {const a = i / n * 2 * PI, r = (.36 + j * .13) * (1 + .045 * cos(a * 18)); ps.push(sin(a) * r, y, cos(a) * r)}}); for (let i = 0; i < n; i++) ix.push(i, i + 1, i + n + 1, i + 1, i + n + 2, i + n + 1); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); q.setIndex(ix); q.computeVertexNormals(); add(g, q, m(p, .55, {side: 2}))}
+  // icing: a soft ring, and the head on top
+  for (let i = 0; i < 12; i++) {const a = i * PI / 6; add(g, S(.15, 16, 12), k === 'panda' || k === 'bunny' ? m(0xfff3f8, .5) : F, sin(a) * .39, .52, cos(a) * .39)} const h = G(); h.position.y = .83; g.add(h); add(h, S(.45, 36, 26), F).scale.set(1.08, .94, .98); g.head = h;
+  const ear = (x, y, r, t, inn, sx = 1, sy = 1) => {const e = add(h, S(r, 20, 14), t, x, y, -.03); e.scale.set(sx, sy, .6); if (inn) {const i = add(h, S(r * .6, 16, 12), inn, x, y, .035 + r * .22); i.scale.set(sx, sy, .5)} return e}, tri = (s, t, inn) => {const e = add(h, new THREE.ConeGeometry(.17, .34, 4), t, s * .29, .42, 0); e.rotation.set(0, PI / 4, -s * .28); const i = add(h, new THREE.ConeGeometry(.095, .21, 4), inn, s * .283, .405, .075); i.rotation.set(0, PI / 4, -s * .28)};
+  const face = {ey: k === 'peng' ? .06 : .04, ex: .165, er: .062, ez: k === 'peng' ? .45 : .415, ch: .28, my: -.13, mz: .425};
+  for (const s of [-1, 1]) {
+    if (k === 'bunny') {const e = ear(s * .17, .62, .13, F, D, .85, 2.3); e.rotation.z = -s * .12}
+    if (k === 'bear') ear(s * .34, .33, .145, F, m(0xf0c79a, .7)); if (k === 'panda') {ear(s * .34, .33, .15, D); const q = add(h, S(.12, 18, 14), D, s * .175, .03, .355); q.scale.set(.85, 1.15, .55); q.rotation.z = -s * .4}
+    if (k === 'kitty') {tri(s, F, D); for (const j of [0, 1]) {const w = add(h, new THREE.CylinderGeometry(.007, .007, .26, 5), m(0x9b4a6a), s * .43, -.07 - j * .08, .26); w.rotation.set(0, s * .5, PI / 2 + s * (.1 - j * .22))}} if (k === 'fox') {tri(s, F, D); const q = add(h, S(.2, 20, 14), D, s * .22, -.14, .27); q.scale.set(1, .8, .72)}
+    if (k === 'koala') ear(s * .44, .22, .2, F, m(0xf2d8e2, .7)); if (k === 'pig') {const e = add(h, new THREE.ConeGeometry(.13, .24, 20), D, s * .27, .4, .08); e.rotation.set(.75, 0, -s * .35); add(h, S(.022, 8, 6), m(0xc94f73), s * .045, -.08, .535)}
+    if (k === 'frog') {add(h, S(.155, 20, 14), F, s * .2, .37, .1); add(h, S(.105, 18, 14), W, s * .2, .39, .195)}
+    if (k === 'bee') {const a = add(h, new THREE.CylinderGeometry(.013, .013, .26, 6), D, s * .13, .52, .05); a.rotation.z = -s * .35; add(h, S(.05, 12, 10), D, s * .18, .65, .05); const w = add(h, S(.2, 20, 14), m(0xe7f5ff, .15, {transparent: true, opacity: .75}), s * .42, .2, -.28); w.scale.set(1.1, .75, .2); w.rotation.z = s * .5}
+    if (k === 'uni') {tri(s, F, D)} if (k === 'chick') {const w = add(h, S(.14, 16, 12), F, s * .47, -.05, 0); w.scale.set(.5, 1, .9)} if (k === 'peng') {const w = add(h, S(.18, 24, 18), D, s * .155, .02, .315); w.scale.set(1, 1.25, .72)}}
+  if (k === 'uni') {const n = add(h, new THREE.ConeGeometry(.075, .4, 20), m(0xffd43b, .25, {metalness: .3}), 0, .58, .12); n.rotation.x = .18; [0xff8fb8, 0xffd43b, 0x74c0fc, 0xb197fc, 0x8ce99a].forEach((c, i) => {add(h, S(.12 - i * .006, 16, 12), m(c, .6), .0 + sin(i) * .05, .44 - i * .13, -.24 - sin(i * .75) * .2)}); [0xb197fc, 0xff8fb8, 0xffd43b].forEach((c, i) => add(h, S(.075, 14, 10), m(c, .6), -.1 + i * .1, .39 + (i === 1 ? .03 : 0), .19))}
+  if (k === 'bee') for (const [y, r] of [[.24, .4], [.36, .285]]) {const t = add(h, new THREE.TorusGeometry(r, .042, 10, 44), D, 0, y, 0); t.rotation.x = PI / 2; t.scale.set(1.08, .98, 1)}
+  if (k === 'chick') for (const [x, z] of [[-.07, .2], [.06, -.2], [0, 0]]) {const t = add(h, S(.06, 12, 10), D, x, .47, 0); t.scale.y = 1.7; t.rotation.z = -x * 7}
+  if (k === 'frog') Object.assign(face, {ey: .4, ex: .2, ez: .275, er: .058, my: -.07}); if (k === 'peng') add(h, S(.27, 26, 18), D, 0, -.15, .265).scale.set(1.1, .72, .82);
+  if (['bear', 'bunny', 'panda', 'koala'].includes(k)) {if (k !== 'koala') add(h, S(.14, 20, 14), k === 'bear' ? m(0xf6d9b4, .7) : W, 0, -.1, .355).scale.set(1.1, .78, .72); if (k === 'koala') add(h, S(.1, 18, 14), K, 0, -.03, .42).scale.set(.85, 1.25, .6); else add(h, S(.044, 12, 10), k === 'bunny' ? m(0xff7aa5, .3) : K, 0, -.05, .455); face.my = -.13; face.mz = k === 'koala' ? .415 : .452}
+  if (k === 'kitty' || k === 'fox') add(h, S(.042, 12, 10), k === 'fox' ? K : m(0xe0467e, .3), 0, -.05, .447).scale.y = .8; if (k === 'pig') {const n = add(h, new THREE.CylinderGeometry(.12, .13, .11, 24), D, 0, -.08, .46); n.rotation.x = PI / 2; n.scale.x = 1.15; face.my = -.215; face.mz = .412}
+  if (k === 'chick' || k === 'peng') {const n = add(h, new THREE.ConeGeometry(.095, .2, 4), m(0xff922b, .4), 0, -.045, k === 'peng' ? .54 : .51); n.rotation.set(PI / 2, PI / 4, 0); n.scale.z = .8; face.my = -.13; face.mz = k === 'peng' ? .475 : .425}
+  const ey = [-1, 1].map(s => {const e = G(); e.position.set(s * face.ex, face.ey, face.ez - (k === 'frog' ? 0 : .015)); h.add(e); add(e, S(face.er, 18, 14), K).scale.z = .6; add(e, S(face.er * .36, 10, 8), new THREE.MeshBasicMaterial({color: 0xffffff}), .02, .025, .032).castShadow = false; add(h, S(.065, 14, 10), pink, s * face.ch, -.11, .345).scale.set(1.15, .7, .4); return e});
+  // each one has its own happy mouth
+  const mt = m(0x5b2a1f, .5), w = {bunny: .05, bear: .07, kitty: .05, panda: .06, uni: .075, frog: .17, bee: .085, chick: .075, pig: .075, koala: .08, fox: .06, peng: .07}[k], open = ['bear', 'uni', 'bee', 'frog', 'pig'].includes(k);
+  if (k === 'kitty' || k === 'fox') for (const s of [-1, 1]) add(h, new THREE.TorusGeometry(w, .013, 8, 16, PI), mt, s * w, face.my + .03, face.mz).rotation.z = PI; else {const u = add(h, new THREE.TorusGeometry(w, .015, 8, 24, PI), mt, 0, face.my + (k === 'frog' ? .06 : .02), face.mz - (k === 'frog' ? .0 : .005)); u.rotation.z = PI; if (k === 'frog') {u.scale.y = .6; u.rotation.x = -.05} if (open && k !== 'frog') {const t = add(h, new THREE.CircleGeometry(w, 20, PI, PI), m(0xff6b81, .5, {side: 2}), 0, face.my + .02, face.mz - .002)}}
+  // sprinkles on the icing ring
+  for (let i = 0; i < 10; i++) {const a = i * .63 + .3, q = add(g, new THREE.CapsuleGeometry(.016, .05, 3, 8), m([0xff6fa5, 0x4dabf7, 0xffd43b, 0x69db7c, 0xb197fc][i % 5], .4), sin(a) * .5, .565, cos(a) * .5); q.rotation.set(i, i * 2, 1)}
+  g.look = (t, q = 0) => {ey.forEach(e => {e.scale.y = (t + q) % 3.7 < .13 ? .12 : 1}); h.rotation.set(0, sin(t * .9 + q) * .1, sin(t * 1.4 + q) * .05)}; return g}
+export const goldStar = r => {const s = new THREE.Mesh(star, m(0xffc93c, .25, {metalness: .35, emissive: 0x8a5a00, emissiveIntensity: .35})); s.scale.setScalar(r); return s};
