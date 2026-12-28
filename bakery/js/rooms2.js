@@ -82,12 +82,14 @@ import {AQUA} from './aqua.js';
 import {TOWER} from './drone.js';
 import {TASTE} from './vote.js';
 import {FAIR} from './lucky.js';
+import {FRONT} from './front.js';
 import {STALL} from './flower.js';
 import {LEMON} from './lemon.js';
 import {TRAIN} from './train.js';
 import {STAGE} from './band.js';
 export const ROOMS = {
   shop: {n: 'Bakery', X: 9, Z: 6.5, fixed: FIXED, keep: [[-9, .7, -7.2, 2.5], [.7, -2.1, 5.7, -.7], [.2, -5.2, 5.8, -3.4], [-9, -2.3, -7.8, -.7], [-9, 3.8, -7.8, 5.4], [7.8, .7, 9, 2.7], [7.8, 3.9, 9, 5.5], [7.8, -4.5, 9, -2.7], [-9, -4.8, -7.8, -3], [7.8, -1.95, 9, -.15], [-3.6, -6.5, -1.5, -4.8]], paper: 'stripe', floor: 'check', items: []},
+  front: FRONT,
   garden: {n: 'Garden café', p: 150, e: '🌷', X: 11, Z: 7, fixed: [[-8.8, -6.45, -3.6, -2.95], [-3.7, -4.5, -2.5, -3.2], [5.4, -6, 9.4, -2.8], [-11, -7, 11, -6.35], [-1.95, -6.5, 5.35, -2.95]], keep: [[-11, .6, -8.8, 2.8], [-8.8, -2.95, -2.6, -1.9], [-1.95, -2.95, 5.35, -1]], in: [-9.9, 1.7, PI / 2], out: [-10.4, 1.7], door: ['shop', 8.4, 1.7], items: [['parasol', 1, 3.2], ['parasol', 5.6, 3.6], ['parasol', -4.4, 4.4]], open: 1},
   party: {n: 'Party room', p: 250, e: '🎈', X: 7.5, Z: 6, fixed: [[-3.9, -6, 3.9, -3.7], [-1.4, -2.1, 1.4, .7], [5.7, -3.85, 7.5, -.95]], keep: [[6, 1, 7.5, 3], [-3.4, -3.7, 3.4, 2.2], [4.5, -3.2, 5.7, -.95]], in: [6.4, 2, -PI / 2], out: [6.9, 2], door: ['shop', -8.4, -1.5], paper: 'star', floor: 'heart', items: [['balloons', -6.4, 4.4], ['gifts', 5.8, -4.6]]},
   post: POST,
