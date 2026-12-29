@@ -6,10 +6,11 @@ import {makeBolt} from 'isle/bolt.js';
 import {load, instance} from 'isle/creatures.js';
 import {makeToon, TOONS, WAIT} from 'isle/toons.js';
 import {Sound} from 'isle/sound.js';
+import {smooth} from 'isle/smooth.js';
 const PI = Math.PI, TAU = PI * 2, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ang = d => Math.atan2(Math.sin(d), Math.cos(d));
 export const STOP = Symbol('stop'), TEST = location.search.includes('test');
 export async function makeStage(canvas) {
-  const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST}); let PR = Math.min(devicePixelRatio, 1.5); R.setPixelRatio(PR); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
+  const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST}); R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfeeff, 60, 430); const cam = new THREE.PerspectiveCamera(40, 1, .1, 900), land = makeLand(scene), sky = makeSky(), clouds = makeClouds(), lights = makeLights(scene); sky.stars.material.size = 2.6; sky.moon.scale.setScalar(.62); scene.add(sky.sky, sky.stars, sky.moon, clouds.group);
   const sd = new THREE.Vector3(.38, .78, .50).normalize(), moonD = new THREE.Vector3(-.42, .80, .52).normalize(), seaX = {sea: {material: {color: new THREE.Color()}}, pond: {material: {color: new THREE.Color()}}}, day1 = new THREE.Color(0xe4f5ff), blue = new THREE.Color(0x2f8ff2), pink = new THREE.Color(0xff9e80), plum = new THREE.Color(0x7048e8); {const c = lights.sun.shadow.camera; c.left = c.bottom = -19; c.right = c.top = 19; c.updateProjectionMatrix()}
   // 1 is a sunny day, .5 is the evening, 0 is night with stars
@@ -77,6 +78,8 @@ export async function makeStage(canvas) {
     if (S.each) S.each(dt, T); Sound.update(dt, {bolt: {x: B.x, z: B.z}, day: S.day, T, shore: 60})}
   // a picture of part of the window (in window units), as a small file
   S.shot = (x, y, w, h, W = 640, H = 480) => {S.render(); const b = canvas.getBoundingClientRect(), k = canvas.width / b.width, o = document.createElement('canvas'); o.width = W; o.height = H; o.getContext('2d').drawImage(canvas, (x - b.left) * k, (y - b.top) * k, w * k, h * k, 0, 0, W, H); return o.toDataURL('image/jpeg', .82)}; S.free4 = () => {const f = vh - S.dock - S.top, h = Math.min(f * .74, vw * .5), w = h * 1.75; return [(vw - w) / 2 + vw * .04, S.top + (f - h) * .5, w, h]};
-  S.step = step; S.render = () => R.render(scene, cam); let last = performance.now(), slow = 0; S.go = () => {const f = n => {requestAnimationFrame(f); if (S.frozen || document.hidden) {last = n; return} const raw = (n - last) / 1000; last = n; step(Math.min(.05, Math.max(.001, raw))); R.render(scene, cam); slow = raw > .045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 45 && PR > .7) {PR *= .82; R.setPixelRatio(PR); size(); slow = 0}}; requestAnimationFrame(f)};
+  // all the animals come in before the page opens, but nobody waits longer than 25 seconds for them
+  S.gather = (ids, el) => {const L = [...new Set(ids)], t0 = el ? el.textContent : ''; let n = 0; return Promise.race([L.reduce((p, k) => p.then(() => S.pet(k)).catch(e => console.warn(k, e.message)).then(() => {n++; if (el && !el.hidden) el.textContent = `${t0} ${Math.round(n / L.length * 100)}%`; return new Promise(r => setTimeout(r))}), Promise.resolve()), new Promise(r => setTimeout(r, 25000))])};
+  S.step = step; S.render = () => R.render(scene, cam); const G = S.G = smooth(R, {name: 'train', size, test: TEST}).scene(scene, cam); S.ready = () => G.ready(S.render, step); S.go = () => G.loop({step, draw: S.render, hold: () => S.frozen});
   return S}
 const NAMES = {pig: 'pig', bunny: 'rabbit'};

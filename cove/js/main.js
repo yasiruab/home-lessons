@@ -37,5 +37,5 @@ $('#bMap').onclick = () => {Sound.start(); showMap()};
 const open = id => {const p = ALL.find(p => p.id === id); if (p) play(p); else showMap()}; window.__open = id => {if (id !== at) open(id)};
 $('#bSnd').textContent = Sound.on ? '🔊' : '🔈'; $('#bSnd').addEventListener('click', () => BR.setSound(Sound.on));
 addEventListener('keydown', e => {if (e.key === 'Escape' && BR.leave) {if (at === 'map') BR.leave('lesson'); else showMap()}});
-await Promise.all(where.cast.map(k => S.pet(k))); $('#load').hidden = true; open(BR.want()); S.go(); (async () => {for (const k of [...race.cast, ...SEA_PETS]) await S.pet(k).catch(e => console.warn(k, e.message))})();
+await S.gather([...where.cast, ...race.cast, ...SEA_PETS], $('#load')); await S.ready(); $('#load').hidden = true; open(BR.want()); S.go();
 if (TEST) window.T3 = {S, U, st, PARTS, hunt, where, steer, turns, race, play, showMap, Sound, BR, store};

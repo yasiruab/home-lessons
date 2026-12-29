@@ -4,10 +4,11 @@ import {makeSky, makeClouds, makeLights, setDay} from 'isle/world.js';
 import {makeBolt} from 'isle/bolt.js';
 import {makeSprinkles} from 'bakery/cast.js';
 import {FIT0} from 'bakery/cloth.js';
+import {smooth} from 'isle/smooth.js';
 const PI = Math.PI, TAU = PI * 2; export const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), ang = d => Math.atan2(Math.sin(d), Math.cos(d));
 export const TEST = location.search.includes('test');
 export function makeStage(canvas, kid, fit) {
-  const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST}); let PR = Math.min(devicePixelRatio, 1.5); R.setPixelRatio(PR); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
+  const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST}); R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
   const scene = new THREE.Scene(), girl = kid === 'r'; scene.fog = new THREE.Fog(0xbfe9ff, 45, 150); const cam = new THREE.PerspectiveCamera(40, 1, .1, 900), sky = makeSky(), clouds = makeClouds(), lights = makeLights(scene); scene.add(sky.sky, clouds.group);
   setDay(1, {sky, lights, scene, clouds, sea: {sea: {material: {color: new THREE.Color()}}, pond: {material: {color: new THREE.Color()}}}}); const sd = new THREE.Vector3(.55, .78, .42).normalize(); sky.u.sun.value.copy(sd); {const c = lights.sun.shadow.camera; c.left = c.bottom = -17; c.right = c.top = 17; c.updateProjectionMatrix()}
   if (girl) {sky.u.top.value.set(0x7fb4ff); sky.u.hor.value.set(0xffdcec); sky.u.bot.value.set(0xffd3e6); scene.fog.color.set(0xffdcec); clouds.mat.color.set(0xfff4fa); lights.hemi.color.set(0xffeef6); lights.hemi.groundColor.set(0x9fd68c); lights.hemi.intensity = 1.0; lights.sun.intensity = 2.5}
@@ -39,6 +40,7 @@ export function makeStage(canvas, kid, fit) {
     if (girl) {body.pose(T, {walk: cl(H.v / 2), cheer: ch}); if (H.wave > .05 && !ch) body.arms[1].rotation.set(0, 0, 2.3 + Math.sin(T * 9) * .35)} else body.pose(T, {walk: cl(H.v / 1.5), ph: H.ph, wave: H.wave > 0 ? 1 : 0, cheer: ch});
     let any = false; for (let i = 0; i < NP; i++) {const q = P[i]; if (q.l <= 0) {if (pp[i * 3 + 1] > -90) {pp[i * 3 + 1] = -99; any = true} continue} any = true; q.l -= dt; q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; pp[i * 3] = q.x; pp[i * 3 + 1] = q.y; pp[i * 3 + 2] = q.z} if (any) pg.attributes.position.needsUpdate = true;
     for (const f of S.ons) f(dt, T)}
-  S.step = step; S.render = () => R.render(scene, cam); let last = performance.now(), slow = 0; S.go = () => {const f = n => {requestAnimationFrame(f); if (S.frozen || document.hidden) {last = n; return} const raw = (n - last) / 1000; last = n; step(Math.min(.05, Math.max(.001, raw))); R.render(scene, cam); slow = raw > .045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 45 && PR > .7) {PR *= .82; R.setPixelRatio(PR); size(); slow = 0}}; requestAnimationFrame(f)};
+  const G = S.G = smooth(R, {name: 'mission', size, test: TEST}).scene(scene, cam);
+  S.step = step; S.render = () => R.render(scene, cam); S.ready = () => G.ready(S.render, step); S.go = () => G.loop({step, draw: S.render, hold: () => S.frozen});
   return S;
 }

@@ -26,6 +26,7 @@ import * as planetlab from './planetlab.js';
 import * as dronelab from './dronelab.js';
 import * as surveylab from './surveylab.js';
 import * as lucklab from './lucklab.js';
+import {smooth} from 'isle/smooth.js';
 const LABS = {solar: {m: solar, lay: 'wide', title: 'Real solar system', who: 'nova', tabs: [['tour', '🪐 Fly around'], ['size', '⚖️ How big?'], ['far', '🚀 How far?']],
   tips: {tour: ['Say the planets together in order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.', 'Here the sizes and gaps are squeezed so everything fits. Ask: “Do you think it really looks like this?” Then go to the next two parts.', '<b>This is a challenge.</b> The planets are Stage 6 work (6ESs.01). She does not need all of it now.'], size: ['Let her guess first. Every size here is real.', 'The big surprise is the Moon. Ask her to show the gap with her hands before she moves it.', 'Try it at home: if the Earth is a tennis ball, the Moon is a big marble about 2 metres away.'], far: ['Here the sizes <b>and</b> the distances are real, so most of the trip is empty. Do not skip it all. The long wait is the lesson!', 'Ask: “Why are the first four planets so close together on the line?”', 'Try it at home: put a football at the door for the Sun. Walk 24 metres and hold up a tiny bead. That is the Earth. Neptune would be about 710 metres away.', 'A real rocket is far slower. It takes months to reach Mars and years to reach Neptune.']},
   model: 'In “How big?” every size is real. In “How far?” every size and distance is real, and each planet stops for you when you arrive. In real life the planets are never all in one line. In “Fly around” the sizes and gaps are squeezed, and the four outer planets move 4 times too fast, so you can see them move. Our rocket flies 100 times faster than light, which nothing real can do.'},
@@ -107,14 +108,15 @@ const LABS = {solar: {m: solar, lay: 'wide', title: 'Real solar system', who: 'n
  shares: {m: shares, lay: 'wide', title: 'Fair shares', who: 'ella', tabs: [['cut', '🍕 Cut it fair'], ['share', '🍪 Share it'], ['whole', '🧩 Make a whole']],
   tips: {cut: ['Let him make an unfair cut first. Ask: “Who is sad? Why?” Halves must be <b>equal</b>.', 'Cuts close to the middle go through the middle, so his hand does not need to be perfect.', 'Try the sandwich straight across, then corner to corner. Both make halves.', '<b>Objectives:</b> 1Nf.01 and 2Nf.01.'], share: ['Ask him to guess before he shares: “How many will each friend get?”', 'Use the word: “Half of 10 is 5.” Then try 4 friends for quarters.', 'Odd numbers are a good surprise with 2 friends: 1 is always left over.', '<b>Objectives:</b> 1Nf.02, 1Nf.03, 2Nf.02, 2Nf.03 and 2Nf.04.'], whole: ['Ask: “How many quarters are the same as a half?”', 'Stop at three quarters and ask what is missing.', '<b>Objectives:</b> 1Nf.04, 2Nf.05 and 2Nf.06.']},
   model: 'Each cut really splits the shape, and the lab measures the pieces. Tiny differences are allowed, because nobody cuts perfectly.'}};
-let cur = null, id = null, last = 0, T = 0, slow = 0, frames = 0, pr = Math.min(devicePixelRatio || 1, 2);
-const size = () => {if (!cur) return; const s = $('#stage'), w = s.clientWidth, h = s.clientHeight; if (!w || !h) return; R.setPixelRatio(TEST ? 1 : pr); R.setSize(w, h, false); cur.resize(w / h)};
+let cur = null, id = null, T = 0, busy = false, SMO = null;
+const size = () => {if (!cur) return; const s = $('#stage'), w = s.clientWidth, h = s.clientHeight; if (!w || !h) return; R.setPixelRatio(TEST ? 1 : SMO ? SMO.pr : Math.min(devicePixelRatio || 1, 1.5)); R.setSize(w, h, false); cur.resize(w / h)};
+SMO = smooth(R, {name: 'labs', size, test: TEST}); const paintIt = () => R.render(cur.scene, cur.cam), stepIt = dt => {T += dt; cur.frame(dt, T)};
 new ResizeObserver(size).observe($('#stage'));
 function tabs() {$('#tabs').replaceChildren(...LABS[id].tabs.map(([k, n]) => {const b = el('button', {type: 'button', textContent: n}); b.setAttribute('aria-pressed', cur.S.tab === k); b.onclick = () => {hush(); cur.tab(k); tabs(); notes()}; return b}))}
 function notes() {const L = LABS[id]; $('#dadT').innerHTML = '<ul>' + L.tips[cur.S.tab].map(t => `<li>${t}</li>`).join('') + `</ul><p><b>How real is it?</b> ${L.model}</p>`}
 function open(k, push = true) {
   close(); id = k; document.body.className = k + ' ' + LABS[k].lay; $('#home').hidden = true; $('#lab').hidden = false; $('#title').textContent = LABS[k].title; document.title = LABS[k].title; $('#who').src = LABS[k].who + '.svg'; $('#dad').open = false;
-  $('#wait').hidden = false; const go = () => {try {cur = LABS[k].m.mount(); size(); tabs(); notes(); $('#wait').hidden = true; if (TEST) window.LAB = cur} catch (e) {console.error(e); $('#wait').textContent = 'This computer could not show the 3D picture. Please try another browser.'}}; TEST ? go() : requestAnimationFrame(() => setTimeout(go, 30)); if (push) history.replaceState(null, '', '#' + k);
+  $('#wait').hidden = false; const go = () => {try {const me = cur = LABS[k].m.mount(); size(); tabs(); notes(); SMO.scene(cur.scene, cur.cam); if (TEST) {SMO.weld(cur.scene); $('#wait').hidden = true; window.LAB = cur; return} busy = true; SMO.ready(() => cur === me && paintIt(), dt => {if (cur === me) stepIt(dt)}).then(() => {busy = false; $('#wait').hidden = true})} catch (e) {console.error(e); $('#wait').textContent = 'This computer could not show the 3D picture. Please try another browser.'}}; TEST ? go() : requestAnimationFrame(() => setTimeout(go, 30)); if (push) history.replaceState(null, '', '#' + k);
 }
 function close() {hush(); if (cur) {cur.unmount(); cur = null; document.querySelectorAll('.cf').forEach(e => e.remove())}}
 $('#back').onclick = () => {if (host) {hush(); host.back(); return} close(); document.body.className = ''; $('#lab').hidden = true; $('#home').hidden = false; document.title = 'Learning Labs'; history.replaceState(null, '', '#')};
@@ -124,8 +126,7 @@ function paintSnd() {$('#snd').textContent = Sound.on ? '🔊' : '🔇'; $('#snd
 paintSnd(); if (host) {$('#back').textContent = '‹ Lesson'; $('#reset').hidden = true}
 $('#read').onclick = () => say($('#sayT').innerHTML, true);
 $('#reset').onclick = () => cur.miss.reset();
-function loop(now) {requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; if (!cur || document.hidden) return; T += dt; cur.frame(dt, T); R.render(cur.scene, cur.cam); // draw fewer dots if the computer is slow
-  slow += dt; if (++frames === 50) {if (slow / 50 > .03 && pr > .7) {pr = Math.max(.7, pr * .8); size()} frames = slow = 0}}
-if (TEST) {window.__test = true; window.STEP = (s, dt = 1 / 30) => {for (let i = 0; i < s / dt; i++) {T += dt; cur.frame(dt, T)}}; window.DRAW = () => R.render(cur.scene, cur.cam); window.OPEN = k => open(k)} else requestAnimationFrame(loop);
+const run = () => SMO.loop({step: stepIt, draw: paintIt, hold: () => !cur || busy});
+if (TEST) {window.__test = true; window.STEP = (s, dt = 1 / 30) => {for (let i = 0; i < s / dt; i++) {T += dt; cur.frame(dt, T)}}; window.DRAW = () => R.render(cur.scene, cur.cam); window.OPEN = k => open(k)} else run();
 if (LABS[location.hash.slice(1)]) open(location.hash.slice(1), false);
 window.READY = true;

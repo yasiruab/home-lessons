@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {WIN, EYE} from './world.js';
 import {wood} from './light.js';
+import {smooth} from 'isle/smooth.js';
 const PI = Math.PI, TAU = PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), C = h => new THREE.Color(h);
 export const STOP = Symbol('stop'), TEST = /[?&]test/.test(location.search), TOP = .14, FLATZ = 2.4, ease = k => k * k * (3 - 2 * k);
 export const std = (c, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: .55, ...o}), rb = (w, h, d, r = .05, n = 3) => new RoundedBoxGeometry(w, h, d, n, r);
@@ -16,7 +17,7 @@ export const LOOKS = {
   pink: {table: ['#f7619c', '#cf2f72'], wall: ['#ffd9ea', '#ffb3d3', '#d6336c'], frame: 0xffffff, trim: 0xff5c9a, back: '#a83468', side: 0xffffff},
   space: {table: ['#7a5cf0', '#4a34b8'], wall: ['#2a1f78', '#35289a', '#ffe066'], frame: 0xffc21a, trim: 0xff5c93, back: '#2a1a5e', side: 0xffffff}};
 export function makeStage(canvas) {
-  const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST}); let PR = Math.min(devicePixelRatio || 1, 1.5); R.setPixelRatio(PR); R.autoClear = false; R.localClippingEnabled = true; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
+  const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST}); R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); R.autoClear = false; R.localClippingEnabled = true; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
   const room = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .05, 900), S = {R, room, cam, T: 0, films: [], win: null, both: null, step1: [], fit: {x0: -2, x1: 2, y0: -1.3, y1: 1.3}, padT: 72, padB: 66};
   // light: the same strength everywhere, so that a piece shows the picture in its true colours
   const hemi = new THREE.HemisphereLight(0xffffff, 0xf3e6d8, 1.22), sun = new THREE.DirectionalLight(0xfff6ea, 1.95); sun.position.set(-3.4, 8.5, 5.4); sun.target.position.set(0, 0, 1.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -6, right: 6, top: 5.4, bottom: -4.6, near: 1, far: 22}); sun.shadow.bias = -.0004; sun.shadow.normalBias = .018; sun.shadow.radius = 3; room.add(hemi, sun, sun.target);
@@ -60,5 +61,5 @@ export function makeStage(canvas) {
   S.step = dt => {S.T += dt; const T = S.T; for (const t of [...timers]) {if (!timers.includes(t)) continue; if (t.f) t.f(cl((T - t.t0) / Math.max(.001, t.t - t.t0))); if (T >= t.t) {timers.splice(timers.indexOf(t), 1); t.ok()}} if (K.go) {const k = 1 - Math.exp(-dt * K.go.k); K.p.lerp(K.go.p, k); K.t.lerp(K.go.t, k)} cam.position.copy(K.p); cam.lookAt(K.t); cam.updateMatrixWorld(); for (const f of [...S.step1]) f(dt, T);
     let any = false; for (let i = 0; i < NP; i++) {const q = Q[i]; if (q.l <= 0) {if (pp[i * 3 + 1] > -90) {pp[i * 3 + 1] = -99; any = true} continue} any = true; q.l -= dt; q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < TOP + .03) {q.y = TOP + .03; q.vy = 0; q.vx *= .85; q.vz *= .85} pp[i * 3] = q.x; pp[i * 3 + 1] = q.y; pp[i * 3 + 2] = q.z} if (any) pg.attributes.position.needsUpdate = true};
   let turn = 0; S.every = 2; S.render = () => {const L = S.films.filter(f => f.on); if (L.length && !S.win) {if (S.every < 2 || (turn++ % S.every) === 0) L[Math.floor(turn / S.every) % L.length].draw()} R.setRenderTarget(null); R.clear(); hole.visible = !!S.win; if (S.win) {S.win.sun.shadow.autoUpdate = true; if (S.both) S.win.scene.add(S.both); R.render(S.win.scene, cam); R.clearDepth(); if (S.both) S.room.add(S.both)} R.render(room, cam)};
-  let last = performance.now(), slow = 0; S.go = () => {const f = n => {requestAnimationFrame(f); if (S.frozen || document.hidden) {last = n; return} const raw = (n - last) / 1000; last = n; S.step(Math.min(.05, Math.max(.001, raw))); S.render(); slow = raw > .045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40) {slow = 0; if (S.every < 5) S.every++; else if (PR > .7) {PR *= .82; R.setPixelRatio(PR); size()}}}; requestAnimationFrame(f)};
+  const G = S.G = smooth(R, {name: 'puz', size, test: TEST}).scene(room, cam); S.ready = () => {for (const f of S.films) G.weld(f.pic.scene); return G.ready(S.render, S.step)}; S.go = () => G.loop({step: dt => {S.every = G.half ? 3 : 2; S.step(dt)}, draw: S.render, hold: () => S.frozen});
   return S}
