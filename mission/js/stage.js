@@ -12,7 +12,7 @@ export function makeStage(canvas, kid, fit) {
   const scene = new THREE.Scene(), girl = kid === 'r'; scene.fog = new THREE.Fog(0xbfe9ff, 45, 150); const cam = new THREE.PerspectiveCamera(40, 1, .1, 900), sky = makeSky(), clouds = makeClouds(), lights = makeLights(scene); scene.add(sky.sky, clouds.group);
   setDay(1, {sky, lights, scene, clouds, sea: {sea: {material: {color: new THREE.Color()}}, pond: {material: {color: new THREE.Color()}}}}); const sd = new THREE.Vector3(.55, .78, .42).normalize(); sky.u.sun.value.copy(sd); {const c = lights.sun.shadow.camera; c.left = c.bottom = -17; c.right = c.top = 17; c.updateProjectionMatrix()}
   if (girl) {sky.u.top.value.set(0x7fb4ff); sky.u.hor.value.set(0xffdcec); sky.u.bot.value.set(0xffd3e6); scene.fog.color.set(0xffdcec); clouds.mat.color.set(0xfff4fa); lights.hemi.color.set(0xffeef6); lights.hemi.groundColor.set(0x9fd68c); lights.hemi.intensity = 1.0; lights.sun.intensity = 2.5}
-  const S = {T: 0, R, scene, cam, ons: [], gy: () => 0};
+  const S = {T: 0, R, scene, cam, sky, lights, clouds, ons: [], gy: () => 0};
   // --- waiting in the time of the stage; a new part stops everything that was still running ---
   let L = []; S.cut = () => {L = []}; S.tween = (s, f = () => {}) => new Promise(ok => L.push({t0: S.T, s, f, ok})); S.wait = s => S.tween(s);
   // --- the hero ---
