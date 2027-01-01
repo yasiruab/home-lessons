@@ -1,0 +1,11 @@
+// Small sounds, and a player for the tune of each lesson.
+import {Sound} from 'isle/sound.js';
+let ac = null; const ctx = () => {try {ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume()} catch (e) {} return ac};
+const note = (f, t, d, v, type = 'sine') => {const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.03, d * .2)); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02)};
+export const ting = (k = 1) => {if (!Sound.on || !ctx()) return; const t = ac.currentTime, b = 1560 * k; note(b, t, .35, .07); note(b * 1.51, t, .25, .04); note(b * 2.37, t, .12, .02)};
+export const tick = (k = 1) => {if (!Sound.on || !ctx()) return; const t = ac.currentTime; note(620 * k, t, .10, .10, 'triangle'); note(1240 * k, t, .06, .04)};
+export const fan = () => {if (!Sound.on || !ctx()) return; const t = ac.currentTime; [523.3, 659.3, 784, 1046.5].forEach((f, i) => {note(f, t + i * .13, i > 2 ? .7 : .22, .07, 'triangle'); note(f * 1.5, t + i * .13, i > 2 ? .6 : .2, .025, 'triangle')})};
+export const audio = () => Sound.on ? ctx() : null, tone = (f, t, d, v, type) => note(f, t, d, v, type);
+const n = s => 440 * 2 ** ((s - 69) / 12);
+// M: the tune [note, beats], B: three notes of each bar, beats in a bar, seconds for a beat
+export const tune = (M, B, o = {}) => {const per = o.per || 3, U = o.u || .27, type = o.type || 'triangle'; let i = 0, at = 0, beat = 0; const m = {on: false, play(v) {if (v === m.on) return; m.on = v; if (v && ctx()) {at = Math.max(at, ac.currentTime + .1); i = 0; beat = 0}}, step() {if (!m.on || !Sound.on || !ac) return; if (at < ac.currentTime) at = ac.currentTime + .05; while (at < ac.currentTime + .25) {const [f, d] = M[i]; if (f) {note(n(f), at, U * d * .95, .036, type); note(n(f + 12), at, U * d * .5, .010)} for (let k = 0; k < d; k++) {const c = B[Math.floor(beat / per) % B.length], q = beat % per; if (!q) note(n(c[0]), at + k * U, U * 1.2, .055, 'triangle'); else if (per === 3 || q === 2) {note(n(c[1]), at + k * U, U * .5, .018, 'triangle'); note(n(c[2]), at + k * U, U * .5, .018, 'triangle')} beat++} at += U * d; i = (i + 1) % M.length; if (!i) beat = 0}}}; return m};
