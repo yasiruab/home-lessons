@@ -1,7 +1,7 @@
 // Where everything on the island stands: trees and flowers (drawn in flora.js), rocks, the farm, the beach and the reef.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {VIEWS, groundY, dry, pathA, pathV, pathM, pathD, PLAIN, VILLAGE, plainD, homeD, shoreA, shoreD, shorePoint, lakeE, lagE, volcD, water, HOMES, LAKE, LAG, VAL, VOLC, SEA} from './terrain.js';
+import {VIEWS, groundY, dry, pathA, pathV, pathM, pathD, PLAIN, VILLAGE, plainD, lawnD, homeD, shoreA, shoreD, shorePoint, lakeE, lagE, volcD, water, HOMES, LAKE, LAG, VAL, VOLC, SEA} from './terrain.js';
 import {rng, WIND, place, paint, kinds, leafMat, barkMat, makeFlowers, makeGrass} from './flora.js';
 export {rng, WIND, makeGrass};
 const V = (x, y, z) => new THREE.Vector3(x, y, z), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
@@ -28,6 +28,8 @@ export function buildScenery(valley = true) {const R = rng(12), g = new THREE.Gr
   const mrocks = []; {const R = rng(909), KEEP = [[12, -10], [27, -10], [46, -10], [62, -10], [-10, -10], [10, 12.5], [37, 8.5], [28, 22], [6, 22], [-4, 22], [1.5, -9], [54, 40]], grove = (x, z) => Math.sin(x * .13 + 2) * Math.cos(z * .21 + x * .05) + .5 * Math.sin(x * .29 + z * .17), put = (k, x, z, s, solid = true) => {const y = groundY(x, z), t = {k, x, y, z, s, a: R() * 6.28, r: K[k].r * s, top: y + K[k].top * s, solid}; (L[k] ||= []).push(t); if (solid) {trees.push(t); perches.push({x, y: t.top - .35 * s, z})}};
     const okM = (x, z, r) => pathD(x, z) > 1.5 + r * .55 && Math.hypot(x - VILLAGE.x, z - VILLAGE.z) > VILLAGE.r + r && !(x > -1 && x < 11 && z > 3 && z < 30) && dry(x, z, .2) && !KEEP.some(([a, b]) => Math.hypot(a - x, b - z) < 2.4 + r * .5) && !trees.some(t => Math.hypot(t.x - x, t.z - z) < (t.r + r) * .82), many = (n, k, s0, s1, g0, solid) => {for (let i = 0, m = 0; i < n * 70 && m < n; i++) {const x = PLAIN.x0 - 2 + R() * (PLAIN.x1 - PLAIN.x0 + 4), z = PLAIN.z0 - 2 + R() * (PLAIN.z1 - PLAIN.z0 + 4), q = Array.isArray(k) ? k[Math.floor(R() * k.length)] : k; if (grove(x, z) > g0 && okM(x, z, K[q].r)) {put(q, x, z, s0 + R() * (s1 - s0), solid); m++}}};
     many(30, 'oak', .85, 1.35, .25); many(8, 'pine', .8, 1.1, .2); many(34, 'bush', .6, 1.3, -.4, false); many(26, 'fern', .6, 1.1, .35, false); for (let i = 0, m = 0; i < 400 && m < 9; i++) {const x = PLAIN.x0 + R() * 124, z = PLAIN.z0 + R() * 43; if (okM(x, z, .6)) {mrocks.push([x, z, .35 + R() * .6]); m++}}
+    // the lawn for the fun park has no trees
+    {const on = t => plainD(t.x, t.z) < 0 && (lawnD(t.x, t.z) < 1.02 + t.r * .03 || t.solid && Math.hypot(t.x - 58, t.z - 20) < 7.5); for (let i = trees.length; i--;) if (on(trees[i])) {const t = trees[i]; trees.splice(i, 1); for (let j = perches.length; j--;) if (Math.hypot(perches[j].x - t.x, perches[j].z - t.z) < 1.3) perches.splice(j, 1)} for (const k in L) L[k] = L[k].filter(t => !on(t)); for (let i = mrocks.length; i--;) if (lawnD(mrocks[i][0], mrocks[i][1]) < 1.05) mrocks.splice(i, 1)}
     // and the way to the bridge stays open
     for (const k in L) L[k] = L[k].filter(t => !(t.x < -17 && t.x > -66 && Math.abs(t.z - 24) < 9 && (pathM(t.x, t.z) < 1.6 + t.r * .6 || t.x < -44 && Math.abs(t.z - 24) < 5))); for (let i = trees.length; i--;) {const t = trees[i]; if (t.z > 78 || t.x > -17 || L[t.k].includes(t)) continue; trees.splice(i, 1); for (let j = perches.length; j--;) if (Math.hypot(perches[j].x - t.x, perches[j].z - t.z) < 1.3) perches.splice(j, 1)}}
   // each tree has its own shape and its own green

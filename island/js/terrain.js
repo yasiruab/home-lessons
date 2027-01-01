@@ -27,6 +27,8 @@ export const VIEWS = [[1.5, -9], [-29, 8], [-20, -26], [13, -32], [46, -36], [74
 export const PATHS = [[[-19, 10], [-25, 9], [-33, 8]], [[-14, -12], [-19, -22], [-24, -32]], [[8, -12], [10, -24], [13, -34]], [[40, -12], [43, -26], [46, -38]], [[70, -12], [74, -26]], [[96, -12], [102, -22]], [[107, 12], [118, 11]], [[90, 33], [91, 42]], [[28, 33], [29, 41]], [[-6, 33], [-7, 42], [-14, 58], [-18, 70]]];
 // paths across the meadow, joined to the paths outside it, and the path to the bridge to Block Town
 export const PATHM = [[[-19, 10], [-10, 12.5], [2, 13.5], [16, 13], [30, 15], [46, 12.5], [62, 14.5], [78, 12], [92, 13], [107, 12]], [[-6, 13], [-9, 2], [-14, -12]], [[22, 14], [17, 3], [8, -12]], [[42, 13], [43, 1], [40, -12]], [[70, 13.4], [73, 1], [70, -12]], [[90, 13], [95, 0], [96, -12]], [[85, 12.4], [86, 22], [90, 33]], [[31, 15], [28, 24], [28, 33]], [[-5, 13], [-8, 23], [-6, 33]], [[62, 14.5], [64, 24], [62, 33]], [[-9, 13], [-18, 20], [-32, 23.6], [-46, 24], [-54, 24]]], VILLAGE = {x: 5, z: 3, r: 11.5};
+// the open lawn for the fun park: 0 in the middle, 1 at its edge
+export const LAWN = {x: 57.5, z: -.5, rx: 13.5, rz: 11.8}, lawnD = (x, z) => Math.hypot((x - LAWN.x) / LAWN.rx, (z - LAWN.z) / LAWN.rz);
 const segD = (px, pz, a, b) => {const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz)};
 const PATHV = [[62, 33], [64, 50], [61, 68], [60, 84], [61, 98], [59, 110]];
 export const pathV = (x, z) => {let d = 99; for (let i = 1; i < PATHV.length; i++) d = Math.min(d, segD(x, z, PATHV[i - 1], PATHV[i])); return d};
@@ -45,7 +47,7 @@ export function groundY(x, z, old) {
     const e = lakeE(x, z); if (e < 1.5) h += (-1.7 - h) * (1 - sm(.5, 1.28, e));
     if (b < 9) {const s = SEA + .75 * sm(-1, 9, b); h = Math.min(h, h * sm(3, 9, b) + s * (1 - sm(3, 9, b)))}
     if (b < 0) h = Math.min(h, SEA - Math.min(7, -b * .42))}
-  else {const k = sm(0, 7, -pd) * sm(6, 15, Math.hypot(x - VILLAGE.x, z - VILLAGE.z)) * (.25 + .75 * sm(1, 5, pathM(x, z))); h = k * (.22 + .30 * Math.sin(x * .13 + 1) * Math.cos(z * .17 + .6) + .13 * Math.sin(x * .31 + z * .23))}
+  else {const k = sm(0, 7, -pd) * sm(6, 15, Math.hypot(x - VILLAGE.x, z - VILLAGE.z)) * (.25 + .75 * sm(1, 5, pathM(x, z))) * sm(.85, 1.3, lawnD(x, z)); h = k * (.22 + .30 * Math.sin(x * .13 + 1) * Math.cos(z * .17 + .6) + .13 * Math.sin(x * .31 + z * .23))}
   return h}
 export const water = (x, z) => z > 100 && lagE(x, z) < 1.18 && groundY(x, z) < LAG.y ? LAG.y : lakeE(x, z) < 1.12 && groundY(x, z) < LAKE.y ? LAKE.y : shoreD(x, z) < 2 && groundY(x, z) < SEA ? SEA : null;   // water level here, or null on dry land
 export const dry = (x, z, m = .12, old) => {const h = groundY(x, z, old); return lakeE(x, z) > 1.12 && h > SEA + .28 + m && (old ? shoreA(x, z) : shoreD(x, z)) > 2 && (old || z < 100 || lagE(x, z) > 1.2)};
