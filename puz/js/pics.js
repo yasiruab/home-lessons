@@ -138,13 +138,19 @@ export const LIST = {
   snowleopard: ['snow leopard', 'the high mountains', 'alp', 'morn', -.55, [['peaks', [[-14, 22, 14, -46, 0x8fa8d8], [7, 26, 16, -54, 0x7f98d0], [25, 20, 14, -50, 0x9ab0dc]]], ['rocks', [[1.7, -3.0, .5], [2.35, -3.5, .75], [-1.9, -3.4, .45]], 0x9aa4b4], PINES, 'clouds']],
   tapir: ['tapir', 'the jungle pool', 'jungle', 'gold', .6, [...JUNG, 'vines', T('fern', [[-1.9, -3.2, 1], [2.3, -3.1, .9]])]],
   blackswan: ['black swan', 'the quiet lake', 'green', 'pink', .6, [FAR('oak', 'pink'), 'reeds', 'lilies', 'clouds', 'birds'], WET(0x6ab0e8, -3.4)],
-  brownbear: ['brown bear', 'the river in the forest', 'lush', 'day', -.45, [PINES, ['rocks', [[1.75, -2.9, .45], [-1.9, -3.1, .4]], 0x8a94a4], ['fishes'], 'clouds', 'birds'], {...WET(0x2aa5e8, -3.5), s: 1.05}]
+  brownbear: ['brown bear', 'the river in the forest', 'lush', 'day', -.45, [PINES, ['rocks', [[1.75, -2.9, .45], [-1.9, -3.1, .4]], 0x8a94a4], ['fishes'], 'clouds', 'birds'], {...WET(0x2aa5e8, -3.5), s: 1.05}],
+  barnowl: ['barn owl', 'the old barn at night', 'dim', 'night', .45, [['barn', -3.2, -10, 1, .35], ['post', 0, -2.3, 1, .5], ['hay', 2.1, -4.2, 1], ['fence', -5.4, 0xb8b0d8], 'flies'], {up: .5, s: .95}],
+  dragonfly: ['dragonfly', 'the lily pond', 'lush', 'left', .6, [FAR('oak', 0xffd8a0), 'reeds', 'lilies', ['bigflowers', [[-1.6, -2.9, 1.1, 0xff8fab], [1.85, -3.2, 1.0, 0xffd43b]]], 'clouds'], WET(0x3aa6d8, -3.4)],
+  axolotl: ['axolotl', 'the clear lake, under the water', 'sea', 'green', .6, {s: 1.05, seed: 9, corals: 0}],
+  lemur: ['ring-tailed lemur', 'the sunny forest', 'olive', 'gold', -.6, [OAKS(0xffe090), ['rocks', [[1.7, -3.0, .5], [2.3, -3.4, .7], [-1.9, -3.4, .4]], 0xb9a08a], ['stump', -1.7, -2.9], 'clouds', 'birds']],
+  gecko: ['gecko', 'the warm night garden', 'jungle', 'violet', .65, [...JUNG, ['ruin', 1.9, -6.0], ['pots', [[-1.75, -3.0, 0xe8590c, 0xff6b9d], [-2.3, -3.4, 0x1c7ed6, 0xffd43b]]], 'flies'], {s: 1.06}],
+  mandrill: ['mandrill', 'the deep rainforest', 'jungle', 'mist', -.45, [...JUNG, 'vines', ['fruit', 1.55, -2.8], ['butterflies', [[-1.5, 1.9, -3.3, 0xffd43b], [1.6, 1.55, -3.0, 0x4dabf7]]]]]
 };
 // every animal that has a living picture, and where it lives (the picture blocks take their other animals from different places)
 export const places = () => {const o = {cheetah: 'gold', seahorse: 'sea', redpanda: 'snow', pelican: 'green', chipmunk: 'autumn', fishingcat: 'dim'}; for (const k in LIST) o[k] = LIST[k][2]; return o};
 const WAT = {blue: {}, light: {top: 0x7fe8ff, hor: 0x2fb8e8}, green: {top: 0x9ff5d8, hor: 0x28b8b0}, dusk: {top: 0x6a7cf5, hor: 0x3a50c8}};
 export function describe(id) {const L = LIST[id]; if (!L) return null; const [n, where, land, day, turn, things, more = {}] = L; const a = 'The ' + n;
-  if (land === 'sea') {const w = {...WATER, ...WAT[day]}; return {n, a, where, at: [-.05, -2.2, turn], sea: 1, seed: things.seed, up: things.up ?? 0, s: things.s, also: things.also || [], light: {sun: 0xeafcff, at: [-3, 9, 5], k: 2.6, hemi: [0xc8f4ff, 0x9fd0c0, 1.7]}, sky: {top: w.top, hor: w.hor, sunGlow: 0, sunSize: 1e6, sunCol: 0}, fog: [w.hor, 10, 50]}}
+  if (land === 'sea') {const w = {...WATER, ...WAT[day]}; return {n, a, where, at: [-.05, -2.2, turn], sea: 1, seed: things.seed, corals: things.corals, up: things.up ?? 0, s: things.s, also: things.also || [], light: {sun: 0xeafcff, at: [-3, 9, 5], k: 2.6, hemi: [0xc8f4ff, 0x9fd0c0, 1.7]}, sky: {top: w.top, hor: w.hor, sunGlow: 0, sunSize: 1e6, sunCol: 0}, fog: [w.hor, 10, 50]}}
   const S = SKY[day], D = {n, a, where, ...LAND[land], ...S, at: [more.x || 0, -2.3, turn], ...more}; if (D.water) D.fl = D.fl && D.fl.slice(0, 2);
   D.build = (G, y, P) => {begin(P.clear); for (const t of things) {const [k, ...a] = Array.isArray(t) ? t : [t]; if (k === 'plant') plant(G, a[0], y); else if (k === 'clouds') PROPS.clouds(G, y, P, S.cl, ...a); else if (!PROPS[k]) throw Error('no ' + k); else PROPS[k](G, y, P, ...a)}}; return D}
 PICS.party.girl = async (G, y, P) => (await import('./party.js')).party(G, y, P, {plant, cloud, balloon, mesh, std});
