@@ -10,7 +10,7 @@ import {makeCake} from 'bakery/sweets.js';
 import {makeHouse} from './house.js';
 const PI = Math.PI, ang = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), cl = (v, a, b) => Math.max(a, Math.min(b, v)), $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), BS = .55;
 // the small friends who can come along to the bakery
-export const PALS = 'puffin puppy kitten bunny penguin redpanda piglet hamster koala armadillo wombat chameleon fox raccoon chick duck hedgehog squirrel otter monkey macaque chipmunk babycow sheep meerkat loris startortoise arctichare macaw bluemagpie redfox toucan lemur gecko barnowl owl parrot beaver skunk badger mongoose flyingsquirrel pangolin harvestmouse goat hen goose rooster sloth poodle wildrabbit frog'.split(' ');
+export const PALS = 'puffin puppy kitten bunny penguin redpanda piglet hamster koala armadillo wombat chameleon fox raccoon chick duck hedgehog squirrel otter monkey macaque chipmunk babycow sheep meerkat loris startortoise arctichare macaw canary bluemagpie redfox toucan lemur gecko barnowl owl parrot beaver skunk badger mongoose flyingsquirrel pangolin harvestmouse goat hen goose rooster sloth poodle wildrabbit frog'.split(' ');
 
 /* ---------- Sprinkles walks, swims, flies and rides just like Bolt: she sits on his moving parts, which are not drawn ---------- */
 export function makeGuest(fit) {

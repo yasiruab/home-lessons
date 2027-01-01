@@ -136,6 +136,13 @@ wombat: A wombat's poo is shaped like a cube!|A wombat mum has a pouch that open
 chameleon: A chameleon can look two ways at the same time, because each eye turns by itself.|A chameleon's tongue is longer than its body.|A chameleon changes colour to show how it feels.|There is a chameleon in Sri Lanka too. It walks very slowly in the trees.
 boxfish: A boxfish has a hard body like a little box.|Young yellow boxfish are bright yellow with black dots.|A boxfish swims by waving its small fins, like a tiny helicopter.|When a boxfish is afraid, its skin lets out poison, so big fish stay away.
 narwhal: A narwhal's long tusk is really a tooth!|The tusk can be as long as a small car.|Narwhals live in the icy sea in the far north.|A narwhal can dive deeper than one kilometre.
+canary: A canary learns new songs every year.|Long ago, all canaries lived on islands in the sea.|A canary can sing two notes at the same time.|Canaries love to take a bath.
+howler: A howler monkey is one of the loudest animals on land.|You can hear a howler monkey 5 kilometres away.|It can hang from a branch with its tail.|Howler monkeys eat leaves and rest most of the day.
+dartfrog: This frog is as small as your thumb.|Its bright colour says: do not eat me!|Frog dad carries the little tadpoles on his back.|Dart frogs live in the rainforests of America.
+robin: A robin sings in the dark too, when there is a street lamp near its tree.|Mum and dad robin both have a red chest.|Baby robins are brown with spots.|A robin sometimes builds its nest in an old boot.
+rattlesnake: A rattlesnake shakes its tail like a maraca.|It can shake its tail more than 50 times in one second.|A rattlesnake smells with its tongue.|Baby rattlesnakes are born with only one button on the tail.
+hyena: A hyena makes a sound like laughing.|Hyenas live in big families. The mums are the bosses.|A hyena can bite through a bone.|Hyena babies are black and very fluffy.
+lyrebird: A lyrebird can copy a camera, a car alarm and other birds.|The lyrebird lives in the forests of Australia.|Only the boys have the long tail that opens like a fan.|A lyrebird dances while it sings.
 ferret: When a ferret is happy, it hops and dances sideways.|Ferrets sleep for about 18 hours every day.|A ferret can squeeze through a very small hole.|Ferrets love to hide shiny things.
 magpie: A magpie is so clever that it knows itself in a mirror.|A magpie builds a nest with a roof.|Magpies walk and hop on the ground to find food.|A magpie's tail is as long as its body.
 arctichare: In winter the Arctic hare is white like the snow.|An Arctic hare can run as fast as a car in the city.|Arctic hares sit close together to keep warm.|It digs under the snow to find plants to eat.
