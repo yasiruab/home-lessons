@@ -9,11 +9,11 @@ import {Sound} from 'isle/sound.js';
 import {setBase} from 'isle/creatures.js';
 const $ = s => document.querySelector(s);
 export async function lesson(L) {
-  setBase('../island/'); const LAST = L.last || 'last', m0 = {}, of = id => m0[id] ||= {score: 0, won: false, seen: false}; let BR = null; try {BR = window.parent !== window && window.parent.__adv || null} catch (e) {}
-  if (!BR) BR = {alone: 1, get: id => ({...of(id)}), learned: id => {of(id).seen = true}, right: id => {const o = of(id); o.score++; if (o.score >= (id === LAST ? 1 : 5)) o.won = true; return {score: o.score, blocks: 0}}, wrong: id => {const o = of(id); return o.score = Math.max(0, o.score - 1)}, want: () => 'map', enter() {}, prize: () => null, leave: null, sound: () => true, setSound() {}};
+  setBase('../island/'); const LAST = L.last || 'last', NEED = {}, m0 = {}, of = id => m0[id] ||= {score: 0, won: false, seen: false}; let BR = null; try {BR = window.parent !== window && window.parent.__adv || null} catch (e) {}
+  if (!BR) BR = {alone: 1, get: id => ({...of(id)}), learned: id => {of(id).seen = true}, right: id => {const o = of(id); o.score++; if (o.score >= (id === LAST ? 1 : NEED[id] || 5)) o.won = true; return {score: o.score, blocks: 0}}, wrong: id => {const o = of(id); return o.score = Math.max(0, o.score - 1)}, want: () => 'map', enter() {}, prize: () => null, leave: null, sound: () => true, setSound() {}};
   if (Sound.on !== BR.sound()) Sound.toggle();
   const KEY = L.name + '-last', keep = () => {try {return +sessionStorage.getItem(KEY) || 0} catch (e) {return 0}}, store = n => {if (!BR.alone) try {sessionStorage.setItem(KEY, n)} catch (e) {}};
-  const S = await makeStage($('#c'), L), U = makeUI(S), T = makeTable(S, U), W = L.world(S, U, T), PARTS = L.parts.map(f => f(S, U, T, W)), END = L.end || '⭐', HOME = L.homeBtn;
+  const S = await makeStage($('#c'), L), U = makeUI(S), T = makeTable(S, U), W = L.world(S, U, T), PARTS = L.parts.map(f => f(S, U, T, W)), _n = PARTS.forEach(p => {NEED[p.id] = p.need}), END = L.end || '⭐', HOME = L.homeBtn;
   // --- the last adventure: questions of all parts, and a scene of its own after each answer ---
   const by0 = Object.fromEntries(PARTS.map(p => [p.id, p])), A = L.adventure(S, U, T, W, PARTS), off = () => PARTS.forEach(p => {p.G.visible = false}), FR = L.guests; let lvl = 0;
   const desk = async () => {A.desk && A.desk(lvl); T.D.visible = true; T.place(); T.corner(); T.view({}, true); await T.guests([FR[lvl % FR.length]], true).catch(() => {})};
