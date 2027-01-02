@@ -3,7 +3,7 @@ import {Sound} from 'isle/sound.js';
 const $ = s => document.querySelector(s), pick = a => a[Math.floor(Math.random() * a.length)];
 export const shuffle = a => {a = [...a]; for (let i = a.length; i-- > 1;) {const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]} return a}, plain = h => h.replace(/<[^>]+>/g, '');
 // maths signs are read out as words
-export const talk = h => plain(h).replace(/Rs 1 coin/g, '1 rupee coin').replace(/Rs (\d+) (coin|note)/g, '$1 rupee $2').replace(/Rs (\d+)\.00/g, '$1 rupees').replace(/Rs 1\b(?!\d)/g, '1 rupee').replace(/Rs (\d+)/g, '$1 rupees').replace(/&nbsp;/g, ' ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ').replace(/−/g, ' take away ').replace(/\+/g, ' plus ').replace(/\s+/g, ' ').trim();
+export const talk = h => plain(h).replace(/Rs 1 coin/g, '1 rupee coin').replace(/Rs (\d+) (coin|note)/g, '$1 rupee $2').replace(/Rs (\d+)\.00/g, '$1 rupees').replace(/Rs 1\b(?!\d)/g, '1 rupee').replace(/Rs (\d+)/g, '$1 rupees').replace(/&nbsp;/g, ' ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ').replace(/(^|[\s(:,])−(?=\d)/g, '$1negative ').replace(/−/g, ' take away ').replace(/\+/g, ' plus ').replace(/\s+/g, ' ').trim();
 // the numbers as words
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 export const word = n => n < 20 ? ONES[n] : n === 100 ? 'one hundred' : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '');
