@@ -15,7 +15,7 @@ export function makeLand(scene) {
   {const L = [], q = (x, y, z, c, a = 0) => {L.push(part(rb(6.2, 2.6, 2.5, .08), c, x, y + 1.3, z, 0, a)); for (let i = -6; i < 7; i++) L.push(part(rb(.12, 2.3, 2.58, .03), C(c).multiplyScalar(.86).getHex(), x + i * .45, y + 1.3, z))}; for (const [x, y, c] of [[-21, 0, 0], [-14.5, 0, 1], [-8, 0, 2], [8, 0, 3], [14.5, 0, 4], [21, 0, 5], [-17.7, 2.6, 6], [-11.2, 2.6, 7], [11.2, 2.6, 0], [17.8, 2.6, 2], [-14.4, 5.2, 3]]) q(x, groundY(x, -34) + y, -34, COL[c]); G.add(fuse(L))}
   // the recycling house
   {const L = [part(rb(9, 6, 5, .2), 0xfff3d6, 0, 3, -44), part(cyl(.7, .8, 5, 24), 0xff6b6b, 3, 8, -44), part(rb(9.4, .5, 5.4, .1), 0x1c7ed6, 0, 6.1, -44), part(rb(2.4, 3, .2, .1), 0x1c7ed6, 0, 1.5, -41.5)]; for (const x of [-3, 3]) L.push(part(rb(1.5, 1.4, .2, .1), 0x9be7ff, x, 3.6, -41.5)); const o = fuse(L); o.position.y = groundY(0, -44); G.add(o)}
-  {const P = []; for (let i = 0; i < 60; i++) {const s = i % 2 ? 1 : -1, x = s * (17 + R() * 40), z = 4 - R() * 70; if (Math.abs(x) < 29 && z < -10) continue; P.push([i % 3 ? 'bush' : 'tree', x, z, .6 + R() * .6])} try {plants(G, P, groundY, 9)} catch (e) {plants(G, P.filter(p => p[0] === 'bush'), groundY, 9)}}
+  {const P = []; for (let i = 0; i < 60; i++) {const s = i % 2 ? 1 : -1, x = s * (17 + R() * 40), z = 4 - R() * 70; if (Math.abs(x) < 29 && z < -10) continue; P.push([i % 3 ? 'bush' : 'oak', x, z, .6 + R() * .6])} try {plants(G, P, groundY, 9)} catch (e) {plants(G, P.filter(p => p[0] === 'bush'), groundY, 9)}}
   return {G, day() {}, update() {}}}
 export const POS = [0, 0, -10.6];
 export function world(S, U, T) {

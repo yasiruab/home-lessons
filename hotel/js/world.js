@@ -7,7 +7,7 @@ export function makeLand(scene) {
   const G = new THREE.Group(), R = rng(33); scene.add(G); const g1 = C(0x8fdc8a), g2 = C(0x6cc678), pv = C(0xfff0d0), p2 = C(0xffe0a8);
   ground(G, 230, 170, 110, 90, -45, groundY, (x, z, q) => {q.copy(g1).lerp(g2, .5 + .5 * Math.sin(x * .28 + Math.sin(z * .35) * 2)); const d = Math.hypot(x * .55, (z + 9) * .75); if (d < 7.5) q.copy(pv).lerp(p2, (Math.floor(x * .7) + Math.floor(z * .7)) % 2 ? .9 : 0); else if (d < 8.3) q.lerp(pv, 8.3 - d)});
   hills(G, [[-120, 26, 0x74cf8a, 4, .02], [-170, 42, 0x9be0c0, 1, .013], [-230, 62, 0xbfe6f0, 2, .01]]);
-  {const P = []; for (let i = 0; i < 80; i++) {const s = i % 2 ? 1 : -1, x = s * (11 + R() * 42), z = 4 - R() * 62; P.push([i % 3 ? 'bush' : 'tree', x, z, .6 + R() * .7])} try {plants(G, P, groundY, 9)} catch (e) {plants(G, P.filter(p => p[0] === 'bush'), groundY, 9)}}
+  {const P = []; for (let i = 0; i < 80; i++) {const s = i % 2 ? 1 : -1, x = s * (11 + R() * 42), z = 4 - R() * 62; P.push([i % 3 ? 'bush' : 'oak', x, z, .6 + R() * .7])} try {plants(G, P, groundY, 9)} catch (e) {plants(G, P.filter(p => p[0] === 'bush'), groundY, 9)}}
   {const L = []; for (let i = 0; i < 90; i++) {const s = i % 2 ? 1 : -1, x = s * (8.6 + R() * 18), z = 4 - R() * 20, y = groundY(x, z), c = [0xff6fa8, 0xffd43b, 0xffffff, 0xb197fc][i % 4]; L.push(part(cyl(.025, .025, .4, 5), 0x40a83c, x, y + .2, z), part(ball(.13, 8), c, x, y + .42, z, 0, 0, 0, 1, .6, 1))} G.add(fuse(L))}
   return {G, day() {}, update() {}}}
 export const POS = [0, 0, -11.4], W = 13, D = 3.4, FH = 2.5, Y = [.25, .25 + FH, .25 + FH * 2, .25 + FH * 3];
