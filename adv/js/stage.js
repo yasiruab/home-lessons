@@ -9,13 +9,13 @@ import {Sound} from 'isle/sound.js';
 import {smooth} from 'isle/smooth.js';
 const PI = Math.PI, TAU = PI * 2, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ang = d => Math.atan2(Math.sin(d), Math.cos(d));
 export const STOP = Symbol('stop'), TEST = location.search.includes('test');
-export async function makeStage(canvas, {makeLand, groundY, name}) {
+export async function makeStage(canvas, {makeLand, groundY, name, guide}) {
   const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST}); R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfeeff, 60, 430); const cam = new THREE.PerspectiveCamera(40, 1, .1, 900), land = makeLand(scene), sky = makeSky(), clouds = makeClouds(), lights = makeLights(scene); sky.stars.material.size = 2.6; sky.moon.scale.setScalar(.62); scene.add(sky.sky, sky.stars, sky.moon, clouds.group);
   const sd = new THREE.Vector3(.38, .78, .50).normalize(), moonD = new THREE.Vector3(-.42, .80, .52).normalize(), seaX = {sea: {material: {color: new THREE.Color()}}, pond: {material: {color: new THREE.Color()}}}, day1 = new THREE.Color(0xe4f5ff), blue = new THREE.Color(0x2f8ff2), pink = new THREE.Color(0xff9e80), plum = new THREE.Color(0x7048e8); {const c = lights.sun.shadow.camera; c.left = c.bottom = -19; c.right = c.top = 19; c.updateProjectionMatrix()}
   // 1 is a sunny day, .5 is the evening, 0 is night with stars
   const setLight = d => {S.day = d; setDay(d, {sky, lights, scene, clouds, sea: seaX}); const e = Math.max(0, 1 - Math.abs(d - .5) / .5); sky.u.hor.value.lerp(day1, d * .85).lerp(pink, e * .94); sky.u.top.value.lerp(blue, d * .6).lerp(plum, e * .85); sky.u.bot.value.lerp(day1, d * .9).lerp(pink, e * .8); scene.fog.color.copy(sky.u.hor.value); lights.hemi.groundColor.setHex(0xc9cfa6); lights.hemi.intensity = .78 + .62 * d; lights.sun.intensity = .7 + 1.75 * d; sky.u.sun.value.copy(sd); land.day(d)};
-  const S = {T: 0, day: 1, R, scene, cam, land, sky, lights, pets: {}, sets: {}, tapF: null, dragF: null, ons: []}; S.light = setLight; setLight(1); S.sunAt = (x, y, z) => {sd.set(x, y, z).normalize(); sky.u.sun.value.copy(sd)}; S.sunIn = () => S.sunAt(.38, .78, .50);
+  const S = {T: 0, day: 1, clouds: clouds.group, R, scene, cam, land, sky, lights, pets: {}, sets: {}, tapF: null, dragF: null, ons: []}; S.light = setLight; setLight(1); S.sunAt = (x, y, z) => {sd.set(x, y, z).normalize(); sky.u.sun.value.copy(sd)}; S.sunIn = () => S.sunAt(.38, .78, .50);
   S.clink = note => note ? Sound.fx('step') : S.ting && S.ting();
   // the ground under his feet: the grass, or the wooden deck where they work
   const feetY = S.feetY = (x, z) => {const d = S.deck; return d && Math.abs(x - d.x) < d.w && Math.abs(z - d.z) < d.d ? d.y : groundY(x, z)};
@@ -25,7 +25,7 @@ export async function makeStage(canvas, {makeLand, groundY, name}) {
   // f(k) runs every frame while k goes from 0 to 1
   S.tween = (s, f) => S.hold(ok => timers.push({t: S.T + s, t0: S.T, f, ok}));
   // --- Bolt ---
-  const bolt = makeBolt(); bolt.scale.setScalar(.55); scene.add(bolt); const B = S.B = {x: 0, z: 4, a: 0, v: 0, ph: 0, up: 0, wave: 0, cheer: 0, path: null, turn: null}; S.bolt = bolt;
+  const bolt = guide ? guide() : makeBolt(); if (!guide) bolt.scale.setScalar(.55); scene.add(bolt); const B = S.B = {x: 0, z: 4, a: 0, v: 0, ph: 0, up: 0, wave: 0, cheer: 0, path: null, turn: null}; S.bolt = bolt;
   S.put = (x, z, a) => {Object.assign(B, {x, z, v: 0, path: null, turn: null, up: 0}); if (a !== undefined) B.a = a};
   S.walk = (x, z, o = {}) => S.hold(ok => {B.path = {x, z, a: o.a, sp: o.sp || 2.6, ok}});
   S.turn = (a, s = .5) => S.hold(ok => {B.turn = {a0: B.a, d: o_(a), t: 0, s, ok}}); const o_ = a => ang(a - B.a); S.turnBy = (d, s = .5) => S.hold(ok => {B.turn = {a0: B.a, d, t: 0, s, ok}});

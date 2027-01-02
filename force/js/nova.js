@@ -1,0 +1,4 @@
+// Nova the astronaut fox as the guide: she walks, waves, cheers and sits in her ship.
+import {makeNova} from 'rocket/models.js';
+export function nova(sit) {const g = makeNova(sit); g.traverse(o => {if (o.isMesh && !o.material.transparent) o.castShadow = true}); if (sit) return g; const L = g.children.filter(c => c.isGroup), arms = L.filter(c => Math.abs(c.position.y - 1.04) < .01), legs = L.filter(c => Math.abs(c.position.y - .46) < .01), p0 = g.pose; g.pose = (t, m = {}) => {p0(t, m.wave || 0); const w = m.walk || 0, s = Math.sin(m.ph || 0) * w; legs.forEach((l, i) => {l.rotation.x = (i ? 1 : -1) * s * .7}); arms.forEach((a, i) => {a.rotation.x = (i ? -1 : 1) * s * .6; if (m.cheer) a.rotation.z = (i ? 1 : -1) * (2.5 + Math.sin(t * 11) * .3)})}; return g}
+export const guide = () => {const g = nova(); g.scale.setScalar(.82); return g};
