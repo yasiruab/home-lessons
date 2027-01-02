@@ -42,3 +42,4 @@ export function makeTest(S, U, T) {
   // Nova's magnet comes near: the bar jumps to it, or slides away
   async function near(m, b, pull) {const x0 = -3.6, xb = 1.2; b.position.x = xb; await S.tween(1.1, k => {m.position.x = x0 + 1.6 * k}); if (pull) {await S.tween(.22, k => {b.position.x = xb - 1.0 * k * k}); tick(1.3); Sound.fx('place')} else {await S.tween(.7, k => {b.position.x = xb + 1.4 * (1 - (1 - k) ** 2)}); Sound.fx('jump')} await S.wait(.7); const a = b.position.x; await S.tween(.6, k => {m.position.x = x0 + 1.6 * (1 - k); b.position.x = a + (xb - a) * k})}
   async function turn(b) {Sound.fx('step'); const r = b.rotation.y; await S.tween(.7, k => {b.rotation.y = r + PI * k})}}
+export {IT};
