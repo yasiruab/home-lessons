@@ -517,6 +517,28 @@ body.mison{overflow:hidden}
 .mqs .nqin::placeholder{font-size:.62em}
 </style>
 <style>
+/* Jan 2, 2027: screen time and codes */
+.gd{color-scheme:light;border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:linear-gradient(160deg,#ffe3f1,#e3f0ff 55%,#e6f8e8);font-family:Nunito,sans-serif;color:#2b2233;overflow:auto}
+.gd.s{background:linear-gradient(160deg,#b2f2bb,#a5d8ff)}.gd.r{background:linear-gradient(160deg,#ffc2dd,#e5dbff)}
+.gd::backdrop{background:#e3f0ff}
+.gd[open]{display:grid;place-items:center}
+.gdc{background:#fff;border-radius:30px;box-shadow:0 10px 0 rgba(0,0,0,.1);padding:18px 24px;width:min(440px,calc(100vw - 24px));display:grid;gap:10px;justify-items:center;text-align:center;margin:12px}
+.gdc svg.who{height:92px;width:120px}.gdc h1{font:700 clamp(25px,4.4vw,33px)/1.1 Fredoka,Nunito,sans-serif;margin:0;color:#2b2233}.gdc p{margin:0;font-size:18px}
+.gdc .btn,.gdp .btn{min-height:48px}.gdc .row{justify-content:center}
+.gdd{display:flex;gap:14px;height:24px;align-items:center}.gdd i{width:20px;height:20px;border-radius:50%;border:3px solid #7a6f8c;box-sizing:border-box}.gdd i.on{background:#5f3dc4;border-color:#5f3dc4}
+.gdd.no{animation:gdno .35s}@keyframes gdno{25%{translate:-9px}75%{translate:9px}}@media(prefers-reduced-motion:reduce){.gdd.no{animation:none}}
+.gdk{display:grid;grid-template-columns:repeat(3,84px);gap:9px}.gdk button{height:58px;border-radius:18px;border:3px solid rgba(0,0,0,.1);background:#f3f0fa;font:700 27px Fredoka,Nunito,sans-serif;color:#2b2233;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12)}.gdk button:active{translate:0 3px;box-shadow:none}.gdk button:focus-visible{outline:4px solid #1c7ed6}.gdk button:disabled{opacity:.4}.gdk .sm{font-size:17px}
+.gde{color:#b02a37;font-weight:800;min-height:24px}
+.gdt{position:fixed;inset:14px 0 auto;margin:0 auto;width:max-content;max-width:calc(100vw - 30px);border:4px solid #f0b400;border-radius:99px;background:#fff9db;color:#2b2233;font:800 20px Nunito,sans-serif;padding:12px 26px;z-index:99999}
+.gdbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.gdbar:empty{display:none}.gdbar span{background:#fff;color:#2b2233;border-radius:99px;padding:8px 16px;font-weight:800;font-size:16px}.gdbar .btn{min-height:44px}
+.gdp{background:var(--card);border:3px solid #7048e8;border-radius:26px;padding:20px;display:grid;gap:14px;margin-bottom:22px}.gdp h2{margin:0;font-size:28px}.gdp p{margin:0}.gdp form{display:grid;gap:14px}
+.gdg{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.gdx{background:light-dark(#f8f6fc,#2b2233);border-radius:20px;padding:16px;display:grid;gap:12px;align-content:start}.gdx h3{margin:0;font-size:23px}
+.gdp label{display:grid;gap:5px;font-weight:800}.gdp label.ck{display:flex;gap:10px;align-items:center}.gdp label.ck input{width:24px;height:24px;flex:none}
+.gdp input:not([type=checkbox]),.gdp select{font:700 18px Nunito,sans-serif;min-height:48px;border-radius:14px;border:2px solid #8a7fa0;background:light-dark(#fff,#1d1726);color:var(--ink);padding:8px 12px;width:100%;box-sizing:border-box}
+.gdw{display:flex;gap:6px;align-items:flex-end;height:84px}.gdw div{flex:1;display:grid;justify-items:center;align-content:end;height:100%;font-size:13px;gap:2px}.gdw i{width:70%;background:#7048e8;border-radius:5px 5px 0 0;min-height:2px}
+.gdon{background:#d3f9d8;color:#1b4d2b;border-radius:14px;padding:10px 14px;font-weight:800}
+</style>
+<style>
 /* Jan 2: Bolt's Star Check */
 .mcard.ask .mgo:not([hidden]){position:sticky;bottom:-20px;z-index:3;background:#fff;margin:0 -22px -20px;padding:10px 22px 16px;border-top:2px solid #eee7f6}@media(max-width:760px),(max-aspect-ratio:1/1){.mcard.ask .mgo:not([hidden]){bottom:-16px;margin:0 -16px -16px;padding:10px 16px 14px}.mis.stc .mcard.ask{max-height:68%}}
 .mis.stc{background:#3a2f8f}.mis.stc .mload{color:#fff}.mis.stc.flat .mpic{background:center/cover no-repeat url(stars/stars.webp)}
@@ -533,6 +555,7 @@ body.mison{overflow:hidden}
 <section class="view" data-view="mission-r" data-lesson="d" data-ls="menu" hidden aria-label="Today's mission"></section>
 <section class="view" data-view="progress" data-lesson="home" data-ls="home" hidden aria-label="Progress, for grown-ups">
   <div class="homehead"><h1>For grown-ups</h1><p>What each child has finished in the Cambridge syllabus, and what comes next.</p></div>
+  <div id="gdCard"></div>
   <div id="dadBody"></div>
   <p class="dadlink"><a class="btn" href="#home">🏠 Back to the first page</a></p>
 </section>
@@ -545,6 +568,7 @@ body.mison{overflow:hidden}
   <div class="kids">
     <section class="kidsec" aria-labelledby="kidR">
       <div class="kidhd"><svg viewBox="0 0 200 230" aria-hidden="true"><use href="#kitty" width="200" height="230"/></svg><div><h2 id="kidR">Rivithma</h2><span class="stg">Stage 5</span></div></div>
+      <div class="gdbar" data-gd="r"></div>
       <a class="misb" data-mis="r" href="#mission-r"></a>
       <div class="portals two">
     <a class="portal pk" href="#bakery">
@@ -596,6 +620,7 @@ body.mison{overflow:hidden}
     </section>
     <section class="kidsec" aria-labelledby="kidS">
       <div class="kidhd"><svg viewBox="0 0 240 200" aria-hidden="true"><use href="#dino" width="240" height="200"/></svg><div><h2 id="kidS">Sanush</h2><span class="stg">Stage 1, with Stage 2 challenges</span></div></div>
+      <div class="gdbar" data-gd="s"></div>
       <a class="misb" data-mis="s" href="#mission-s"></a>
       <div class="portals two">
     <a class="portal pd" href="#dino">
@@ -6467,6 +6492,7 @@ const CLOUD=(()=>{
    if(k==='hl-star'&&isObj(A)&&isObj(B)){const j=x=>isObj(x)?x:{},o={ok:{...j(A.ok)},half:{...j(B.half),...j(A.half)},miss:{...j(A.miss)},pass:0},p=[+A.pass||0,+B.pass||0].filter(Boolean);if(p.length)o.pass=Math.min(...p);for(const l in j(B.ok))o.ok[l]=o.ok[l]?Math.min(+o.ok[l]||0,+B.ok[l]||0):B.ok[l];for(const l in j(B.miss)){const a=o.miss[l],b=B.miss[l];if(Array.isArray(b)&&(!Array.isArray(a)||(+b[1]||0)>(+a[1]||0)||(+b[1]||0)===(+a[1]||0)&&(+b[2]||0)>(+a[2]||0)))o.miss[l]=b}for(const l in o.ok)delete o.half[l];return JSON.stringify(o)}
    if(k==='hl-st5'&&isObj(A)&&isObj(B)){const j=x=>isObj(x)?x:{},o={ok:{...j(B.ok),...j(A.ok)},miss:{...j(A.miss)},pass:Math.max(+A.pass||0,+B.pass||0)},bm=j(B.miss);for(const l in bm){const a=o.miss[l],b=bm[l];if(Array.isArray(b)&&(!Array.isArray(a)||(+b[1]||0)>(+a[1]||0)||(+b[1]||0)===(+a[1]||0)&&(+b[2]||0)>(+a[2]||0)))o.miss[l]=b}return JSON.stringify(o)}
    if(k==='hl-speed'&&isObj(A)&&isObj(B)){const o={...B};for(const e in A)if(!o[e]||String(A[e]?.at||'')>=String(o[e]?.at||''))o[e]=A[e];return JSON.stringify(o)}
+   if(k==='hl-guard-use'&&isObj(A)&&isObj(B)){const o={},j=x=>isObj(x)?x:{},n=(x,i)=>Array.isArray(x)?+x[i]||0:0;for(const d of new Set([...Object.keys(A),...Object.keys(B)])){o[d]={};for(const c of new Set([...Object.keys(j(A[d])),...Object.keys(j(B[d]))])){const a=j(j(A[d])[c]),b=j(j(B[d])[c]);o[d][c]={};for(const q of ['s','r'])if(a[q]||b[q])o[d][c][q]=[Math.max(n(a[q],0),n(b[q],0)),Math.max(n(a[q],1),n(b[q],1))]}}return JSON.stringify(o)}
    if(k==='hl-visit'&&isObj(A)&&isObj(B)){const o={...B,...A};for(const q of ['pet','cake']){const a=A[q],b=B[q];if(isObj(b)&&!(isObj(a)&&(+a.t||0)>=(+b.t||0)))o[q]=b}return JSON.stringify(o)}
    if(k==='hl-bake3'&&isObj(A)&&isObj(B)){const [L,O]=tb>ta?[B,A]:[A,B],ar=x=>Array.isArray(x)?x:[],o={...O,...L};for(const f of ['own','rooms','gone','stamps','sky','spk','ice','choc','veg','van','bot','pie','pets','ice2','shp','bord','sea','dron','menu','whl','flw','lem','trn','bnd'])o[f]=[...new Set([...ar(L[f]),...ar(O[f])])];o.gift=Math.max(+A.gift||0,+B.gift||0);if(A.fitgift||B.fitgift)o.fitgift=1;if(isObj(A.shows)||isObj(B.shows)){o.shows={...(isObj(A.shows)?A.shows:{})};for(const k in B.shows||{})o.shows[k]=Math.max(+o.shows[k]||0,+B.shows[k]||0)}const cs=new Map();for(const c of [...ar(O.cakes),...ar(L.cakes)])if(c&&!o.gone.includes(c.id))cs.set(c.id,c);o.cakes=[...cs.values()].sort((a,b)=>a.id-b.id);o.look={...(isObj(O.look)?O.look:{}),...(isObj(L.look)?L.look:{})};
      const lr=ar(L.rooms);o.items=[...ar(L.items),...ar(O.items).filter(x=>x&&x.rm!=='shop'&&!lr.includes(x.rm))];o.store={...(isObj(L.store)?L.store:{})};const cnt=(it,st,id)=>it.filter(x=>x&&x.id===id).length+(+(isObj(st)?st:{})[id]||0);for(const id of new Set([...ar(O.items).map(x=>x&&x.id),...Object.keys(isObj(O.store)?O.store:{})])){const d=cnt(ar(O.items),O.store,id)-cnt(o.items,o.store,id);if(id&&d>0)o.store[id]=(+o.store[id]||0)+d}return JSON.stringify(o)}
@@ -6513,7 +6539,7 @@ const CLOUD=(()=>{
  const showLogin=msg=>{const L=$l('#login');L.hidden=false;busy('');setMode(false);if(st.user)$l('#lgU').value=st.user;err(msg||'');
   $l('#lgLocal').textContent=st.started?'Not now, keep playing':'Play without logging in (progress stays on this computer only)';
   setTimeout(()=>{try{($l('#lgU').value?$l('#lgP'):$l('#lgU')).focus()}catch(e){}},50)};
- const start=()=>{$l('#login').hidden=true;if(st.started)return;st.started=true;emit();try{window.__HLAPP()}catch(e){console.error(e)}};
+ const start=()=>{$l('#login').hidden=true;if(st.started)return;st.started=true;emit();try{GUARD.first()}catch(e){console.error(e)}try{window.__HLAPP()}catch(e){console.error(e)}};
  const finishLogin=async r=>{st.token=r.token;keep('cloud-token',st.token);st.user=r.username||'';keep('cloud-user',st.user);st.mode='cloud';keep('cloud-mode','cloud');st.base=0;
   busy('Loading your progress…');try{await loadNow()}catch(e){setS('offline');st.dirty=true;schedule(5000)}
   if(st.started){busy('Opening your lessons…');location.reload()}else start()};
@@ -6546,10 +6572,134 @@ const CLOUD=(()=>{
  const panelHTML=()=>{
   if(st.token)return `<div class="savestat ${st.status==='offline'?'bad':'ok'}"><p><b>Saving online${st.user?` as ${esc(st.user)}`:''}.</b> ${st.status==='offline'?"Can't reach the internet right now. Progress is kept on this computer and will be saved online when the connection is back.":'Progress saves online a moment after every change and follows this login to any computer.'}</p><p>Last saved online: ${ago(st.last)}</p><div class="row"><button class="btn" type="button" data-cloud="sync">Save now</button><button class="btn" type="button" data-cloud="logout">Log out on this computer</button></div></div>`;
   return `<div class="savestat bad"><p><b>${st.status==='expired'?'You have been logged out.':'Not logged in.'}</b> Progress is only kept on this computer${KV.ok?'':', and this browser is not letting the page keep it (for example a Guest session or an Incognito window), so it will be lost when the page is closed'}. Log in with the family login to save it online.</p><div class="row"><button class="btn p" type="button" data-cloud="login">Log in</button></div></div>`};
- return {boot,showLogin,panelHTML,on:f=>subs.push(f),
+ const peek=async()=>{if(!st.token||st.busy)return false;try{const r=await rpc('hl_load',{p_token:st.token},10000),v=isObj(r.data&&r.data.v)?r.data.v:{},t=isObj(r.data&&r.data.t)?r.data.t:{};let c=false;
+   for(const k of ['hl-guard','hl-guard-use']){if(v[k]==null)continue;const a=KV.getItem(k),ta=KV.ts(k),tb=+t[k]||0,m=mergeVal(k,a,ta,String(v[k]),tb);if(m!==a){KV.fromCloud(k,m,Math.max(ta,tb));c=true}}if(c)KV.flushTS();return c}catch(e){return false}};
+ const verify=async p=>{try{const r=await rpc('hl_login',{p_username:st.user,p_password:p});if(!r.token)return r.error||'error';rpc('hl_logout',{p_token:r.token}).catch(()=>{});return true}catch(e){return 'offline'}};
+ return {boot,showLogin,panelHTML,peek,verify,on:f=>subs.push(f),
   get status(){return st.status},get token(){return st.token},get user(){return st.user},
   unsaved:()=>st.token?(st.dirty&&st.status==='offline'):!KV.ok};
 })();
+/* ===== Jan 2, 2027: screen time and codes (Dad: a daily limit for Sanush that Dad can lift when he teaches, and neither child in the other's lessons) =====
+   hl-guard      settings, saved online: codes (only scrambled), minutes a day, lesson time with Dad, extra minutes. The newest change wins.
+   hl-guard-use  seconds used: day > computer > child > [everything, games]. Computers are added together.
+   guard-*       only on this computer: is it Dad's own, its name, seconds not saved yet, wrong tries.
+   Nothing is locked until Dad has chosen the codes on the page For grown-ups. A day is a day in Sri Lanka. */
+const GUARD=(()=>{
+ const NAME={s:'Sanush',r:'Rivithma'},PIC={s:'bolt',r:'kitty'},WORLD={s:'Block World and games',r:'My bakery and rocket trips'};
+ const J=(k,d)=>{try{const o=JSON.parse(KV.getItem(k));return o&&typeof o==='object'&&!Array.isArray(o)?o:d}catch(e){return d}},W=(k,o)=>KV.setItem(k,JSON.stringify(o));
+ const G=()=>J('hl-guard',{}),on=()=>!!G().on,mine=()=>KV.getItem('guard-dad')==='1',live=()=>on()&&!mine();
+ const save=f=>{const g=G();f(g);g.t=Date.now();W('hl-guard',g);paint()};
+ const day=(n=0)=>new Date(Date.now()+198e5-n*864e5).toISOString().slice(0,10);
+ const dev=()=>{let d=KV.getItem('guard-dev');if(!d){d=Math.random().toString(36).slice(2,8);KV.setItem('guard-dev',d)}return d};
+ const hash=async(c,salt)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+c)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const mins=s=>{const m=Math.max(0,Math.ceil(s/60));return m===1?'1 minute':m+' minutes'};
+ /* which child does a page belong to, and is it a game? (same rule as show(): an unknown address opens the first page in the file) */
+ const view=h=>{const V=[...document.querySelectorAll('.view')];return V.find(x=>x.dataset.view===h)||V[0]};
+ const here=()=>location.hash.slice(1)||'home',kid=h=>{const l=view(h).dataset.lesson;return l==='d'||l==='s'?'r':l==='k'||l==='a'?'s':''};
+ const play=h=>{const v=view(h).dataset.view;return kid(h)==='r'?/^(mybakery|space|space-fly)$/.test(v):/^(blockworld|sanctuary|dino-family|dino-practice)$|-(blocks|game|eggs)$/.test(v)};
+ /* a page where they learn: every step, mission, lab, quiz and check. Not: menus, puzzles, collections, games */
+ const learn=h=>{const x=view(h),v=x.dataset.view;return !!kid(h)&&!play(h)&&!v.startsWith('puz-')&&(x.dataset.ls!=='menu'||/^(mission-[rs]|stars|stage5)$/.test(v))};
+ /* minutes */
+ const pend=()=>{const p=J('guard-pend',{});return p.d===day()?p:{d:day()}};
+ const used=(k,d=day())=>{const o=[0,0],D=J('hl-guard-use',{})[d]||{};for(const c in D){const x=D[c]&&D[c][k];if(Array.isArray(x)){o[0]+=+x[0]||0;o[1]+=+x[1]||0}}const p=pend();if(d===p.d&&p[k]){o[0]+=p[k][0];o[1]+=p[k][1]}return o};
+ const flush=()=>{const p=J('guard-pend',{});if(!p.d||!(p.s||p.r))return;const U=J('hl-guard-use',{}),me=dev(),D=U[p.d]||(U[p.d]={}),c=D[me]||(D[me]={});
+  for(const k of ['s','r'])if(p[k])c[k]=[(c[k]?+c[k][0]||0:0)+p[k][0],(c[k]?+c[k][1]||0:0)+p[k][1]];for(const d of Object.keys(U))if(d<day(14))delete U[d];W('guard-pend',{});W('hl-guard-use',U)};
+ const teach=k=>{const t=+((G().teach||{})[k])||0;return t>Date.now()?t:0};
+ const extra=k=>{const m=G().more||{};return m.d===day()?(+m[k]||0)*60:0};
+ const left=(k,game)=>{if(teach(k))return Infinity;const L=G()[k]||{},u=used(k),a=L.all?L.all*60+extra(k)-u[0]:Infinity,p=L.play?L.play*60+extra(k)-u[1]:Infinity;return game?Math.min(a,p):a};
+ /* who is at this computer */
+ const who=()=>{try{const o=JSON.parse(sessionStorage.getItem('guard-who')||'{}');return o.w&&Date.now()-o.t<6e5?o.w:''}catch(e){return ''}};
+ const setWho=w=>{try{w?sessionStorage.setItem('guard-who',JSON.stringify({w,t:Date.now()})):sessionStorage.removeItem('guard-who')}catch(e){}paint()};
+ const why=h=>{const k=kid(h);if(!k||!live())return '';if(!teach(k)&&who()!==k)return 'code';if(!teach(k)&&(G()[k]||{}).dad&&learn(h))return 'dad';const game=play(h);if(left(k,game)<=0)return left(k,false)<=0?'day':'game';return ''};
+
+ /* the full-window card */
+ let dlg=null,want='',mode='';
+ const box=(html,k)=>{if(!dlg){dlg=document.createElement('dialog');document.body.append(dlg);dlg.addEventListener('close',()=>{mode='';dlg.onkeydown=null})}
+  dlg.className='gd '+(k||'');dlg.innerHTML=`<div class="gdc">${html}</div>`;dlg.onkeydown=null;if(!dlg.open)dlg.showModal();return dlg.firstChild};
+ const close=()=>{if(dlg&&dlg.open)dlg.close();mode='';want=''};
+ const pic=k=>k?`<svg class="who" aria-hidden="true"><use href="#${PIC[k]}"/></svg>`:'<span style="font-size:58px" aria-hidden="true">👋</span>';
+ const say=t=>{try{if(KV.getItem('hl-sound')==='off')return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+ const BTN=(a,t,p)=>`<button class="btn${p?' p':''}" type="button" data-a="${a}">${t}</button>`;
+ /* number pad: a 4-digit code; wrong tries have to wait */
+ const pad=(w,title,sub,ok,back)=>{mode='pad';let v='',busy=false;const k=w==='g'?'':w,K=w==='g'?'guard-tg':'guard-t'+w,EM=['🐙','🐘','🦖','🐼','🦒','🐢','🦜','🐬','🦁','🐝'];
+  const b=box(`${pic(k)}<h1>${title}</h1><p>${sub}</p><div class="gdd" role="img" aria-label="Code">${'<i></i>'.repeat(4)}</div><div class="gdk">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${k==='s'?`<span aria-hidden="true" style="font-size:.8em">${EM[n]}</span> `:''}${n}</button>`).join('')}<button type="button" class="sm" data-n="x" aria-label="Rub out">⌫</button><button type="button" data-n="0">0</button><button type="button" class="sm" data-a="back">Back</button></div><p class="gde" role="alert"></p>${w==='g'&&CLOUD.user?`<button class="linkb" type="button" data-a="forgot">Forgot the code? Use the family password</button>`:''}`,k);
+  const E=b.querySelector('.gde'),D=b.querySelector('.gdd'),dots=()=>[...D.children].forEach((x,i)=>x.classList.toggle('on',i<v.length));
+  const wait=()=>{const s=Math.ceil(((+J(K,{}).u||0)-Date.now())/1000);if(s>0){E.textContent=`Too many tries. Wait ${s>60?Math.ceil(s/60)+' minutes':s+' seconds'}.`;return true}return false};wait();
+  const put=async n=>{if(busy)return;if(n==='x'){v=v.slice(0,-1);dots();return}if(wait())return;E.textContent='';if(v.length<4)v+=n;dots();if(v.length<4)return;busy=true;const g=G(),h=await hash(v,g.salt||''),r=w==='g'?h===g.g:h===(g[w]||{}).c;busy=false;v='';
+   if(r){W(K,{});ok();return}const t=J(K,{}),c=(+t.n||0)+1;W(K,c>=5?{n:0,u:Date.now()+(w==='g'?3e5:6e4)}:{n:c});D.classList.remove('no');void D.offsetWidth;D.classList.add('no');E.textContent="That's not the code. Try again.";wait();setTimeout(dots,250)};
+  b.onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.n!==undefined)put(x.dataset.n);else if(x.dataset.a==='back')back?back():close();else if(x.dataset.a==='forgot')forgot(ok,back)};
+  dlg.onkeydown=e=>{if(/^\d$/.test(e.key)){e.preventDefault();put(e.key)}else if(e.key==='Backspace'){e.preventDefault();put('x')}};b.querySelector('[data-n]').focus()};
+ const forgot=(ok,back)=>{const b=box(`${pic('')}<h1>Family password</h1><p>The password for the login <b>${esc(CLOUD.user)}</b>.</p><form style="display:grid;gap:10px;width:100%"><input type="password" autocomplete="current-password" aria-label="Family password" style="font:600 19px Nunito;padding:11px;border-radius:14px;border:2px solid #8a7fa0;background:#fff;color:#2b2233"><button class="btn p">Open</button>${BTN('back','Back')}</form><p class="gde" role="alert"></p>`);
+  b.querySelector('input').focus();b.querySelector('[data-a]').onclick=()=>back?back():close();b.querySelector('form').onsubmit=async e=>{e.preventDefault();const E=b.querySelector('.gde');E.textContent='Checking…';const r=await CLOUD.verify(b.querySelector('input').value);if(r===true){W('guard-tg',{});ok()}else E.textContent=r==='locked'?'Too many tries. Wait 15 minutes.':r==='bad-login'?"That's not the password.":"Can't reach the internet right now."}};
+ const enter=()=>{const h=want;close();if(h){if(here()===h)dispatchEvent(new HashChangeEvent('hashchange',{oldURL:location.href,newURL:location.href}));else location.hash=h}};
+ const grown=(k,back,y)=>pad('g','Grown-up code','Type your code.',()=>{mode='grown';const b=box(`${pic(k)}<h1>${NAME[k]}</h1><p>${NAME[k]} has used ${mins(used(k)[0])} today.</p><div class="row">${y==='dad'?'':BTN('15','15 more minutes',1)+BTN('30','30 more minutes')}${BTN('t','Lesson with Dad, 1 hour',y==='dad')}${BTN('set','Change the settings')}${BTN('back','Back')}</div>`,k);
+  b.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='15'||a==='30'){more(k,+a);setWho(k);enter()}else if(a==='t'){lesson(k,60);enter()}else if(a==='set'){open=Date.now();close();location.hash='progress';card()}else back()}},back);
+ const more=(k,m)=>save(g=>{const o=g.more&&g.more.d===day()?g.more:{d:day()},L=g[k]||{},u=used(k);
+  // enough to really give m more minutes, also when more than the limit was used already
+  const over=Math.max(0,...[[L.all,u[0]],[L.play,u[1]]].filter(x=>x[0]).map(x=>Math.ceil(x[1]/60)-x[0]-(+o[k]||0)));o[k]=(+o[k]||0)+Math.min(over,600)+m;g.more=o});
+ const lesson=(k,m)=>save(g=>{g.teach={...(g.teach||{}),[k]:m?Date.now()+m*6e4:0}});
+ const block=(h,y)=>{const k=kid(h),n=NAME[k],again=()=>block(h,why(h)||y);want=h;
+  if(y==='code'){pad(k,`Hi ${n}!`,'Type your secret code.',()=>{setWho(k);const z=why(h);z?block(h,z):enter()});return}
+  mode='wait';const all=y==='day',own=(G()[k]||{}).dad,t=y==='dad'?'This is for you and Dad!':all?`That's all for today, ${n}!`:k==='s'?'Your Block World is asleep':'The bakery is closed for today',s=y==='dad'?'Lessons are more fun together. This opens by itself when Dad starts your lesson.':all?'You did great. Everything is saved. See you tomorrow!':(k==='s'?'Your animals and blocks are safe. They wake up tomorrow.':'Your cakes are safe. It opens again tomorrow.')+(own?'':' Your lessons are still open!');
+  const b=box(`${pic(k)}<span style="font-size:44px;margin-top:-16px" aria-hidden="true">${y==='dad'?'👋':all?'🌟':'😴'}</span><h1>${t}</h1><p>${s}</p><div class="row">${BTN('home',y==='game'&&!own?'Go to my lessons':'OK',1)}${BTN('g','Grown-up')}</div>`,k);say(t+'. '+s);
+  b.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='home')close();else if(a==='g')grown(k,again,y)}};
+
+ /* the gate: runs before every other hashchange listener, because this script comes first */
+ const gate=e=>{const h=here(),y=why(h);if(!y){if(kid(h)&&!mine()&&on()&&who()===kid(h))setWho(kid(h));if(dlg&&dlg.open&&mode!=='grown')close();setTimeout(card,0);return}
+  if(e)e.stopImmediatePropagation();location.replace('#home');setTimeout(()=>block(h,y),0)};
+ addEventListener('hashchange',e=>{if(here()==='home'){setTimeout(paint,0);return}gate(e)});
+ const first=()=>{const h=here(),y=h!=='home'&&why(h);if(y){history.replaceState(history.state,'','#home');setTimeout(()=>block(h,y),50)}setTimeout(()=>{paint();card()},60)};
+
+ /* warnings on top of everything, full screen too */
+ let tip=null;const toast=t=>{if(tip)tip.remove();tip=document.createElement('div');tip.className='gdt';tip.setAttribute('role','status');tip.textContent=t;document.body.append(tip);try{tip.popover='manual';tip.showPopover()}catch(e){}const me=tip;setTimeout(()=>me.remove(),9000)};
+ /* the clock */
+ let act=Date.now(),last=Date.now(),lastFlush=Date.now(),homeAt=0,warned={},peekAt=0;const seen=new WeakSet();
+ const wake=()=>{act=Date.now()},EV=['pointerdown','pointermove','keydown','wheel','touchstart'];EV.forEach(x=>addEventListener(x,wake,{capture:true,passive:true}));
+ const tick=()=>{const now=Date.now(),dt=Math.min(10,Math.max(0,(now-last)/1000));last=now;if(!live()){if(!mine()&&document.visibilityState==='visible'&&now-peekAt>6e4){peekAt=now;CLOUD.peek().then(c=>{if(c)fresh()})}return}
+  document.querySelectorAll('iframe').forEach(f=>{try{const w=f.contentWindow;if(w&&w.location.href!=='about:blank'&&!seen.has(w.document)){seen.add(w.document);EV.forEach(x=>w.addEventListener(x,wake,{capture:true,passive:true}))}}catch(e){}});
+  const h=here(),k=kid(h),vis=document.visibilityState==='visible',active=vis&&now-act<18e4;
+  if(k){homeAt=0;if(active&&who()===k)setWhoQuiet(k);if(active&&!teach(k)&&!(dlg&&dlg.open)){const p=pend(),x=p[k]||(p[k]=[0,0]);x[0]+=dt;if(play(h))x[1]+=dt;W('guard-pend',p)}
+   const y=why(h);if(y==='day'||y==='game'||y==='dad'){flush();want='';location.hash='home';setTimeout(()=>block(h,y),80)}
+   else if(y==='code'){location.hash='home';setTimeout(()=>block(h,y),80)}
+   else if(teach(k)){const s=(teach(k)-now)/1000,id='t'+teach(k);if(s<=300&&!warned[id]){warned[id]=1;toast('⏳ 5 minutes left in your lesson with Dad')}}
+   else{const s=left(k,play(h));for(const m of [1,5])if(s<=m*60&&s>(m-1)*60){const id=day()+k+play(h)+m;if(!warned[id]){warned[id]=1;const t=m===1?`${NAME[k]}, 1 more minute!`:`${NAME[k]}, ${mins(s)} left today`;toast('⏳ '+t);say(t)}break}if(s>360)warned={}}}
+  else if(here()==='home'&&who()){homeAt=homeAt||now;if(now-homeAt>12e4)setWho('')}
+  if(now-lastFlush>12e4){lastFlush=now;flush()}
+  const fast=mode==='wait'||mode==='pad'||(k&&left(k,play(h))<300);if(vis&&now-peekAt>(fast?15e3:6e4)){peekAt=now;CLOUD.peek().then(c=>{if(c)fresh()})}
+  if(k||here()==='home')paint()};
+ const setWhoQuiet=w=>{try{sessionStorage.setItem('guard-who',JSON.stringify({w,t:Date.now()}))}catch(e){}};
+ // Dad changed something on his computer
+ const fresh=()=>{paint();if(want&&(mode==='wait'||mode==='pad')&&!why(want)){const k=kid(want);if(teach(k))toast('👋 Lesson time with Dad!');enter()}};
+ setInterval(tick,5000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else last=Date.now()});addEventListener('pagehide',flush);
+
+ /* first page: time left and "I'm finished" */
+ const paint=()=>{for(const k of ['s','r']){const e=document.querySelector(`[data-gd="${k}"]`);if(!e)continue;let h='';if(live()){if(teach(k))h='<span>👋 Lesson with Dad</span>';else{const a=left(k,false),p=left(k,true);if(a<Infinity)h+=`<span>${a<=0?'🌟 Finished for today':'⏳ '+mins(a)+' left today'}</span>`;if(a>0&&p<Infinity&&(G()[k]||{}).play)h+=`<span>${k==='s'?'🧱 Block World':'🧁 My bakery'}: ${p<=0?'asleep until tomorrow':mins(p)}</span>`}if(who()===k)h+=`<button class="btn" type="button" data-gdend>🔒 I'm finished</button>`}if(e.innerHTML!==h&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}};
+ document.addEventListener('click',e=>{if(e.target.closest('[data-gdend]'))setWho('')});
+
+ /* the part for Dad on the page For grown-ups */
+ let open=0;const may=()=>mine()||Date.now()-open<6e5;
+ const opt=(a,v,none)=>a.map(x=>`<option value="${x}"${x===v?' selected':''}>${x?x+' minutes a day':none}</option>`).join('');
+ const PL=[0,15,20,30,45,60,90],AL=[0,30,45,60,90,120,180];
+ const code=(n,l,req)=>`<label>${l}<input name="${n}" inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off" placeholder="4 numbers"${req?' required':''}></label>`;
+ const card=()=>{const el=document.querySelector('#gdCard');if(!el||here()!=='progress')return;const g=G();
+  if(!g.g||g.fresh){el.innerHTML=`<div class="gdp"><h2>⏳ Screen time and codes</h2><p>Each child gets a secret code for their own lessons, you choose how long they can play each day, and lessons open only when you start one. Nothing is locked until you save this.</p><form id="gdF"><div class="gdg"><div class="gdx"><h3>You</h3>${code('g','Your grown-up code',1)}${code('g2','Your code again',1)}<label class="ck"><input type="checkbox" name="mine"${/CrOS/.test(navigator.userAgent)?'':' checked'}> This is my own computer: no codes and no limits here</label></div>${['s','r'].map(k=>`<div class="gdx"><h3>${NAME[k]}</h3>${code(k,NAME[k]+"'s code",1)}<label class="ck"><input type="checkbox" name="${k}d" checked> Lessons only with me</label><label>${WORLD[k]}<select name="${k}p">${opt(PL,k==='s'?30:0,'No limit')}</select></label><label>Everything together<select name="${k}a">${opt(AL,k==='s'?60:0,'No limit')}</select></label></div>`).join('')}</div><p class="gde" role="alert"></p><button class="btn p">Save and switch on</button></form></div>`;
+   el.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim(),E=f.querySelector('.gde'),C=['g','s','r'].map(v);if(C.some(c=>!/^\d{4}$/.test(c))){E.textContent='Each code needs 4 numbers.';return}if(v('g')!==v('g2')){E.textContent="Your two codes don't match.";return}if(new Set(C).size<3){E.textContent='The three codes must be different.';return}
+    const salt=dev()+Math.random().toString(36).slice(2),H=await Promise.all(C.map(c=>hash(c,salt)));save(o=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,{on:1,salt,g:H[0],s:{c:H[1],play:+v('sp'),all:+v('sa'),dad:f.elements.sd.checked?1:0},r:{c:H[2],play:+v('rp'),all:+v('ra'),dad:f.elements.rd.checked?1:0},teach:{},more:{}})});KV.setItem('guard-dad',f.elements.mine.checked?'1':'0');open=Date.now();card()};return}
+  if(!may()){el.innerHTML=`<div class="gdp"><h2>⏳ Screen time and codes</h2><p>${on()?'Switched on.':'Switched off.'}</p><div class="row"><button class="btn p" type="button" data-g="open">Open with the grown-up code</button></div></div>`;return}
+  const wk=k=>{const d=[6,5,4,3,2,1,0].map(n=>[day(n),Math.round(used(k,day(n))[0]/60)]),mx=Math.max(30,...d.map(x=>x[1]));return `<div class="gdw" role="img" aria-label="Minutes each day this week: ${d.map(x=>x[1]).join(', ')}">${d.map(([x,m])=>`<div>${m}<i style="height:${Math.round(m/mx*46)}px"></i>${'SMTWTFS'[new Date(x).getUTCDay()]}</div>`).join('')}</div>`};
+  el.innerHTML=`<div class="gdp"><h2>⏳ Screen time and codes</h2>${g.on?'':'<p class="gde">Switched off: no codes and no limits.</p>'}<div class="gdg">${['s','r'].map(k=>{const u=used(k),t=teach(k),L=g[k]||{},x=extra(k)/60;return `<div class="gdx"><h3>${NAME[k]}</h3>${t?`<div class="gdon">👋 Lesson with you until ${new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. No code, no limit, and the time is not counted.</div><div class="row"><button class="btn" type="button" data-g="end" data-k="${k}">End the lesson</button><button class="btn" type="button" data-g="longer" data-k="${k}">30 more minutes</button></div>`:`<div class="row"><button class="btn p" type="button" data-g="teach" data-k="${k}">👋 Start a 1 hour lesson with ${NAME[k]}</button></div>`}
+   <p>Today: <b>${Math.round(u[0]/60)} min</b>, of which games ${Math.round(u[1]/60)} min${x?`. Extra given: ${x} min`:''}</p>${wk(k)}<label class="ck"><input type="checkbox" data-g="dad" data-k="${k}"${L.dad?' checked':''}> Lessons only with me</label><label>${WORLD[k]}<select data-l="play" data-k="${k}">${opt(PL,+L.play||0,'No limit')}</select></label><label>Everything together<select data-l="all" data-k="${k}">${opt(AL,+L.all||0,'No limit')}</select></label><div class="row"><button class="btn" type="button" data-g="more" data-k="${k}">15 more minutes today</button><button class="btn" type="button" data-g="code" data-k="${k}">New code</button></div></div>`}).join('')}</div>
+   <label class="ck"><input type="checkbox" data-g="mine"${mine()?' checked':''}> This is my own computer: no codes and no limits here</label><div class="row"><button class="btn" type="button" data-g="code" data-k="g">New grown-up code</button><button class="btn" type="button" data-g="onoff">${g.on?'Switch everything off':'Switch on'}</button></div><p class="note">Changes reach the Chromebook within about a minute. A new day starts at midnight in Sri Lanka.</p></div>`};
+ const newCode=k=>{const b=box(`${pic(k==='g'?'':k)}<h1>New code for ${k==='g'?'you':NAME[k]}</h1><form style="display:grid;gap:10px"><input name="c" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4 numbers" placeholder="4 numbers" style="font:700 26px Nunito;text-align:center;padding:10px;border-radius:14px;border:2px solid #8a7fa0;background:#fff;color:#2b2233;width:200px"><button class="btn p">Save</button>${BTN('x','Back')}</form><p class="gde" role="alert"></p>`,k==='g'?'':k);b.querySelector('[data-a]').onclick=close;b.querySelector('input').focus();
+  b.querySelector('form').onsubmit=async e=>{e.preventDefault();const c=b.querySelector('input').value.trim(),E=b.querySelector('.gde');if(!/^\d{4}$/.test(c)){E.textContent='Use 4 numbers.';return}const g=G(),h=await hash(c,g.salt);if([['g',g.g],['s',g.s.c],['r',g.r.c]].some(x=>x[0]!==k&&x[1]===h)){E.textContent='Someone else has that code.';return}save(o=>{if(k==='g')o.g=h;else o[k].c=h});close();toast('✅ New code saved');card()}};
+ document.addEventListener('click',e=>{const b=e.target.closest('#gdCard [data-g]');if(!b)return;const a=b.dataset.g,k=b.dataset.k;if(a==='open'){pad('g','Grown-up code','Type your code.',()=>{open=Date.now();close();card()});return}if(!may()){card();return}if(!mine())open=Date.now();
+  if(a==='teach')lesson(k,60);else if(a==='end')lesson(k,0);else if(a==='longer')lesson(k,Math.round((Math.max(teach(k),Date.now())-Date.now())/6e4)+30);else if(a==='more')more(k,15);else if(a==='dad')save(g=>{g[k].dad=b.checked?1:0});else if(a==='onoff')save(g=>{g.on=g.on?0:1});else if(a==='mine'){KV.setItem('guard-dad',b.checked?'1':'0');open=Date.now();paint()}else if(a==='code'){newCode(k);return}card()});
+ document.addEventListener('change',e=>{const s=e.target.closest('#gdCard select[data-l]');if(!s||!may())return;save(g=>{g[s.dataset.k][s.dataset.l]=+s.value});card()});
+ // Dad's page shows new minutes by itself
+ setInterval(()=>{if(here()==='progress'&&on()&&document.visibilityState==='visible'&&!(dlg&&dlg.open)&&document.activeElement?.tagName!=='SELECT')CLOUD.peek().then(c=>{if(c||!may())card()})},30000);
+ return {first,_t:{why,used,left,kid,play,learn,tick,day,G,who,teach,fresh}}})();
+window.__guard=GUARD;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>CLOUD.boot());else CLOUD.boot();
 </script>
 <script>
