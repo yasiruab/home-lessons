@@ -26,5 +26,5 @@ export function makeTable(S, U) {
     empty() {for (const A of crowd) {S.show(A, false); A.glad = false} crowd = []},
     glad() {if (crowd.length) S.cry(pick(crowd), .5); S.B.cheer = 1.6},
     // right or wrong: say why, show it, and go on. The answer of a part is true (a step forward) or false (a step back)
-    async judge(ok, why, show, yes, hard) {if (ok) {U.good(yes ? yes.replace(/<[^>]+>/g, '') : U.praise()); T.glad(); if (show) await show(true); await S.wait(yes ? 2.4 : 1.5); return true} U.bad(why); if (show) await show(false); await U.next(); return hard ? 'shown' : false}
+    async judge(ok, why, show, yes, hard) {if (ok) {U.good(yes ? yes.replace(/<span class="fr"><i>(.*?)<\/i><i>(.*?)<\/i><\/span>/g, '$1/$2').replace(/<[^>]+>/g, '') : U.praise()); T.glad(); if (show) await show(true); await S.wait(yes ? 2.4 : 1.5); return true} U.bad(why); if (show) await show(false); await U.next(); return hard ? 'shown' : false}
   }; T.place(); D.visible = false; ez.visible = false; return T}
