@@ -1,6 +1,7 @@
 // Sounds: real animal recordings (CC0 and public domain, see the credits on the page), waves made in code, and read-aloud facts.
 import {CLIPS} from './clips.js';
 import {makeVoice, ready} from './voice.js';
+import {lessonVoice} from './lvoice.js';
 let ac = null, master = null, waveGain = null; const buf = {};
 let nextBird = 4, listener = {x: 0, z: 0};
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
@@ -8,6 +9,9 @@ const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
 const PLAIN_ = {stop() {try {speechSynthesis.cancel()} catch (e) {}}, say(text) {try {const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = .9; u.pitch = 1.1; speechSynthesis.speak(u)} catch (e) {}}}; let BV = PLAIN_;
 export const Sound = {
   useVoice(who) {BV = makeVoice(who, () => {if (!ac) Sound.start(); return ac && master ? {ac, out: master, vol: 1.15} : null})},
+  // a 3D lesson with its own recordings (voice/<name>.json)
+  useLesson(name) {BV = lessonVoice(name, () => {if (!ac) Sound.start(); return ac && master ? {ac, out: master, vol: 1.15} : null}, PLAIN_)},
+  part(id) {if (this.on && BV.part) BV.part(id)},
   on: true,
   start() {if (!this.on) return; if (ac) {if (ac.state === 'suspended') ac.resume(); return} try {ac = new (window.AudioContext || window.webkitAudioContext)()} catch (e) {return}
     master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
