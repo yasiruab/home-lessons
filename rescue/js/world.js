@@ -1,0 +1,31 @@
+// Ella's ranger station by the river: the lookout tower, the ruler bridge, the big balance and the water tank.
+import {THREE, C, PI, rb, cyl, ball, cone, part, fuse, sm, rng, plants, hills, ground, board, water} from 'adv/base.js';
+import {fit} from 'hotel/kit.js';
+import {balance, jug} from 'sub/tools.js';
+// far to the side there is no ground: that is where the river rescue happens
+export const groundY = (x, z) => x > 200 ? -99 : sm(24, 55, Math.abs(x)) * (4 + 2 * Math.sin(z * .06 + x * .04)) + sm(34, 75, -z) * 5;
+const TM = {value: 0}, NI = {value: 0};
+export function makeLand(scene) {
+  const G = new THREE.Group(), R = rng(17); scene.add(G); const g1 = C(0xa5d86a), g2 = C(0x7fc95a), sd = C(0xf2d9a0);
+  ground(G, 230, 170, 110, 90, -45, groundY, (x, z, q) => {q.copy(g1).lerp(g2, .5 + .5 * Math.sin(x * .28 + Math.sin(z * .35) * 2)); if (Math.hypot(x * .5, (z + 8.5) * .8) < 6.6) q.lerp(sd, .8); if (Math.abs(z + 21) < 6.5) q.lerp(sd, .8)});
+  hills(G, [[-120, 26, 0x86c46a, 4, .02], [-170, 42, 0xaed99a, 1, .013], [-230, 62, 0xc8e8e6, 2, .01]]); {const g = new THREE.PlaneGeometry(110, 7).rotateX(-PI / 2); g.translate(0, 0, -21); water(G, g, .1, TM, NI)}
+  const P = []; for (let i = 0; i < 84; i++) {const s = i % 2 ? 1 : -1, x = s * (11.5 + R() * 42), z = 4 - R() * 62; if (Math.abs(z + 21) > 6) P.push([i % 3 ? 'bush' : i % 2 ? 'palm' : 'oak', x, z, .6 + R() * .7])} plants(G, P, groundY, 9);
+  return {G, day(d) {NI.value = 1 - d}, update(T) {TM.value = T}}}
+export const POS = [0, 0, -11.5];
+export function world(S, U, T) {
+  const ST = new THREE.Group(); ST.position.set(...POS); S.scene.add(ST); const P = [0, 1, 2, 3].map(() => {const g = new THREE.Group(); ST.add(g); return g}), wd = 0xb9793f;
+  {const b = board("Ella's Station", {w: 3.5, h: .95, px: 620, size: 116, bg: '#2b8a3e', line: '#ffe066', ink: '#fff', side: 0x2b8a3e}); b.position.set(-5.7, 1.2, 4); b.rotation.y = .15; ST.add(b, fuse([part(rb(.14, 1.2, .14, .03), 0x8a5a3b, -7, .5, 4), part(rb(.14, 1.2, .14, .03), 0x8a5a3b, -4.4, .5, 3.7)]))}
+  // 1 the tower. Its red and white stripes show how tall an animal is
+  {const L = []; for (const a of [-1, 1]) for (const b of [-1, 1]) L.push(part(cyl(.13, .16, 4.4, 10), wd, -5.2 + a * 1.05, 2.2, -1 + b * 1.05)); for (let i = 0; i < 9; i++) L.push(part(rb(.5, .48, .1, .02), i % 2 ? 0xffffff : 0xff6b6b, -3.7, .3 + i * .48, 0), part(rb(.9, .08, .08, .02), 0xe8b87a, -5.2, .35 + i * .48, .2)); L.push(part(rb(2.9, .2, 2.9, .05), 0xe8b87a, -5.2, 4.45, -1), ...[-1, 1].flatMap(a => [part(rb(2.9, .1, .1, .03), 0xffd43b, -5.2, 5.2, -1 + a * 1.35), part(rb(.1, .1, 2.9, .03), 0xffd43b, -5.2 + a * 1.35, 5.2, -1)]), ...[-1, 1].flatMap(a => [-1, 1].map(b => part(cyl(.07, .07, 2, 8), wd, -5.2 + a * 1.35, 5.5, -1 + b * 1.35))), part(cone(2.5, 1.3, 4).rotateY(PI / 4), 0x40c057, -5.2, 7.1, -1)); P[0].add(fuse(L))}
+  // 2 the bridge made of a giant ruler, over a small pool
+  {const L = [part(cyl(2.3, 2.4, .12, 50), 0xf2d9a0, -.4, .08, 1.4, 0, 0, 0, 1.25, 1, .62), part(cyl(2.1, 2.1, .05, 50), 0x4dabf7, -.4, .14, 1.4, 0, 0, 0, 1.25, 1, .6)]; for (let i = 0; i < 15; i++) {const t = (i - 7) / 7, y = .75 - t * t * .5; L.push(part(rb(.46, .12, 1.2, .03), i % 2 ? 0xffe066 : 0xffc93c, -.4 + t * 3.1, y, 1.4, 0, 0, -t * .28), part(rb(.05, .13, i % 2 ? .3 : .6, .01), 0x5c3b00, -.4 + t * 3.1, y + .02, 1.85, 0, 0, -t * .28)); if (i % 2 === 0) for (const z of [.85, 1.95]) L.push(part(cyl(.05, .05, .8, 8), wd, -.4 + t * 3.1, y + .4, z), part(ball(.08, 8), 0xff6b6b, -.4 + t * 3.1, y + .84, z))} P[1].add(fuse(L))}
+  // 3 the balance with a melon and apples
+  const bal = balance(); bal.G.position.set(.2, 0, -2.2); bal.G.scale.setScalar(1.15); P[2].add(bal.G); bal.pans[0].add(fuse([part(ball(.62, 24), 0x2f9e44, 0, .7, 0)])); bal.pans[1].add(fuse([0, 1, 2].map(i => part(ball(.27, 16), 0xe03131, Math.cos(i * 2.1) * .4, .38, Math.sin(i * 2.1) * .4))));
+  // 4 the water tank
+  const tk = jug(10, {h: 3.6, r: 1.3}); tk.G.position.set(5.3, 1.5, -1); tk.set(8, 1); {P[3].add(tk.G, fuse([part(cyl(1.5, 1.5, .2, 30), 0xe8b87a, 5.3, 1.45, -1), ...[0, 1, 2, 3].map(i => part(cyl(.12, .14, 1.5, 10), wd, 5.3 + (i % 2 ? 1 : -1), .75, -1 + (i > 1 ? 1 : -1))), part(cone(1.65, .9, 30), 0xff6b6b, 5.3, 5.7, -1), part(cyl(.1, .1, .8, 10).rotateX(PI / 2), 0x868e96, 5.3, 1.9, .5), part(rb(2.2, .5, .9, .1), 0xff922b, 5.3, .25, 1.5), part(rb(1.9, .06, .65, .02), 0x4dabf7, 5.3, .49, 1.5)]))}
+  const HM = [[0, 'giraffe', -2.7, -.3, 3.1], [1, 'puppy', -.4, 1.4, 1.1, .72], [3, 'elephant', 3.6, 1.6, 2.1]]; let home = [], run = 0, tt = 0;
+  const w = {ST, P, stay: false, show(k) {P.forEach((p, i) => {p.visible = i < k; p.position.y = 0}); w.empty(); if (!T.D.visible && !w.stay) w.fill(k)}, empty() {run++; home.forEach(A => {A.I.g.scale.setScalar(1); A.yf = null; A.glad = false; S.show(A, false)}); home = []},
+    async beast(id, x, z, s, a = 0, up = 0) {const t = run, A = await S.pet(id); if (t !== run) return; A.I.g.scale.setScalar(fit(A, id, s)); A.yf = () => 0; S.set(A, x, POS[2] + z, a, up); home.push(A)}, fill(k) {for (const [f, id, x, z, s, up] of HM) if (f < k) w.beast(id, x, z, s, x < 0 ? .25 : -.35, up).catch(() => {})},
+    async open(i) {const p = P[i]; p.visible = true; S.B.wave = 2; await S.tween(1.4, k => {p.position.y = 9 * (1 - k) ** 3}); p.position.y = 0; S.puff([-5.2, -.4, .2, 5.3][i], 2, POS[2] + 2.8, 60, [0xffffff, 0xffd43b, 0xff6fa8, 0x74c0fc], {v: 6, up: 3}); w.fill(i + 1); await S.wait(1.4)},
+    built: i => ['You can compare! Your station gets a <b>lookout tower</b>.', 'You can measure! Your station gets a <b>bridge made of a giant ruler</b>.', 'You know heavy and light! Your station gets the <b>big balance</b>.', 'You can read litres! Your station gets a <b>water tank</b> for the elephant.'][i],
+    pieceView: () => ({x: 0, y: 3.3, z: POS[2] + 1, pit: .1, w: 17.5, h: 8.6}), homeView: () => ({x: 0, y: 3.3, z: POS[2] + 1, pit: .1, w: 18, h: 9.2}), boltHome: () => [-2.5, -5.6, .25], boltPiece: () => [-2.5, -5.6, .25], friendsHome: () => [['koala', 2.0, -5.9, -.3], ['bunny', 3.3, -6.1, -.4]], reset() {w.stay = false}, each(dt, t) {ST.visible = w.stay || !T.D.visible; tt += dt; if (ST.visible && P[2].visible) {bal.lean(Math.sin(tt * .6) * .7); bal.each(dt, t)}}}; w.show(0); return w}
