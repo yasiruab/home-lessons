@@ -537,7 +537,7 @@ body.mison{overflow:hidden}
 .gdp label{display:grid;gap:5px;font-weight:800}.gdp label.ck{display:flex;gap:10px;align-items:center}.gdp label.ck input{width:24px;height:24px;flex:none}
 .gdp input:not([type=checkbox]),.gdp select{font:700 18px Nunito,sans-serif;min-height:48px;border-radius:14px;border:2px solid #8a7fa0;background:light-dark(#fff,#1d1726);color:var(--ink);padding:8px 12px;width:100%;box-sizing:border-box}
 .gdw{display:flex;gap:6px;align-items:flex-end;height:84px}.gdw div{flex:1;display:grid;justify-items:center;align-content:end;height:100%;font-size:13px;gap:2px}.gdw i{width:70%;background:#7048e8;border-radius:5px 5px 0 0;min-height:2px}
-.gdoff{background:#fff0f0;color:#8f1d2a;border:3px solid #e03131;border-radius:18px;padding:14px;display:grid;gap:12px;font-size:18px}.gdon.gdsh{background:#e5dbff;color:#3b2a86}.gdon{background:#d3f9d8;color:#1b4d2b;border-radius:14px;padding:10px 14px;font-weight:800}
+.gdown{color-scheme:light;position:fixed;inset:auto 0 16px;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;background:#fff9db;color:#2b2233;border:4px solid #f0b400;border-radius:24px;padding:12px 18px;font:600 17px/1.3 Nunito,sans-serif;z-index:99990}.gdoff{background:#fff0f0;color:#8f1d2a;border:3px solid #e03131;border-radius:18px;padding:14px;display:grid;gap:12px;font-size:18px}.gdon.gdsh{background:#e5dbff;color:#3b2a86}.gdon{background:#d3f9d8;color:#1b4d2b;border-radius:14px;padding:10px 14px;font-weight:800}
 </style>
 <style>
 /* Jan 2: Bolt's Star Check */
@@ -6628,7 +6628,7 @@ const GUARD=(()=>{
  /* who is at this computer */
  const who=()=>{try{const o=JSON.parse(sessionStorage.getItem('guard-who')||'{}');return o.w&&Date.now()-o.t<6e5?o.w:''}catch(e){return ''}};
  const setWho=w=>{try{w?sessionStorage.setItem('guard-who',JSON.stringify({w,t:Date.now()})):sessionStorage.removeItem('guard-who')}catch(e){}paint()};
- const why=h=>{const k=kid(h);if(!k||!live())return '';if(!teach(k)&&who()!==k)return 'code';if(!teach(k)&&(G()[k]||{}).dad&&learn(h))return 'dad';const game=play(h);if(left(k,game)<=0)return left(k,false)<=0?'day':'game';return ''};
+ const why=h=>{const k=kid(h);if(!k||!live())return '';if(!teach(k)&&shut(k))return 'day';if(!teach(k)&&who()!==k)return 'code';if(!teach(k)&&(G()[k]||{}).dad&&learn(h))return 'dad';const game=play(h);if(left(k,game)<=0)return left(k,false)<=0?'day':'game';return ''};
 
  /* the full-window card */
  let dlg=null,want='',mode='';
@@ -6664,17 +6664,17 @@ const GUARD=(()=>{
   b.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='home')close();else if(a==='g')grown(k,again,y)}};
 
  /* the gate: runs before every other hashchange listener, because this script comes first */
- const gate=e=>{const h=here(),y=why(h);if(!y){if(kid(h)&&!mine()&&on()&&who()===kid(h))setWho(kid(h));if(dlg&&dlg.open&&mode!=='grown')close();setTimeout(()=>{paint();card()},0);return}
+ const gate=e=>{const h=here(),y=why(h);if(!y){if(kid(h)&&!mine()&&on()&&who()===kid(h))setWho(kid(h));if(dlg&&dlg.open&&mode!=='grown')close();setTimeout(()=>{paint();card();mineNote()},0);return}
   if(e)e.stopImmediatePropagation();location.replace('#home');setTimeout(()=>block(h,y),0)};
- addEventListener('hashchange',e=>{if(here()==='home'){setTimeout(paint,0);return}gate(e)});
- const first=()=>{const h=here(),y=h!=='home'&&why(h);if(y){history.replaceState(history.state,'','#home');setTimeout(()=>block(h,y),50)}setTimeout(()=>{paint();card()},60)};
+ addEventListener('hashchange',e=>{if(here()==='home'){setTimeout(()=>{paint();mineNote()},0);return}gate(e)});
+ const first=()=>{const h=here(),y=h!=='home'&&why(h);if(y){history.replaceState(history.state,'','#home');setTimeout(()=>block(h,y),50)}setTimeout(()=>{paint();card();mineNote()},60)};
 
  /* warnings on top of everything, full screen too */
  let tip=null;const toast=t=>{if(tip)tip.remove();tip=document.createElement('div');tip.className='gdt';tip.setAttribute('role','status');tip.textContent=t;document.body.append(tip);try{tip.popover='manual';tip.showPopover()}catch(e){}const me=tip;setTimeout(()=>me.remove(),9000)};
  /* the clock */
  let act=Date.now(),last=Date.now(),lastFlush=Date.now(),homeAt=0,warned={},peekAt=0;const seen=new WeakSet();
  const wake=()=>{act=Date.now()},EV=['pointerdown','pointermove','keydown','wheel','touchstart'];EV.forEach(x=>addEventListener(x,wake,{capture:true,passive:true}));
- const tick=()=>{const now=Date.now(),dt=Math.min(10,Math.max(0,(now-last)/1000));last=now;if(!live()){if(!mine()&&document.visibilityState==='visible'&&now-peekAt>6e4){peekAt=now;CLOUD.peek().then(c=>{if(c)fresh()})}return}
+ const tick=()=>{const now=Date.now(),dt=Math.min(10,Math.max(0,(now-last)/1000));last=now;if(!live()){if(!mine()&&document.visibilityState==='visible'&&now-peekAt>14e3){peekAt=now;CLOUD.peek().then(c=>{if(c){fresh();tick()}})}return}
   document.querySelectorAll('iframe').forEach(f=>{try{const w=f.contentWindow;if(w&&w.location.href!=='about:blank'&&!seen.has(w.document)){seen.add(w.document);EV.forEach(x=>w.addEventListener(x,wake,{capture:true,passive:true}))}}catch(e){}});
   const h=here(),k=kid(h),vis=document.visibilityState==='visible',active=vis&&now-act<18e4;
   if(k){homeAt=0;if(active&&who()===k)setWhoQuiet(k);if(active&&!teach(k)&&!(dlg&&dlg.open)){const p=pend(),x=p[k]||(p[k]=[0,0]);x[0]+=dt;if(play(h))x[1]+=dt;W('guard-pend',p)}
@@ -6684,11 +6684,12 @@ const GUARD=(()=>{
    else{const s=left(k,play(h));for(const m of [1,5])if(s<=m*60&&s>(m-1)*60){const id=day()+k+play(h)+m;if(!warned[id]){warned[id]=1;const t=m===1?`${NAME[k]}, 1 more minute!`:`${NAME[k]}, ${mins(s)} left today`;toast('⏳ '+t);say(t)}break}if(s>360)warned={}}}
   else if(here()==='home'&&who()){homeAt=homeAt||now;if(now-homeAt>12e4)setWho('')}
   if(now-lastFlush>12e4){lastFlush=now;flush()}
-  const fast=mode==='wait'||mode==='pad'||(k&&left(k,play(h))<300);if(vis&&now-peekAt>(fast?15e3:6e4)){peekAt=now;CLOUD.peek().then(c=>{if(c)fresh()})}
+  if(vis&&now-peekAt>14e3){peekAt=now;CLOUD.peek().then(c=>{if(c){fresh();tick()}})}
   if(k||here()==='home')paint()};
  const setWhoQuiet=w=>{try{sessionStorage.setItem('guard-who',JSON.stringify({w,t:Date.now()}))}catch(e){}};
  // Dad changed something on his computer
  const fresh=()=>{paint();if(want&&(mode==='wait'||mode==='pad')&&!why(want)){const k=kid(want);if(teach(k))toast('👋 Lesson time with Dad!');enter()}};
+ const look=()=>{if(mine()||Date.now()-peekAt<2000)return;peekAt=Date.now();CLOUD.peek().then(c=>{if(c){fresh();tick()}})};addEventListener('hashchange',()=>setTimeout(look,50));addEventListener('focus',look);
  setInterval(tick,5000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else last=Date.now()});addEventListener('pagehide',flush);
 
  /* first page: time left and "I'm finished" */
@@ -6704,6 +6705,10 @@ const GUARD=(()=>{
   if(!clk||!clk.isConnected){clk=document.createElement('div');clk.className='gdclk';clk.setAttribute('role','timer');document.body.append(clk);lift()}
   clk.classList.toggle('low',s<=300);if(clk.dataset.t!==t){clk.dataset.t=t;clk.innerHTML=t;clk.setAttribute('aria-label',key+(g?' left to play':' left today'))}};
  const lift=()=>{if(!clk)return;try{clk.popover='manual';if(clk.matches(':popover-open'))clk.hidePopover();clk.showPopover()}catch(e){}};document.addEventListener('fullscreenchange',()=>setTimeout(lift,50));
+ let own=null,ownT=0;const mineNote=()=>{const h=here(),k=kid(h);if(own){own.remove();own=null;clearTimeout(ownT)}if(!k||!on()||!mine()||teach(k))return;
+  const y=shut(k)?'closed for today':(G()[k]||{}).dad&&learn(h)?'closed until you start a lesson':left(k,play(h))<=0?'closed: the time for today is used up':'';if(!y)return;
+  own=document.createElement('div');own.className='gdown';own.innerHTML=`<span>🔓 <b>This computer is marked as yours, so nothing is locked here.</b> For ${NAME[k]} this page is ${y}.</span><button class="btn p" type="button">See it as ${NAME[k]}</button>`;document.body.append(own);try{own.popover='manual';own.showPopover()}catch(e){}
+  own.querySelector('button').onclick=()=>{KV.setItem('guard-dad','0');setWho('');own.remove();own=null;gate()};ownT=setTimeout(()=>{if(own)own.remove();own=null},15000)};
  const paint=()=>{clock();for(const k of ['s','r']){const e=document.querySelector(`[data-gd="${k}"]`);if(!e)continue;let h='';if(live()){if(teach(k))h='<span>👋 Lesson with Dad</span>';else{const a=left(k,false),p=left(k,true);if(a<Infinity)h+=`<span>${a<=0?'🌟 Finished for today':disc(a/whole(k,false)[1])+mins(a)+' left today'}</span>`;if(a>0&&p<Infinity&&(G()[k]||{}).play)h+=`<span>${p<=0?'😴 ':disc(p/whole(k,true)[1])}${k==='s'?'Block World':'My bakery'}: ${p<=0?'asleep until tomorrow':mins(p)}</span>`}if(who()===k)h+=`<button class="btn" type="button" data-gdend>🔒 I'm finished</button>`}if(e.innerHTML!==h&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}};
  document.addEventListener('click',e=>{if(e.target.closest('[data-gdend]'))setWho('')});
 
@@ -6720,7 +6725,7 @@ const GUARD=(()=>{
   const wk=k=>{const d=[6,5,4,3,2,1,0].map(n=>[day(n),Math.round(used(k,day(n))[0]/60)]),mx=Math.max(30,...d.map(x=>x[1]));return `<div class="gdw" role="img" aria-label="Minutes each day this week: ${d.map(x=>x[1]).join(', ')}">${d.map(([x,m])=>`<div>${m}<i style="height:${Math.round(m/mx*46)}px"></i>${'SMTWTFS'[new Date(x).getUTCDay()]}</div>`).join('')}</div>`};
   el.innerHTML=`<div class="gdp"><h2>⏳ Screen time and codes</h2>${g.on?`<div class="row"><button class="btn${shut('s')&&shut('r')?'':' p'}" type="button" data-g="${shut('s')&&shut('r')?'reopen':'shut'}" data-k="sr">${shut('s')&&shut('r')?'Open again for both':'🌙 Close for today (both children)'}</button></div>`:`<div class="gdoff"><b>⚠️ Codes and limits are not working now. The children can open everything.</b><div class="row"><button class="btn p" type="button" data-g="onoff">Turn codes and limits on</button><button class="btn" type="button" data-g="shut" data-k="sr">🌙 Close for today (both children)</button></div></div>`}<div class="gdg">${['s','r'].map(k=>{const u=used(k),t=teach(k),L=g[k]||{},x=extra(k)/60;return `<div class="gdx"><h3>${NAME[k]}</h3>${t?`<div class="gdon">👋 Lesson with you until ${new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. No code, no limit, and the time is not counted.</div><div class="row"><button class="btn" type="button" data-g="end" data-k="${k}">End the lesson</button><button class="btn" type="button" data-g="longer" data-k="${k}">30 more minutes</button></div>`:`<div class="row"><button class="btn p" type="button" data-g="teach" data-k="${k}">👋 Start a 1 hour lesson with ${NAME[k]}</button></div>`}
    ${shut(k)&&!t?`<div class="gdon gdsh">🌙 Closed for today. Opens again tomorrow.</div>`:''}<p>Today: <b>${Math.round(u[0]/60)} min</b>, of which games ${Math.round(u[1]/60)} min${x?`. Extra given: ${x} min`:''}</p>${wk(k)}<label class="ck"><input type="checkbox" data-g="dad" data-k="${k}"${L.dad?' checked':''}> Lessons only with me</label><label>${WORLD[k]}<select data-l="play" data-k="${k}">${opt(PL,+L.play||0,'No limit')}</select></label><label>Everything together<select data-l="all" data-k="${k}">${opt(AL,+L.all||0,'No limit')}</select></label><div class="row"><button class="btn" type="button" data-g="more" data-k="${k}">15 more minutes today</button><button class="btn" type="button" data-g="${shut(k)?'reopen':'shut'}" data-k="${k}">${shut(k)?'Open again today':'🌙 Close for today'}</button><button class="btn" type="button" data-g="code" data-k="${k}">New code</button></div></div>`}).join('')}</div>
-   <label class="ck"><input type="checkbox" data-g="mine"${mine()?' checked':''}> This is my own computer: no codes and no limits here</label><div class="row"><button class="btn" type="button" data-g="code" data-k="g">New grown-up code</button>${g.on?'<button class="btn" type="button" data-g="onoff">Stop using codes and limits</button>':''}</div><p class="note">Changes reach the Chromebook within about a minute. A new day starts at midnight in Sri Lanka.</p></div>`};
+   <label class="ck"><input type="checkbox" data-g="mine"${mine()?' checked':''}> This is my own computer: no codes and no limits here</label><p class="note">${mine()?'Nothing is ever locked in this browser. To try it as a child, take the tick away.':'This browser asks for codes, like the Chromebook.'}</p><div class="row"><button class="btn" type="button" data-g="code" data-k="g">New grown-up code</button>${g.on?'<button class="btn" type="button" data-g="onoff">Stop using codes and limits</button>':''}</div><p class="note">Changes reach an open page on the Chromebook in about 20 seconds. A new day starts at midnight in Sri Lanka.</p></div>`};
  const newCode=k=>{const b=box(`${pic(k==='g'?'':k)}<h1>New code for ${k==='g'?'you':NAME[k]}</h1><form style="display:grid;gap:10px"><input name="c" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4 numbers" placeholder="4 numbers" style="font:700 26px Nunito;text-align:center;padding:10px;border-radius:14px;border:2px solid #8a7fa0;background:#fff;color:#2b2233;width:200px"><button class="btn p">Save</button>${BTN('x','Back')}</form><p class="gde" role="alert"></p>`,k==='g'?'':k);b.querySelector('[data-a]').onclick=close;b.querySelector('input').focus();
   b.querySelector('form').onsubmit=async e=>{e.preventDefault();const c=b.querySelector('input').value.trim(),E=b.querySelector('.gde');if(!/^\d{4}$/.test(c)){E.textContent='Use 4 numbers.';return}const g=G(),h=await hash(c,g.salt);if([['g',g.g],['s',g.s.c],['r',g.r.c]].some(x=>x[0]!==k&&x[1]===h)){E.textContent='Someone else has that code.';return}save(o=>{if(k==='g')o.g=h;else o[k].c=h});close();toast('✅ New code saved');card()}};
  document.addEventListener('click',e=>{const b=e.target.closest('#gdCard [data-g]');if(!b)return;const a=b.dataset.g,k=b.dataset.k;if(a==='open'){pad('g','Grown-up code','Type your code.',()=>{open=Date.now();close();card()});return}if(!may()){card();return}if(!mine())open=Date.now();
@@ -6728,6 +6733,7 @@ const GUARD=(()=>{
  document.addEventListener('change',e=>{const s=e.target.closest('#gdCard select[data-l]');if(!s||!may())return;save(g=>{g[s.dataset.k][s.dataset.l]=+s.value});card()});
  // Dad's page shows new minutes by itself
  setInterval(()=>{if(here()==='progress'&&on()&&document.visibilityState==='visible'&&!(dlg&&dlg.open)&&document.activeElement?.tagName!=='SELECT')CLOUD.peek().then(c=>{if(c||!may())card()})},30000);
+ let ver='';const news=()=>{if(here()!=='home'||document.visibilityState!=='visible'||(dlg&&dlg.open)||!/github\.io$/.test(location.hostname))return;fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{const e=r.ok&&(r.headers.get('etag')||r.headers.get('last-modified'))||'';if(!e)return;if(!ver){ver=e;return}let did='';try{did=sessionStorage.getItem('guard-ver')}catch(x){}if(e!==ver&&did!==e&&here()==='home'&&!CLOUD.unsaved()){try{sessionStorage.setItem('guard-ver',e)}catch(x){return}flush();location.reload()}}).catch(()=>{})};setTimeout(news,4000);setInterval(news,3e5);
  return {first,_t:{why,used,left,kid,play,learn,tick,day,G,who,teach,fresh}}})();
 window.__guard=GUARD;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>CLOUD.boot());else CLOUD.boot();
