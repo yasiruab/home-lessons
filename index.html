@@ -530,7 +530,8 @@ body.mison{overflow:hidden}
 .gdk{display:grid;grid-template-columns:repeat(3,84px);gap:9px}.gdk button{height:58px;border-radius:18px;border:3px solid rgba(0,0,0,.1);background:#f3f0fa;font:700 27px Fredoka,Nunito,sans-serif;color:#2b2233;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12)}.gdk button:active{translate:0 3px;box-shadow:none}.gdk button:focus-visible{outline:4px solid #1c7ed6}.gdk button:disabled{opacity:.4}.gdk .sm{font-size:17px}
 .gde{color:#b02a37;font-weight:800;min-height:24px}
 .gdt{position:fixed;inset:14px 0 auto;margin:0 auto;width:max-content;max-width:calc(100vw - 30px);border:4px solid #f0b400;border-radius:99px;background:#fff9db;color:#2b2233;font:800 20px Nunito,sans-serif;padding:12px 26px;z-index:99999}
-.gdbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.gdbar:empty{display:none}.gdbar span{background:#fff;color:#2b2233;border-radius:99px;padding:8px 16px;font-weight:800;font-size:16px}.gdbar .btn{min-height:44px}
+.gdbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.gdbar:empty{display:none}.gdbar span svg{width:30px;height:30px;vertical-align:-8px;margin-right:7px}
+.gdclk{color-scheme:light;position:fixed;inset:42% auto auto 8px;margin:0;border:0;padding:6px 6px 7px;width:84px;box-sizing:border-box;background:rgba(255,255,255,.94);color:#2b2233;border-radius:20px;box-shadow:0 3px 0 rgba(0,0,0,.16),0 4px 14px rgba(0,0,0,.2);pointer-events:none;z-index:99990;text-align:center;font:800 17px/1.1 Nunito,sans-serif;overflow:visible}.gdclk svg{display:block;width:56px;height:56px;margin:0 auto 3px}.gdclk small{display:block;font-size:12px;font-weight:700;color:#5b4f66}.gdclk.low{background:#fff0f0;color:#b02a37}@media(max-width:620px){.gdclk{inset:auto auto 8px 50%;translate:-50%;width:66px;font-size:14px;border-radius:16px}.gdclk svg{width:40px;height:40px}.gdclk small{font-size:10.5px}}.gdbar span{background:#fff;color:#2b2233;border-radius:99px;padding:8px 16px;font-weight:800;font-size:16px}.gdbar .btn{min-height:44px}
 .gdp{background:var(--card);border:3px solid #7048e8;border-radius:26px;padding:20px;display:grid;gap:14px;margin-bottom:22px}.gdp h2{margin:0;font-size:28px}.gdp p{margin:0}.gdp form{display:grid;gap:14px}
 .gdg{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.gdx{background:light-dark(#f8f6fc,#2b2233);border-radius:20px;padding:16px;display:grid;gap:12px;align-content:start}.gdx h3{margin:0;font-size:23px}
 .gdp label{display:grid;gap:5px;font-weight:800}.gdp label.ck{display:flex;gap:10px;align-items:center}.gdp label.ck input{width:24px;height:24px;flex:none}
@@ -6616,7 +6617,7 @@ const GUARD=(()=>{
  /* the full-window card */
  let dlg=null,want='',mode='';
  const box=(html,k)=>{if(!dlg){dlg=document.createElement('dialog');document.body.append(dlg);dlg.addEventListener('close',()=>{mode='';dlg.onkeydown=null})}
-  dlg.className='gd '+(k||'');dlg.innerHTML=`<div class="gdc">${html}</div>`;dlg.onkeydown=null;if(!dlg.open)dlg.showModal();return dlg.firstChild};
+  dlg.className='gd '+(k||'');dlg.innerHTML=`<div class="gdc">${html}</div>`;dlg.onkeydown=null;if(!dlg.open)dlg.showModal();clock();return dlg.firstChild};
  const close=()=>{if(dlg&&dlg.open)dlg.close();mode='';want=''};
  const pic=k=>k?`<svg class="who" aria-hidden="true"><use href="#${PIC[k]}"/></svg>`:'<span style="font-size:58px" aria-hidden="true">👋</span>';
  const say=t=>{try{if(KV.getItem('hl-sound')==='off')return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
@@ -6646,7 +6647,7 @@ const GUARD=(()=>{
   b.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='home')close();else if(a==='g')grown(k,again,y)}};
 
  /* the gate: runs before every other hashchange listener, because this script comes first */
- const gate=e=>{const h=here(),y=why(h);if(!y){if(kid(h)&&!mine()&&on()&&who()===kid(h))setWho(kid(h));if(dlg&&dlg.open&&mode!=='grown')close();setTimeout(card,0);return}
+ const gate=e=>{const h=here(),y=why(h);if(!y){if(kid(h)&&!mine()&&on()&&who()===kid(h))setWho(kid(h));if(dlg&&dlg.open&&mode!=='grown')close();setTimeout(()=>{paint();card()},0);return}
   if(e)e.stopImmediatePropagation();location.replace('#home');setTimeout(()=>block(h,y),0)};
  addEventListener('hashchange',e=>{if(here()==='home'){setTimeout(paint,0);return}gate(e)});
  const first=()=>{const h=here(),y=h!=='home'&&why(h);if(y){history.replaceState(history.state,'','#home');setTimeout(()=>block(h,y),50)}setTimeout(()=>{paint();card()},60)};
@@ -6674,7 +6675,19 @@ const GUARD=(()=>{
  setInterval(tick,5000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else last=Date.now()});addEventListener('pagehide',flush);
 
  /* first page: time left and "I'm finished" */
- const paint=()=>{for(const k of ['s','r']){const e=document.querySelector(`[data-gd="${k}"]`);if(!e)continue;let h='';if(live()){if(teach(k))h='<span>👋 Lesson with Dad</span>';else{const a=left(k,false),p=left(k,true);if(a<Infinity)h+=`<span>${a<=0?'🌟 Finished for today':'⏳ '+mins(a)+' left today'}</span>`;if(a>0&&p<Infinity&&(G()[k]||{}).play)h+=`<span>${k==='s'?'🧱 Block World':'🧁 My bakery'}: ${p<=0?'asleep until tomorrow':mins(p)}</span>`}if(who()===k)h+=`<button class="btn" type="button" data-gdend>🔒 I'm finished</button>`}if(e.innerHTML!==h&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}};
+ /* the clock: a coloured slice that gets smaller. It lies above everything, full screen too, and lets every tap through. */
+ const disc=(f,c)=>{f=Math.max(0,Math.min(1,f));const a=2*Math.PI*f,x=50-38*Math.sin(a),y=50-38*Math.cos(a),col=c||(f>.5?'#37b24d':f>.2?'#f59f00':'#e03131');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#2b2233" stroke-width="6"/>${f>.998?`<circle cx="50" cy="50" r="38" fill="${col}"/>`:f>0?`<path d="M50 50L50 12A38 38 0 ${f>.5?1:0} 0 ${x.toFixed(1)} ${y.toFixed(1)}Z" fill="${col}"/>`:''}<circle cx="50" cy="50" r="5" fill="#2b2233"/></svg>`};
+ // the whole slice: today's limit that runs out first, with extra minutes
+ const whole=(k,game)=>{const L=G()[k]||{},u=used(k),x=extra(k),a=L.all?[L.all*60+x-u[0],L.all*60+x]:[Infinity,1],p=game&&L.play?[L.play*60+x-u[1],L.play*60+x]:[Infinity,1];return p[0]<=a[0]?[...p,1]:[...a,0]};
+ const short=s=>s>60?Math.ceil(s/60)+' min':Math.max(5,Math.ceil(s/5)*5)+' sec';
+ let clk=null;const clock=()=>{const h=here(),k=live()?kid(h):'',game=k&&play(h),[s,all,g]=k&&who()===k&&!teach(k)?whole(k,game):[Infinity];
+  if(!(s<Infinity)||s<=0||(dlg&&dlg.open)){if(clk){clk.remove();clk=null}return}
+  const key=short(s),t=`${disc(s/all)}${key}<small>${g?'to play':'left today'}</small>`;
+  if(!clk||!clk.isConnected){clk=document.createElement('div');clk.className='gdclk';clk.setAttribute('role','timer');document.body.append(clk);lift()}
+  clk.classList.toggle('low',s<=300);if(clk.dataset.t!==t){clk.dataset.t=t;clk.innerHTML=t;clk.setAttribute('aria-label',key+(g?' left to play':' left today'))}};
+ const lift=()=>{if(!clk)return;try{clk.popover='manual';if(clk.matches(':popover-open'))clk.hidePopover();clk.showPopover()}catch(e){}};document.addEventListener('fullscreenchange',()=>setTimeout(lift,50));
+ const paint=()=>{clock();for(const k of ['s','r']){const e=document.querySelector(`[data-gd="${k}"]`);if(!e)continue;let h='';if(live()){if(teach(k))h='<span>👋 Lesson with Dad</span>';else{const a=left(k,false),p=left(k,true);if(a<Infinity)h+=`<span>${a<=0?'🌟 Finished for today':disc(a/whole(k,false)[1])+mins(a)+' left today'}</span>`;if(a>0&&p<Infinity&&(G()[k]||{}).play)h+=`<span>${p<=0?'😴 ':disc(p/whole(k,true)[1])}${k==='s'?'Block World':'My bakery'}: ${p<=0?'asleep until tomorrow':mins(p)}</span>`}if(who()===k)h+=`<button class="btn" type="button" data-gdend>🔒 I'm finished</button>`}if(e.innerHTML!==h&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}};
  document.addEventListener('click',e=>{if(e.target.closest('[data-gdend]'))setWho('')});
 
  /* the part for Dad on the page For grown-ups */
